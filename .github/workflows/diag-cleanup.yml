@@ -1,0 +1,32 @@
+# 1회성 정리: supabase/sql/10_diag_cleanup.sql 한 파일만 실행 — 진단용 테스트 행(path='/__diag_test__') 1건 삭제.
+# 그 밖에는 아무것도 바꾸지 않는다. Actions에서 수동 실행.
+name: diag-cleanup
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 실행 도구 준비
+        run: |
+          cat > /tmp/q.py <<'PY'
+          import json, os, urllib.request
+          sql = open("supabase/sql/10_diag_cleanup.sql", encoding="utf8").read()
+          req = urllib.request.Request(
+              f"https://api.supabase.com/v1/projects/{os.environ['REF']}/database/query",
+              data=json.dumps({"query": sql}).encode(), method="POST",
+              headers={"Authorization": f"Bearer {os.environ['TOKEN']}", "Content-Type": "application/json"})
+          try:
+              out = urllib.request.urlopen(req, timeout=120).read().decode()
+          except urllib.error.HTTPError as e:
+              print("실패:", e.code, e.read().decode()[:4000]); raise SystemExit(1)
+          print(out)
+          PY
+      - name: 테스트 행 삭제
+        run: python3 /tmp/q.py
