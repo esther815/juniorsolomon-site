@@ -1,0 +1,32 @@
+# 통계(stats.html)가 원장을 admin으로 못 알아보는 원인 진단(읽기 전용, 1회성) — Actions에서 수동 실행
+# 이 워크플로는 supabase/sql/09_diag_stats_admin확인.sql 한 파일만 읽기 전용으로 실행한다. 아무것도 바꾸지 않는다.
+name: diag-stats-admin
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 실행 도구 준비
+        run: |
+          cat > /tmp/q.py <<'PY'
+          import json, os, urllib.request
+          sql = open("supabase/sql/09_diag_stats_admin확인.sql", encoding="utf8").read()
+          req = urllib.request.Request(
+              f"https://api.supabase.com/v1/projects/{os.environ['REF']}/database/query",
+              data=json.dumps({"query": sql}).encode(), method="POST",
+              headers={"Authorization": f"Bearer {os.environ['TOKEN']}", "Content-Type": "application/json"})
+          try:
+              out = urllib.request.urlopen(req, timeout=120).read().decode()
+          except urllib.error.HTTPError as e:
+              print("실패:", e.code, e.read().decode()[:4000]); raise SystemExit(1)
+          print(out)
+          PY
+      - name: is_admin·profiles·site_events 진단
+        run: python3 /tmp/q.py
