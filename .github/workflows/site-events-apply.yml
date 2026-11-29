@@ -1,0 +1,43 @@
+# 방문 통계 표(site_events) 설치 — Actions에서 수동 실행(workflow_dispatch)
+# 필요한 비밀값: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_ID (기존 배포와 동일한 값 재사용)
+# 여러 번 실행해도 안전함(supabase/sql/08_site_events.sql 참고)
+name: site-events-apply
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 실행 도구 준비
+        run: |
+          cat > /tmp/q.py <<'PY'
+          import json, os, sys, urllib.request
+          sql = open(sys.argv[1], encoding="utf8").read()
+          req = urllib.request.Request(
+              f"https://api.supabase.com/v1/projects/{os.environ['REF']}/database/query",
+              data=json.dumps({"query": sql}).encode(), method="POST",
+              headers={"Authorization": f"Bearer {os.environ['TOKEN']}", "Content-Type": "application/json"})
+          try:
+              out = urllib.request.urlopen(req, timeout=120).read().decode()
+          except urllib.error.HTTPError as e:
+              print("실패:", e.code, e.read().decode()[:4000]); sys.exit(1)
+          print(out[:4000])
+          PY
+      - name: site_events 표·정책 생성
+        run: python3 /tmp/q.py "supabase/sql/08_site_events.sql"
+      - name: 생성 확인
+        run: |
+          cat > /tmp/v.sql <<'SQL'
+          select json_build_object(
+            'table_exists', exists(select 1 from pg_tables where schemaname='public' and tablename='site_events'),
+            'policies', (select json_agg(policyname order by policyname) from pg_policies where schemaname='public' and tablename='site_events'),
+            'row_count', (select count(*) from public.site_events)
+          ) as result;
+          SQL
+          python3 /tmp/q.py /tmp/v.sql
