@@ -298,7 +298,7 @@ function render(){
     return `<h4>${short(g)}</h4><table><tr><th>요일·시각</th><th>담임</th><th>인원</th><th>남은</th><th>대기</th></tr>${tr}</table>${mixes.length?'<div class="mix">학년 섞인 반 — '+mixes.join(' / ')+'</div>':''}`;}).join('');
   const PL=DATA.pl||[];const plN=PL.reduce((a,c)=>a+(c.n||0),0);
   const plh=PL.length?`<div class="plbox"><h4>PL반 <small>${plN}명 · 정규 집계에 포함하지 않음</small></h4><table>${PL.map(c=>`<tr><td>${esc(c.name||'')}</td><td>${esc(c.t||'미정')}</td><td class="num">${c.n}/${c.cap||'?'}</td></tr>`).join('')}</table></div>`:'';
-  const dvEl=document.getElementById('dv');dvEl.innerHTML='<b>원장님 보기 · 인원 (시간표에는 나가지 않습니다)</b>'+dvh+plh+'<div class="mix">반을 누르면 지금 다니는 학생 명단이 열립니다. 대기 = 학원 앱 대기 명단(홈페이지·전화·카톡·방문 합계). PL반은 정규 집계와 따로 둡니다.</div>';
+  const dvEl=document.getElementById('dv');dvEl.innerHTML='<b>원장님 보기 · 인원 (시간표에는 나가지 않습니다)</b> <a href="/tools/withdrawal-intake.html" style="font-size:12.5px;color:var(--p);font-weight:700">퇴원·휴원 접수 →</a>'+dvh+plh+'<div class="mix">반을 누르면 지금 다니는 학생 명단이 열립니다. 대기 = 학원 앱 대기 명단(홈페이지·전화·카톡·방문 합계). PL반은 정규 집계와 따로 둡니다.</div>';
   dvEl.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>{const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('ros')){nx.remove();tr.classList.remove('op');return;}
     const L=ROS[tr.dataset.r]||[];const x=document.createElement('tr');x.className='ros';
     x.innerHTML='<td colspan="5">'+(L.length?'<ol>'+L.map(p=>'<li><b>'+esc(p.n||'')+'</b> · '+esc(p.sc||'학교 미입력')+' · '+esc(String(p.g||'').replace('유치원',''))+(p.st==='휴원'?' <em>휴원</em>':'')+'</li>').join('')+'</ol>':'<span>등록된 학생이 없습니다.</span>')+'</td>';

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>퇴원·휴원 접수 | 주니어솔로몬</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.JS_SITE='solomon'</script>
+<script src="/assets/track.js?v=1"></script>
+<style>
+:root{--p:#4E2F57;--p2:#5F3D66;--lav:#F4EFF6;--gold:#B8913A;--ink:#2B2530;--grey:#6E6676;--line:#E2D8E6;--cream:#FBF8F2;--ok:#2F6B4A;--bad:#B3261E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:#EEE9F0;word-break:keep-all}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-family:'Noto Serif KR',serif;color:var(--p);font-size:24px;margin-bottom:4px}
+.cap{color:var(--grey);font-size:13px;margin-bottom:20px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(60,30,70,.08);margin-bottom:20px}
+.card h2{font-family:'Noto Serif KR',serif;color:var(--p);font-size:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid.one{grid-template-columns:1fr}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:12.5px;color:var(--grey);margin-bottom:4px}
+input,select,textarea{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+textarea{height:64px;padding:8px 12px;resize:vertical}
+.fld{margin-bottom:12px}
+.radios{display:flex;gap:10px}
+.radios label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);height:42px;border:1px solid var(--line);border-radius:10px;padding:0 14px;cursor:pointer;flex:1;justify-content:center}
+.radios input{width:auto;height:auto}
+.go{margin-top:6px;width:100%;height:48px;border:0;border-radius:999px;background:var(--p2);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.5}
+.msg{margin-top:10px;font-size:13px;color:var(--grey);min-height:18px}
+.msg.ok{color:var(--ok);font-weight:700}
+.msg.bad{color:var(--bad);font-weight:700}
+.note{font-size:12.5px;color:var(--grey);background:var(--lav);border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--lav);color:var(--p);text-align:left;padding:7px 8px;font-size:12px}
+td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:640px){.stat{grid-template-columns:repeat(2,1fr)}}
+.stat>div{background:var(--lav);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:20px;color:var(--p)}
+.stat span{font-size:12px;color:var(--grey)}
+.csv{display:inline-block;margin-left:8px;font-size:13px;color:var(--p);text-decoration:underline;cursor:pointer;background:none;border:0;font-family:inherit}
+.gate{max-width:420px;margin:80px auto;text-align:center;background:#fff;border-radius:16px;padding:30px;box-shadow:0 1px 3px rgba(60,30,70,.08)}
+.gate a{color:var(--p);font-weight:700}
+.rtags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.rtags label{display:flex;align-items:center;gap:5px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.rtags input{width:auto;height:auto}
+</style>
+</head><body>
+<div class="wrap" id="app"><p class="cap">불러오는 중…</p></div>
+<script>
+const SB=window.supabase.createClient('https://gyuuimwalbxsocnamtqk.supabase.co','sb_publishable_Kj2bX4fe9CRSkhvGzBbaJw_y1ZqkjOz');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 사유 분류(원장 확정, 2026-11-29)
+const REASONS=['이사·전학','타 학원 이동','시간 안 맞음','학업 부담(숙제·진도)','비용 부담','만족도 낮음','건강·개인 사정','단순 변심','미응답','기타'];
+const RETENTION=['시간 조정 제안','담임 변경 제안','특강·보강 제안'];
+let ME_ADMIN=false;
+function fld(id,label,type,opt){const o=opt||{};return `<div class="fld"><label for="${id}">${label}${o.req?' *':''}</label>`+
+  (type==='select'?`<select id="${id}">${(o.opts||[]).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`:
+   type==='textarea'?`<textarea id="${id}" placeholder="${o.ph||''}"></textarea>`:
+   `<input id="${id}" type="${type||'text'}" placeholder="${o.ph||''}">`)+`</div>`;}
+function formHTML(){
+  return `<div class="card"><h2>퇴원·휴원 접수</h2>
+    <div class="note">질문지(JS-2611-045)를 받았으면 그대로 옮겨 적으세요. 못 받았으면 사유를 「미응답」으로 두고, 담임이 마지막 출석일과 추정 사유를 꼭 적습니다.</div>
+    <div class="grid">
+      ${fld('f_name','학생 이름','text',{req:1})}
+      ${fld('f_class','반(메이크에듀 반 이름)','text')}
+    </div>
+    <div class="fld"><label>구분 *</label><div class="radios">
+      <label><input type="radio" name="f_kind" value="퇴원" checked>퇴원</label>
+      <label><input type="radio" name="f_kind" value="휴원">휴원</label></div></div>
+    <div class="grid" id="dateRow">
+      ${fld('f_left','퇴원일','date')}
+      ${fld('f_pstart','휴원 시작','date')}
+      ${fld('f_pend','휴원 종료(예정)','date')}
+      ${fld('f_last','마지막 출석일','date')}
+    </div>
+    <div class="grid">
+      ${fld('f_recon','접수일','date')}
+      ${fld('f_recby','접수자','text',{req:1,ph:'원장 / 데스크 / 담임 이름'})}
+    </div>
+    ${fld('f_reason','사유','select',{opts:REASONS})}
+    <div class="fld" id="noteWrap" hidden>${fld('f_rnote','담임 추정 사유(미응답일 때 필수)','textarea')}</div>
+    <div class="grid one">
+      ${fld('f_q1','질문지 질문 1 답','textarea')}
+      ${fld('f_q2','질문지 질문 2 답','textarea')}
+      ${fld('f_q3','질문지 질문 3 답','textarea')}
+    </div>
+    <div class="fld"><label>안내한 유지 제안</label><div class="rtags">${RETENTION.map((r,i)=>`<label><input type="checkbox" class="f_ret" value="${esc(r)}">${esc(r)}</label>`).join('')}</div></div>
+    ${fld('f_rresp','학부모 반응','textarea')}
+    <button class="go" id="submitBtn">접수</button>
+    <div class="msg" id="formMsg"></div>
+  </div>`;
+}
+function bindForm(){
+  document.getElementById('f_recon').value=new Date().toISOString().slice(0,10);
+  document.querySelectorAll('input[name="f_kind"]').forEach(r=>r.onchange=()=>{
+    const isP=document.querySelector('input[name="f_kind"]:checked').value==='휴원';
+    document.getElementById('f_left').closest('.fld').style.display=isP?'none':'';
+    document.getElementById('f_pstart').closest('.fld').style.display=isP?'':'none';
+    document.getElementById('f_pend').closest('.fld').style.display=isP?'':'none';
+  });
+  document.querySelector('input[name="f_kind"]').dispatchEvent(new Event('change'));
+  document.getElementById('f_pstart').closest('.fld').style.display='none';
+  document.getElementById('f_pend').closest('.fld').style.display='none';
+  document.getElementById('f_reason').onchange=e=>{document.getElementById('noteWrap').hidden=e.target.value!=='미응답';};
+  document.getElementById('submitBtn').onclick=async()=>{
+    const msg=document.getElementById('formMsg'),btn=document.getElementById('submitBtn');
+    const g=id=>document.getElementById(id).value.trim();
+    if(!g('f_name')){msg.className='msg bad';msg.textContent='학생 이름을 입력하세요.';return;}
+    if(!g('f_recby')){msg.className='msg bad';msg.textContent='접수자를 입력하세요.';return;}
+    if(g('f_reason')==='미응답'&&!g('f_rnote')){msg.className='msg bad';msg.textContent='미응답일 때는 담임 추정 사유를 적어야 합니다.';return;}
+    const kind=document.querySelector('input[name="f_kind"]:checked').value;
+    const ret=[...document.querySelectorAll('.f_ret:checked')].map(c=>c.value).join(', ');
+    btn.disabled=true;msg.className='msg';msg.textContent='접수하는 중…';
+    const p={student_name:g('f_name'),class_name:g('f_class'),kind,left_on:g('f_left'),pause_start:g('f_pstart'),pause_end:g('f_pend'),
+      last_attend:g('f_last'),received_on:g('f_recon'),received_by:g('f_recby'),reason:g('f_reason'),reason_note:g('f_rnote'),
+      q1:g('f_q1'),q2:g('f_q2'),q3:g('f_q3'),retention_offered:ret,retention_response:g('f_rresp')};
+    const r=await SB.rpc('withdrawal_intake_add',{p});
+    btn.disabled=false;
+    if(r.error){msg.className='msg bad';msg.textContent='접수하지 못했습니다. '+(r.error.message||'');return;}
+    msg.className='msg ok';msg.textContent='접수했습니다.';
+    document.querySelectorAll('#app input,#app textarea').forEach(el=>{if(el.type!=='radio'&&el.type!=='checkbox')el.value='';});
+    document.querySelectorAll('.f_ret').forEach(c=>c.checked=false);
+    document.getElementById('f_recon').value=new Date().toISOString().slice(0,10);
+    if(ME_ADMIN)loadList();
+  };
+}
+function csvEscape(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function toCSV(rows){
+  const cols=['received_on','kind','student_name','class_name','reason','reason_note','left_on','pause_start','pause_end','last_attend','received_by','q1','q2','q3','retention_offered','retention_response'];
+  const head=['접수일','구분','학생','반','사유','추정사유','퇴원일','휴원시작','휴원종료','마지막출석일','접수자','질문1','질문2','질문3','유지제안','학부모반응'];
+  const lines=[head.join(',')].concat(rows.map(r=>cols.map(c=>csvEscape(r[c])).join(',')));
+  return '﻿'+lines.join('\n');
+}
+let ROWS=[];
+async function loadList(){
+  const r=await SB.rpc('withdrawal_intake_list');
+  if(r.error){document.getElementById('listBox').innerHTML='<p class="cap">목록을 불러오지 못했습니다.</p>';return;}
+  ROWS=r.data||[];renderList();
+}
+function renderList(){
+  const box=document.getElementById('listBox');
+  const byMonth={},byReason={},byGrade={},byTeacher={};
+  ROWS.forEach(x=>{const m=(x.received_on||'').slice(0,7);byMonth[m]=(byMonth[m]||0)+1;byReason[x.reason]=(byReason[x.reason]||0)+1;});
+  const top=(o)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${esc(k)} ${v}건`).join(' · ')||'—';
+  let h=`<div class="stat"><div><b>${ROWS.length}</b><span>전체 접수</span></div><div><b>${ROWS.filter(x=>x.kind==='퇴원').length}</b><span>퇴원</span></div><div><b>${ROWS.filter(x=>x.kind==='휴원').length}</b><span>휴원</span></div><div><b>${ROWS.filter(x=>x.reason==='미응답').length}</b><span>미응답</span></div></div>`;
+  h+=`<p class="cap">사유별 — ${top(byReason)}</p>`;
+  h+=`<table><tr><th>접수일</th><th>구분</th><th>학생</th><th>반</th><th>사유</th><th>접수자</th></tr>${ROWS.map(x=>`<tr><td>${esc(x.received_on)}</td><td>${esc(x.kind)}</td><td>${esc(x.student_name)}</td><td>${esc(x.class_name||'')}</td><td>${esc(x.reason)}</td><td>${esc(x.received_by)}</td></tr>`).join('')}</table>`;
+  box.innerHTML=h;
+}
+(async()=>{
+  const s=await SB.auth.getSession();
+  if(!s.data.session){document.getElementById('app').innerHTML='<div class="gate"><b>원장 로그인이 필요합니다</b><br>홈페이지 회원 화면에서 로그인한 뒤 이 페이지를 다시 열어 주세요.<br><a href="/member.html">로그인하러 가기</a></div>';return;}
+  const test=await SB.rpc('withdrawal_intake_list');
+  ME_ADMIN=!test.error;
+  document.getElementById('app').innerHTML=`<h1>퇴원·휴원 접수</h1><p class="cap">원생관리대장 「퇴원·휴원」 탭 대신 여기에 접수하면 자동으로 쌓입니다. 메이크에듀 처리는 계속 원장님이 따로 합니다.</p>`+
+    formHTML()+(ME_ADMIN?`<div class="card"><h2>누적·통계 <button class="csv" id="csvBtn">CSV로 내려받기</button></h2><div id="listBox"><p class="cap">불러오는 중…</p></div></div>`:'');
+  bindForm();
+  if(ME_ADMIN){await loadList();document.getElementById('csvBtn').onclick=()=>{
+    const blob=new Blob([toCSV(ROWS)],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='퇴원휴원접수_'+new Date().toISOString().slice(0,10)+'.csv';a.click();};}
+})();
+</script>
+</body></html>
