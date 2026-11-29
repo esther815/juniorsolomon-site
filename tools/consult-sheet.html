@@ -54,6 +54,8 @@ body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:#EEE9F0;w
 .dv td.num{text-align:right;font-variant-numeric:tabular-nums}
 .dv .mix{font-size:12px;color:var(--grey);margin-top:4px;line-height:1.5}
 .dv tr.cl{cursor:pointer}.dv tr.cl:hover td{background:#FBF8F2}
+.dv .plbox{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+.dv .plbox h4 small{font-weight:500;color:var(--grey);font-size:12px;margin-left:6px}
 .dv .ar{display:inline-block;width:12px;color:var(--gold);transition:transform .15s}.dv tr.op .ar{transform:rotate(90deg)}
 .dv tr.ros td{white-space:normal;background:#FBF8F2;padding:6px 10px 10px}
 .dv tr.ros ol{margin:0 0 0 18px;font-size:13px;line-height:1.75}
@@ -294,7 +296,9 @@ function render(){
       return `<tr><td>${r.d} ${r.s}</td><td>${esc(r.t||'미정')}</td><td class="num">0/${r.cap||8}</td><td class="num g">${r.kind==='hg'?'한글반':'신규'}</td><td class="num">${r.wait||0}</td></tr>`;}).join('');
     const mixes=rows.filter(r=>r.kind==='reg'&&r.mix&&Object.keys(r.mix).length>1).map(r=>`${r.d} ${r.s}: `+Object.entries(r.mix).map(([k,v])=>k.replace('유치원','')+' '+v+'명').join('·'));
     return `<h4>${short(g)}</h4><table><tr><th>요일·시각</th><th>담임</th><th>인원</th><th>남은</th><th>대기</th></tr>${tr}</table>${mixes.length?'<div class="mix">학년 섞인 반 — '+mixes.join(' / ')+'</div>':''}`;}).join('');
-  const dvEl=document.getElementById('dv');dvEl.innerHTML='<b>원장님 보기 · 인원 (시간표에는 나가지 않습니다)</b>'+dvh+'<div class="mix">반을 누르면 지금 다니는 학생 명단이 열립니다. 대기 = 학원 앱 대기 명단(홈페이지·전화·카톡·방문 합계).</div>';
+  const PL=DATA.pl||[];const plN=PL.reduce((a,c)=>a+(c.n||0),0);
+  const plh=PL.length?`<div class="plbox"><h4>PL반 <small>${plN}명 · 정규 집계에 포함하지 않음</small></h4><table>${PL.map(c=>`<tr><td>${esc(c.name||'')}</td><td>${esc(c.t||'미정')}</td><td class="num">${c.n}/${c.cap||'?'}</td></tr>`).join('')}</table></div>`:'';
+  const dvEl=document.getElementById('dv');dvEl.innerHTML='<b>원장님 보기 · 인원 (시간표에는 나가지 않습니다)</b>'+dvh+plh+'<div class="mix">반을 누르면 지금 다니는 학생 명단이 열립니다. 대기 = 학원 앱 대기 명단(홈페이지·전화·카톡·방문 합계). PL반은 정규 집계와 따로 둡니다.</div>';
   dvEl.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>{const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('ros')){nx.remove();tr.classList.remove('op');return;}
     const L=ROS[tr.dataset.r]||[];const x=document.createElement('tr');x.className='ros';
     x.innerHTML='<td colspan="5">'+(L.length?'<ol>'+L.map(p=>'<li><b>'+esc(p.n||'')+'</b> · '+esc(p.sc||'학교 미입력')+' · '+esc(String(p.g||'').replace('유치원',''))+(p.st==='휴원'?' <em>휴원</em>':'')+'</li>').join('')+'</ol>':'<span>등록된 학생이 없습니다.</span>')+'</td>';
@@ -305,7 +309,8 @@ function render(){
 
 const SB=window.supabase.createClient('https://gyuuimwalbxsocnamtqk.supabase.co','sb_publishable_Kj2bX4fe9CRSkhvGzBbaJw_y1ZqkjOz');
 const DW='일월화수목금토';
-const SKIP=[/특강|PL|리딩오션|^\[내신\]/,/^6세_류다윤T \(토11:00\)$/,/^글쓰기고학년반_/,/^글쓰기반_하정빈T \(토9:00\)$/]; // 폐강·폐강 검토 반
+const PLRE=/PL/;
+const SKIP=[/특강|리딩오션|^\[내신\]/,/^6세_류다윤T \(토11:00\)$/,/^글쓰기고학년반_/,/^글쓰기반_하정빈T \(토9:00\)$/]; // 폐강·폐강 검토 반(PL은 별도 집계라 여기서 뺌)
 const OVR=[[/고등국어_이대건/,[7,8,9,10,11]],[/중1_박효정/,[7]]]; // 원장님 확인(2026-11-21)
 const SPOT_T={'화 15:00':'손수영','월 15:00':'손수영','월 17:00':'손수영','수 17:00':'손수영','토 11:00':'류다윤','목 14:30':'손수영'};
 const rng=t=>{if(!t)return[];const p=t.split('~').map(x=>{x=x.trim();let m;if(m=x.match(/(\d)세/))return +m[1]-7;if(x==='유치원')return -2;if(m=x.match(/초(\d)/))return +m[1];if(m=x.match(/중(\d)/))return 6+ +m[1];if(m=x.match(/고(\d)/))return 9+ +m[1];return null;});return p.length===1?(p[0]===null?[]:[p[0],p[0]]):p;};
@@ -317,8 +322,9 @@ async function load(){
   const WL=((wlb&&wlb.data&&wlb.data.items)||[]).filter(w=>w.status==='대기'||w.status==='연락함');const WLN={};WL.forEach(w=>{if(w.class_id)WLN[w.class_id]=(WLN[w.class_id]||0)+1;});
   if(b.error||!b.data)throw new Error('auth');
   const meta={};(mc.data||[]).forEach(x=>meta[x.me_id]=x);
-  const classes=[];
-  b.data.forEach(x=>{if(SKIP.some(r=>r.test(x.name)))return;const mt=meta[x.me_id];if(!mt||mt.weekday==null||!mt.starts)return;
+  const classes=[],plClasses=[];
+  b.data.forEach(x=>{if(PLRE.test(x.name)){plClasses.push({name:x.name,t:x.teacher,n:x.n||0,cap:x.cap||0});return;}
+    if(SKIP.some(r=>r.test(x.name)))return;const mt=meta[x.me_id];if(!mt||mt.weekday==null||!mt.starts)return;
     let g=null;OVR.forEach(([r,v])=>{if(r.test(x.name))g=v;});
     if(!g)g=nameG(x.name);if(!g){const r=rng(mt.target);g=r.length===2&&r[0]!=null?Array.from({length:r[1]-r[0]+1},(_,i)=>r[0]+i):[];}
     const d=DW[mt.weekday],st0=mt.starts.slice(0,5);const mix={},ros=[];ENR.filter(e=>e.class_id===x.me_id).forEach(e=>{const gg=sg[e.student_id];if(gg)mix[gg]=(mix[gg]||0)+1;const si=SI[e.student_id];if(si)ros.push({n:si.name,sc:si.school,g:si.grade,st:si.status});});ros.sort((a,b)=>String(a.n).localeCompare(String(b.n),'ko'));
@@ -330,7 +336,8 @@ async function load(){
   const notes={1:['금 17:00 반은 홈페이지 상담 페이지에는 없는 반입니다.'],3:['토 09:00 글쓰기반(폐강 검토 중)은 시간표에서 뺐습니다.'],4:['토 09:00 글쓰기반(폐강 검토 중)은 시간표에서 뺐습니다.']};
   if(pre)notes[2]=['월·수 17:00 반은 2027년 3월부터 담임이 새 강사로 바뀝니다(미정). 신규생에게 안내할지 판단하세요.'];
   const n=kst;const asof=`${n.getUTCFullYear()}년 ${n.getUTCMonth()+1}월 ${n.getUTCDate()}일`;
-  DATA={year:ay,asof,label:`${ay}학년도 기준`,classes,spots,notes,waits:WL.map(w=>({child:w.child||'',grade:w.grade||'',cls:w.class_name||w.class_label||'',src:w.source||'',st:w.status,at:(w.created_at||'').slice(0,10),memo:w.memo||''})),wcap:(wlb&&wlb.data&&wlb.data.cap)||3};
+  plClasses.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
+  DATA={year:ay,asof,label:`${ay}학년도 기준`,classes,spots,notes,pl:plClasses,waits:WL.map(w=>({child:w.child||'',grade:w.grade||'',cls:w.class_name||w.class_label||'',src:w.source||'',st:w.status,at:(w.created_at||'').slice(0,10),memo:w.memo||''})),wcap:(wlb&&wlb.data&&wlb.data.cap)||3};
   let last='';try{const u=await SB.from('me_students').select('updated_at').order('updated_at',{ascending:false}).limit(1);if(u.data&&u.data[0]){const t=new Date(new Date(u.data[0].updated_at).getTime()+9*3600e3);last=` · 메이크에듀 마지막 변경 ${t.getUTCMonth()+1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2,'0')}:${String(t.getUTCMinutes()).padStart(2,'0')}`;}}catch(e){}
   document.getElementById('data').textContent='반 현황: 열 때마다 새로 불러옴 ('+asof+' '+String(n.getUTCHours()).padStart(2,'0')+':'+String(n.getUTCMinutes()).padStart(2,'0')+')'+last;
 }
@@ -410,8 +417,10 @@ function showView(v){
     if(lefts.length)h+=`<p style="font-size:13px;color:#2F6B4A;margin:4px 4px 10px;font-weight:700">자리가 난 반에 대기 학생이 있습니다 — 먼저 연락하세요.</p>`;
     h+=`<p style="font-size:12.5px;color:var(--grey);margin:10px 4px;line-height:1.6">홈페이지 대기 신청·전화·카톡·방문 대기를 모두 합친 명단입니다. 연락처 확인과 상태 바꾸기(연락함·등록·빼기)는 <a href="/member.html" style="color:var(--p);font-weight:700">학원 앱 대기 명단</a>에서 합니다.</p>`;}
   if(v==='all'){const L=sortC(C);const st=L.reduce((a,c)=>a+(c.n||0),0);
-    h=`<div class="vh"><h2>전체 반</h2><span>${L.length}개 반 · ${st}명</span></div>`;
-    DS.forEach(d=>{const G=L.filter(c=>c.d===d);if(G.length)h+=`<div class="grp2"><h3>${d}요일 · ${G.reduce((a,c)=>a+(c.n||0),0)}명</h3>${G.map(rowHTML).join('')}</div>`;});}
+    h=`<div class="vh"><h2>전체 반</h2><span>${L.length}개 반 · ${st}명(정규)</span></div>`;
+    DS.forEach(d=>{const G=L.filter(c=>c.d===d);if(G.length)h+=`<div class="grp2"><h3>${d}요일 · ${G.reduce((a,c)=>a+(c.n||0),0)}명</h3>${G.map(rowHTML).join('')}</div>`;});
+    const PL=DATA.pl||[];if(PL.length){const plN=PL.reduce((a,c)=>a+(c.n||0),0);
+      h+=`<div class="grp2"><h3>PL반 · ${plN}명 <small style="font-weight:500;color:var(--grey)">(정규 집계에 포함하지 않음)</small></h3>${PL.map(c=>`<div class="rw" style="cursor:default"><div class="t">${esc(c.name||'')}</div><div class="m">${esc(tn(c.t))}</div><div class="c">${c.n}/${c.cap||'?'}</div></div>`).join('')}</div>`;}}
   h+=`<p style="font-size:12px;color:var(--grey);margin:14px 4px">반을 누르면 학생 명단이 열립니다. ${esc(stamp)}</p>`;
   V.innerHTML=h;bindRows(V);
   V.querySelectorAll('.days button').forEach(b=>b.onclick=()=>{dayPick=b.dataset.d;showView('day');});
