@@ -16,7 +16,7 @@
     var path=location.pathname||'/';
 
     function row(ev,detail,dwell){ return {site:SITE,event:ev,path:path,ref:refHost||null,session:sid,device:device,detail:detail||null,dwell_ms:dwell||null}; }
-    function log(ev,detail,dwell){ try{ sb.from('site_events').insert(row(ev,detail,dwell)); }catch(e){} }
+    function log(ev,detail,dwell){ try{ sb.from('site_events').insert(row(ev,detail,dwell)).then(function(){},function(){}); }catch(e){} }
 
     log('pageview');
 
