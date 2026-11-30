@@ -6,6 +6,7 @@
 #   NEWS_DISPATCH_URL     https://gyuuimwalbxsocnamtqk.supabase.co/functions/v1/news-dispatch
 #   NEWS_DISPATCH_SECRET  Supabase 함수의 DISPATCH_SECRET 과 같은 값
 # (두 값이 없으면 발송 단계는 그냥 건너뛴다.)
+# 후속보도(updates)가 새로 붙은 경우에도 알림이 간다(id 는 '기사id~후속n'). 시리즈 기사는 제목 앞에 [시리즈명 ①] 이 붙는다. (2026-11-30 원장님 지시)
 name: news-dispatch
 on:
   schedule:
@@ -35,11 +36,35 @@ jobs:
           fi
           python3 - <<'PY'
           import json
-          old = {x["id"] for x in json.load(open("/tmp/old.json"))}
-          new = [x for x in json.load(open("data/journal.json")) if x["id"] not in old]
-          body = {"site": "solomon", "items": [{k: x[k] for k in ("id", "title", "points", "note")} for x in new]}
+          CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
+          cur = json.load(open("data/journal.json"))
+          oldl = json.load(open("/tmp/old.json"))
+          old = {x["id"]: x for x in oldl}
+          def order(a): return (a.get("no", 999), a["date"], a["id"])
+          ser = {}
+          for x in sorted(cur, key=order):
+              if x.get("series"): ser.setdefault(x["series"], []).append(x["id"])
+          def label(x):
+              return f"[{x['series']} {CIRC[ser[x['series']].index(x['id'])]}] " if x.get("series") else ""
+          def one(t, n=110):
+              i = t.find(". ")
+              t = t[:i + 1] if 0 < i < n else t
+              return t if len(t) <= n else t[:n - 1].rstrip() + "…"
+          items = []
+          for x in cur:
+              if x["id"] not in old:                      # 새 기사
+                  items.append({"id": x["id"], "title": label(x) + x["title"], "points": x["points"], "note": x["note"]})
+              else:                                       # 기존 기사에 새로 붙은 후속보도
+                  seen = {(u["date"], u["text"]) for u in old[x["id"]].get("updates", [])}
+                  ups = sorted(x.get("updates", []), key=lambda u: u["date"])
+                  for k, u in enumerate(ups, 1):
+                      if (u["date"], u["text"]) in seen: continue
+                      items.append({"id": f"{x['id']}~후속{k}", "title": f"[후속 {k}] " + x["title"],
+                                    "points": [u.get("memo") or one(u["text"]), f"{k}번째 후속 소식입니다.", "원 기사와 함께 이어 읽어 보세요."],
+                                    "note": x["note"]})
+          body = {"site": "solomon", "items": items}
           json.dump(body, open("/tmp/body.json", "w"), ensure_ascii=False)
-          print("오늘 보낼 새 기사:", [x["id"] for x in new])
+          print("오늘 보낼 새 기사·후속:", [i["id"] for i in items])
           PY
       - name: 하루치 한 번에 보내기
         if: env.URL != ''

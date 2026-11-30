@@ -17,6 +17,26 @@ SHARE_BTNS = ''.join(f'<button type="button" data-k="{k}" aria-label="{n}" title
     ('kakao', '카카오톡으로 보내기', '#FEE500', '#191919', 'K'), ('naver', '네이버 블로그에 공유', '#03C75A', '#fff', 'N'),
     ('x', 'X에 공유', '#000', '#fff', 'X'), ('threads', '스레드에 공유', '#000', '#fff', '@'), ('copy', '링크 복사', '#EDE6F1', '#5F3D66', '🔗')])
 
+CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
+def circ(n): return CIRC[n-1] if 1 <= n <= len(CIRC) else f'({n})'
+# 시리즈: data 의 "series" 값이 같은 기사들을 날짜 오름차순으로 ①②③… 번호를 붙인다.
+SERIES = {}
+def _ord(a): return (a.get('no', 999), a['date'], a['id'])   # 시리즈 번호: "no" 가 있으면 그 순서, 없으면 날짜순
+for _x in sorted(items, key=_ord):
+    if _x.get('series'): SERIES.setdefault(_x['series'], []).append(_x)
+def sno(x):
+    if not x.get('series'): return 0
+    return [a['id'] for a in SERIES[x['series']]].index(x['id']) + 1
+def stitle(x):
+    return (circ(sno(x)) + ' ' if x.get('series') else '') + x['title']
+def memo_of(u):
+    if u.get('memo'): return u['memo']
+    t = u['text']; i = t.find('. ')
+    t = t[:i + 1] if 0 < i < 90 else t
+    return t if len(t) <= 80 else t[:78].rstrip() + '…'
+def sdate(d):
+    t = datetime.date.fromisoformat(d); return f'{t.month}. {t.day}.'
+
 def NB(s):
     p = s.rsplit(' ', 2)
     if len(p) < 3 or len(p[1]) + len(p[2]) > 10:
@@ -28,18 +48,34 @@ def kdate(d):
 
 def card(x):
     pts = ''.join(f'<li>{E(p)}</li>' for p in x['points'])
+    ups = x.get('updates') or []
+    later = [a for a in SERIES.get(x.get('series'), []) if a['id'] != x['id'] and _ord(a) > _ord(x)] if x.get('series') else []
+    # 상단 한 줄 메모: 후속(후속보도 + 뒤이은 시리즈 기사) 최신순. 위에서부터 읽는다.
+    fl = []
+    for a in sorted(later, key=_ord, reverse=True):   # 뒤이은 시리즈 기사: 번호 큰 것(최신)부터
+        fl.append((1, _ord(a), f'<p><b>{circ(sno(a))}</b> <time datetime="{a["date"]}">{sdate(a["date"])}</time> <a href="#{E(a["id"])}">{E(a["title"])}</a></p>'))
+    for k, u in enumerate(sorted(ups, key=lambda u: u['date']), 1):
+        fl.append((0, u['date'], f'<p><b>후속 {k}</b> <time datetime="{u["date"]}">{sdate(u["date"])}</time> {E(memo_of(u))}</p>'))
+    fl.sort(key=lambda t: (-t[0], ) , reverse=False)
+    ser_lines = [t for t in fl if t[0] == 1]; upd_lines = sorted([t for t in fl if t[0] == 0], key=lambda t: t[1], reverse=True)
+    fl = ser_lines + upd_lines
+    n_fu = len(ups) + len(later)
+    fu = f'<div class="fu" aria-label="후속 소식">{"".join(t[2] for t in fl)}</div>' if fl else ''
+    sch = (f'<span class="ser">{circ(sno(x))} {E(x["series"])} 시리즈 · 전체 {len(SERIES[x["series"]])}편</span>' if x.get('series') else '')
+    cnt = f'<span class="cnt">후속 {n_fu}건</span>' if n_fu else ''
     upd = ''
-    if x.get('updates'):
-        lis = ''.join(f'<li><time datetime="{u["date"]}">{kdate(u["date"])}</time> {E(u["text"])}</li>' for u in x['updates'])
-        upd = f'<div class="updates"><p class="lab">후속보도</p><ul>{lis}</ul></div>'
+    if any(len(u['text']) > len(memo_of(u)) + 1 for u in ups):
+        lis = ''.join(f'<li><time datetime="{u["date"]}">{kdate(u["date"])}</time> {E(u["text"])}</li>' for u in sorted(ups, key=lambda u: u['date'], reverse=True))
+        upd = f'<div class="updates"><p class="lab">후속보도 자세히</p><ul>{lis}</ul></div>'
     return f'''<article class="nc" data-cat="{E(x['cat'])}" id="{E(x['id'])}">
-  <div class="meta"><span class="cat">{E(x['cat'])}</span><time datetime="{x['date']}">{kdate(x['date'])}</time><span class="src">{E(x['source'])}</span></div>
-  <h2>{E(x['title'])}</h2>
+  <div class="meta"><span class="cat">{E(x['cat'])}</span>{sch}{cnt}<time datetime="{x['date']}">{kdate(x['date'])}</time><span class="src">{E(x['source'])}</span></div>
+  {fu}
+  <h2>{(circ(sno(x)) + ' ') if x.get('series') else ''}{E(x['title'])}</h2>
   <p class="deck">{E(x['deck'])}</p>
   <div class="three"><p class="lab">세 줄 요약</p><ol>{pts}</ol></div>
   <p class="note"><b>솔로몬 노트</b>{E(x['note'])}</p>
   {upd}
-  <a class="orig" href="{E(x['url'])}" target="_blank" rel="noopener nofollow">원문 기사 보기 · {E(x['source'])} →</a>
+  <a class="orig" href="{E(x['url'])}" target="_blank" rel="noopener nofollow">원문 기사 보기 · {E(x['source'])} →</a>{''.join(f' <a class="orig" href="{E(e["url"])}" target="_blank" rel="noopener nofollow">{E(e["label"])} →</a>' for e in x.get('extra', []))}
   <div class="sr" data-id="{E(x['id'])}" data-t="{E(x['title'])}" data-d="{E(x['deck'])}"><span>공유</span>{SHARE_BTNS}</div>
 </article>'''
 
@@ -53,7 +89,7 @@ def page(icon_src, home_href):
     if pinned:
         ncards = '\n'.join(card(x) for x in pinned)
         notice = f'<section class="notice" aria-label="공지"><p class="notice-lab">공지 · 꼭 읽어 주세요</p>{ncards}</section>'
-    top3 = ''.join(f'<li><a href="#{E(x["id"])}"><span>{E(x["cat"])}</span>{E(x["title"])}</a></li>' for x in feed[:3])
+    top3 = ''.join(f'<li><a href="#{E(x["id"])}"><span>{E(x["cat"])}</span>{E(stitle(x))}</a></li>' for x in feed[:3])
     chips = ''.join(f'<button type="button" class="chip" data-f="{c}" aria-pressed="{"true" if c=="전체" else "false"}">{c}</button>' for c in CATS)
     cards = '\n'.join(card(x) for x in feed)
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "솔로몬 저널",
@@ -107,6 +143,9 @@ a{{color:inherit}}h1,h2{{text-wrap:balance}}p,li{{text-wrap:pretty}}
 .three ol{{margin:0;padding-left:22px}}.three li{{margin:6px 0;font-size:16px;line-height:1.7}}
 .note{{margin:16px 0 0;font-size:15.5px;line-height:1.7;color:var(--text);padding-left:14px;border-left:3px solid var(--gold)}}
 .note b{{display:inline-block;margin-right:10px;color:var(--gold);font-size:13.5px;letter-spacing:.04em}}
+.fu{{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--gold);background:var(--lilac-l)}}
+.fu p{{margin:3px 0;font-size:14.5px;line-height:1.55;color:var(--purple2)}}.fu b{{color:var(--gold);margin-right:4px}}.fu time{{color:var(--muted);margin-right:4px}}.fu a{{color:var(--purple2);text-decoration:none;border-bottom:1px solid var(--gold-l)}}
+.ser{{padding:1px 10px;border-radius:999px;background:var(--purple);color:#fff;font-weight:700;font-size:12.5px}}.cnt{{padding:1px 10px;border-radius:999px;background:#fff;border:1px solid var(--gold);color:var(--purple2);font-weight:700;font-size:12.5px}}
 .updates{{margin:16px 0 0;padding:14px 18px;background:var(--lilac-l);border:1px solid var(--line)}}
 .updates .lab{{margin:0 0 8px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--purple2)}}
 .updates ul{{margin:0;padding-left:18px}}.updates li{{margin:6px 0;font-size:15px;line-height:1.65}}
@@ -176,7 +215,7 @@ if(location.hash.length>1){{var tgt=document.getElementById(decodeURIComponent(l
 </script>{KAKAO_SDK}<script src="assets/install.js?v=7" defer></script><script>try{{localStorage.setItem('js_journal_seen','{latest}')}}catch(e){{}}</script></body></html>'''
 
 def teaser(journal_href):
-    return ''.join(f'''<a class="bt-item" href="{journal_href}#{E(x['id'])}"><span class="bt-cat">{E(x['cat'])}</span><span class="bt-t">{NB(E(x['title']))}</span><span class="bt-d">{NB(E(x['deck']))}</span><time>{kdate(x['date'])}</time></a>''' for x in items[:3])
+    return ''.join(f'''<a class="bt-item" href="{journal_href}#{E(x['id'])}"><span class="bt-cat">{E(x['cat'])}</span><span class="bt-t">{NB(E(stitle(x)))}</span><span class="bt-d">{NB(E(x['deck']))}</span><time>{kdate(x['date'])}</time></a>''' for x in items[:3])
 
 if __name__ == '__main__':
     mode = sys.argv[1]
