@@ -441,8 +441,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
           (c.wish?'<br>희망: '+esc(c.wish):'')+(c.page?'<br><span style="color:#8A8290;font-size:13px">'+esc(c.page)+'</span>':'')+
           (c.handled_at?'':'<div class="act"><button class="okb" data-done="'+c.id+'" style="flex:1">처리 완료로 표시</button></div>')+'</div>';
       };
-      box.innerHTML='<h2>상담 요청 · 처리 전 '+open.length+'건</h2>'+(open.length?open.map(card).join(''):'<p class="lead" style="text-align:left;margin:8px 0 0">처리할 상담 요청이 없습니다.</p>')+
+      box.innerHTML='<h3 style="margin:0 0 8px">홈페이지·전화·카톡 버튼 요청 · 처리 전 '+open.length+'건</h3>'+(open.length?open.map(card).join(''):'<p class="lead" style="text-align:left;margin:8px 0 0">처리할 상담 요청이 없습니다.</p>')+
         (done.length?'<details style="margin-top:12px"><summary style="font-size:14px;color:#5F3D66">최근 처리한 요청 '+done.length+'건</summary>'+done.map(card).join('')+'</details>':'');
+      try{ window.dispatchEvent(new CustomEvent('js-cons-open',{detail:{open:open.length}})) }catch(_){}
       box.onclick=function(e){ var id=e.target.getAttribute('data-done'); if(!id) return; e.target.disabled=true;
         sb.from('consult_requests').update({handled_at:new Date().toISOString()}).eq('id',id).then(function(x){ if(x.error){ e.target.disabled=false; alert('표시하지 못했습니다. 다시 눌러 주세요.'); return } consults() }) };
     });
