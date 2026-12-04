@@ -163,6 +163,18 @@ body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:#EEE9F0;w
 #dr .dbg{position:absolute;inset:0;background:rgba(30,15,36,.45)}
 #dr .dsh{position:absolute;right:0;top:0;bottom:0;width:min(470px,100%);background:#fff;overflow:auto;box-shadow:-6px 0 24px rgba(30,15,36,.25);padding-bottom:36px}
 @media(max-width:600px){#dr .dsh{top:5vh;border-radius:18px 18px 0 0}}
+.msgb{margin:14px 0 0;border:2px solid var(--p2);border-radius:14px;background:var(--lav);padding:12px 14px}
+.msgb>button.open{width:100%;border:0;background:var(--p2);color:#fff;border-radius:11px;padding:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.msgb .box{display:none;margin-top:10px}.msgb.on .box{display:block}
+.msgb .qk{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}.msgb .qk button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.msgb .rc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:9px;font-size:14px}.msgb .rc label{white-space:nowrap}.msgb textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:15px;resize:vertical}
+.msgb input[type=text]{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:15px}
+.msgb .off{margin-top:8px;font-size:13px;color:#B3261E;font-weight:700}
+.msgb .go{margin-top:9px;width:100%;border:0;background:var(--gold);color:#fff;border-radius:11px;padding:12px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer}.msgb .go:disabled{opacity:.45}
+.msgb .lg{margin-top:12px;font-size:12.5px;color:var(--grey);line-height:1.7}.msgb .lg b{color:var(--ink)}
+#cf{position:fixed;inset:0;z-index:80;background:rgba(30,15,36,.5);display:none;align-items:center;justify-content:center;padding:20px}#cf.on{display:flex}
+#cf .c{background:#fff;border-radius:16px;padding:18px;max-width:380px;width:100%}#cf .c p{margin:0 0 6px;font-size:15px;line-height:1.7}#cf .c .q{background:var(--lav);border-radius:10px;padding:10px 12px;font-weight:700}
+#cf .r{display:flex;gap:8px;margin-top:12px}#cf .r button{flex:1;border:0;border-radius:11px;padding:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 #dr .dh{position:sticky;top:0;z-index:2;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 #dr .dh b{font-family:'Noto Serif KR',serif;font-size:19px;color:var(--p);flex:1;min-width:0}
 #dr .dh button{border:1px solid var(--line);background:var(--lav);border-radius:10px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
@@ -469,6 +481,43 @@ const dd=v=>v?esc(String(v).slice(0,10).replace(/-/g,'.')):'-';
 const DWK=['일','월','화','수','목','금','토'];
 const PAINT=[['한눈에','glance','📊'],['기본','basic','👤'],['연락처','tel','📞'],['다니는 반','cls','🏫'],['담임 반','cls','🏫'],['월별 출결','att','📅'],['출결','att','✅'],['보강','mk','🔁'],['수납','pay','💳']];
 function paint(B){B.querySelectorAll('.dsec').forEach(d=>{const h=d.querySelector('h4');if(!h){d.dataset.k='note';return;}const t=h.textContent.trim(),m=PAINT.find(x=>t.startsWith(x[0]));if(m){d.dataset.k=m[1];if(!h.dataset.p){h.dataset.p=1;h.textContent=m[2]+' '+t;}}});}
+
+/* ── 강사에게 메시지 보내기 (원장만: 서버 함수가 is_admin 확인). 한 번에 적어 받는 사람마다 푸시 1회 ── */
+const QK=['오늘 출결 기록 부탁드립니다.','수업 후 피드백 부탁드립니다.','잠시 원장실로 와 주세요.','내일 수업 일정 확인 부탁드립니다.','전화 부탁드립니다.'];
+let PUSHOFF=null;
+const CF=document.createElement('div');CF.id='cf';document.body.appendChild(CF);
+const teachers=()=>[...new Set(DATA.classes.map(c=>c.t).filter(x=>x&&x!=='장화연'))].sort((x,y)=>x.localeCompare(y,'ko'));
+function msgBox(name){
+  const who=['원장',...teachers()];
+  return `<div class="msgb" id="mg"><button type="button" class="open">💬 메시지 보내기</button><div class="box"><div class="rc">${who.map(n=>`<label><input type="checkbox" value="${esc(n)}"${n===name?' checked':''}> ${n==='원장'?'원장(나 · 시험)':esc(n)}</label>`).join('')}</div><div class="qk">${QK.map(q=>`<button type="button" data-q="${esc(q)}">+ ${esc(q.replace(/[.]$/,''))}</button>`).join('')}</div><textarea id="mgt" rows="4" maxlength="500" placeholder="문장을 눌러 이어 붙이거나 직접 적으세요. 한 번에 적어 한 번만 보냅니다. (500자까지)"></textarea><div class="off" id="mgo"></div><button type="button" class="go" id="mgg" disabled>보내기</button><div class="lg" id="mgl"></div></div></div>`;
+}
+async function msgInit(name){
+  const m=document.getElementById('mg');if(!m)return;
+  const t=document.getElementById('mgt'),g=document.getElementById('mgg');
+  const sel=()=>[...m.querySelectorAll('.rc input:checked')].map(i=>i.value);
+  m.querySelector('.open').onclick=()=>m.classList.toggle('on');
+  m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{t.value=(t.value.trim()?t.value.trim()+'\n':'')+b.dataset.q;t.dispatchEvent(new Event('input'));});
+  const chk=()=>{g.disabled=!t.value.trim()||!sel().length;const off=sel().filter(n=>(PUSHOFF||[]).includes(n));document.getElementById('mgo').innerHTML=off.length?esc(off.join(', '))+' 선생님은 푸시가 꺼져 있어 받지 못합니다. 보낸 뒤 「카톡용 복사」로 따로 전해 주세요.':'';};
+  t.oninput=chk;m.querySelectorAll('.rc input').forEach(i=>i.onchange=chk);
+  try{if(PUSHOFF===null){const r=await SB.rpc('staff_push_off');PUSHOFF=(r&&r.data)||[];}}catch(e){PUSHOFF=[];}
+  chk();
+  g.onclick=()=>{const body=t.value.trim(),to=sel();if(!body||!to.length)return;const off=to.filter(n=>PUSHOFF.includes(n));
+    CF.innerHTML=`<div class="c"><p>${esc(to.map(n=>n==='원장'?'원장(나)':n).join(', '))}에게 한 번에 보냅니다.</p><p class="q" style="white-space:pre-wrap">${esc(body)}</p><p style="font-size:13px;color:var(--grey)">${off.length?esc(off.join(', '))+': 푸시가 꺼져 있어 기록만 남습니다.':'받는 사람마다 푸시가 1번 갑니다.'}</p><div class="r"><button type="button" id="cn" style="background:var(--lav)">취소</button><button type="button" id="cy" style="background:var(--p2);color:#fff">보내기</button></div>${off.length?'<div class="r"><button type="button" id="cc" style="background:var(--gold);color:#fff">카톡용 복사</button></div>':''}</div>`;CF.classList.add('on');
+    CF.querySelector('#cn').onclick=()=>CF.classList.remove('on');
+    const cc=CF.querySelector('#cc');if(cc)cc.onclick=async()=>{try{await navigator.clipboard.writeText(body);cc.textContent='복사했습니다 ✓';}catch(e){cc.textContent='복사하지 못했습니다';}};
+    CF.querySelector('#cy').onclick=async()=>{const y=CF.querySelector('#cy');if(y.disabled)return;y.disabled=true;y.textContent='보내는 중…';
+      const r=await SB.rpc('send_staff_message',{p_teachers:to,p_body:body});CF.classList.remove('on');
+      if(r.error){alert('보내지 못했습니다: '+r.error.message);return;}
+      t.value='';chk();msgLog();};
+  };
+  msgLog();
+}
+async function msgLog(){
+  const lg=document.getElementById('mgl');if(!lg)return;
+  const r=await SB.rpc('staff_message_log',{p_limit:5});const L=((r&&r.data)||[]).slice(0,5);
+  const f=v=>{const d=new Date(v);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+  lg.innerHTML=L.length?'<b>보낸 기록</b><br>'+L.map(x=>f(x.at)+' · '+esc(x.to.map(z=>z.n+(z.pushed?'':'(푸시 안 감)')).join(', '))+'<br>&nbsp;&nbsp;'+esc(String(x.body).replace(/\n/g,' / '))).join('<br>'):'아직 보낸 메시지가 없습니다.';
+}
 async function drOpen(kind,key){
   DST.push([kind,key]);DR.classList.add('on');document.body.style.overflow='hidden';
   document.getElementById('dbk').classList.toggle('on',DST.length>1);
@@ -479,11 +528,11 @@ async function drOpen(kind,key){
     T.textContent=(name==='장화연'?'원장':name)+' 강사 원장';
     const stu=new Set();L.forEach(c=>(c.ros||[]).forEach(p=>stu.add(p.id||p.n)));
     const seats=L.reduce((a,c)=>a+Math.max(0,(c.cap||0)-(c.n||0)),0),wt=L.reduce((a,c)=>a+(c.wait||0),0);
-    let h=`<div class="dsec"><h4>한눈에</h4><div class="dn3"><div><b>${L.length}</b><span>담임 반</span></div><div><b>${stu.size}</b><span>재원생(휴원 포함)</span></div><div><b>${seats}</b><span>남은 자리 · 대기 ${wt}</span></div></div></div>`;
+    let h=(name==='장화연'?'':msgBox(name))+`<div class="dsec"><h4>한눈에</h4><div class="dn3"><div><b>${L.length}</b><span>담임 반</span></div><div><b>${stu.size}</b><span>재원생(휴원 포함)</span></div><div><b>${seats}</b><span>남은 자리 · 대기 ${wt}</span></div></div></div>`;
     h+=`<div class="dsec"><h4>연락처</h4><div id="tph">${dk('휴대폰','<span class="mu">불러오는 중…</span>')}</div></div>`;
     h+=`<div class="dsec"><h4>담임 반과 학생 (이름을 누르면 학생 원장)</h4>`+(L.length?L.map(c=>{const left=Math.max(0,(c.cap||0)-(c.n||0));return `<div class="dcl"><div class="h"><span>${c.d} ${c.s} · ${esc(gl(c))}</span><span>${c.n}/${c.cap||'?'}${c.wait?' · 대기 '+c.wait:''}</span></div><div class="s">${esc(c.name||'')} · ${left?left+'석 남음':'마감'}</div>`+((c.ros||[]).length?'<ol>'+c.ros.map(p=>`<li>${sl(p)} <span class="mu">· ${esc(p.sc||'학교 미입력')} · ${esc(String(p.g||'').replace('유치원',''))}${p.st==='휴원'?' · 휴원':''}</span></li>`).join('')+'</ol>':'<div class="s">등록된 학생이 없습니다.</div>')+'</div>';}).join(''):'<div class="dk"><span class="mu">이 이름으로 맡은 정규반이 없습니다.</span></div>')+'</div>';
     h+='<div class="dsec"><p class="mu" style="font-size:12.5px;line-height:1.6">피드백 제출 현황·보강 시간은 앱의 「한눈에 현황 › 강사별」에서 봅니다. 강사 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.</p></div>';
-    B.innerHTML=h;paint(B);
+    B.innerHTML=h;paint(B);if(name!=='장화연')msgInit(name);
     try{if(!STAFFPH){const r=await SB.from('staff_directory').select('name,phone');STAFFPH={};((r&&r.data)||[]).forEach(x=>{STAFFPH[x.name]=x.phone;});}
       const nm=name==='장화연'?'장화연':name;const ph=STAFFPH[nm]||STAFFPH[name];const el=document.getElementById('tph');if(el)el.innerHTML=dk('휴대폰',telA(ph));}catch(e){const el=document.getElementById('tph');if(el)el.innerHTML=dk('휴대폰','<span class="mu">불러오지 못했습니다</span>');}
     return;
