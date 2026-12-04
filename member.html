@@ -78,7 +78,7 @@ h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin:36px 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/site-data.js?v=1"></script>
-<script src="assets/app.js?v=43"></script>
+<script src="assets/app.js?v=44"></script>
 <script src="assets/upd.js?v=1"></script>
 <script src="assets/install.js?v=7"></script>
 <script>
@@ -556,6 +556,20 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
   var _qs=new URLSearchParams(location.search), _as=_qs.get('as');
   if(_as==='student'){ out.innerHTML='<h1>학생 화면</h1><p class="lead">학생 화면은 준비하고 있습니다.<br>열리면 학부모님 앱에서 만든<br>로그인 코드로 들어옵니다.</p><a class="home" href="/?app=1">← 학원 둘러보기</a>'; return }
   if(_as==='teacher'){ var _l=out.querySelector('.lead'); if(_l) _l.innerHTML='선생님은 카카오로 로그인합니다.<br>처음이면 원장님께 받은 초대 링크로 가입해 주세요.' }
+  if(_qs.get('review')==='1'){
+    out.innerHTML='<h1>심사용 로그인</h1><p class="lead">앱 심사를 위한 시험 계정 전용 화면입니다.<br>일반 가입은 카카오 로그인을 이용해 주세요.</p>'+
+      '<form id="rvf" autocomplete="on"><label style="display:block;font-size:13px;color:#5E5866;margin:0 0 6px">이메일</label>'+
+      '<input id="rvm" type="email" name="email" autocomplete="username" required style="width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border:1px solid #D9CFE0;border-radius:12px;font-size:16px;margin:0 0 14px">'+
+      '<label style="display:block;font-size:13px;color:#5E5866;margin:0 0 6px">비밀번호</label>'+
+      '<input id="rvp" type="password" name="password" autocomplete="current-password" required style="width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border:1px solid #D9CFE0;border-radius:12px;font-size:16px;margin:0 0 18px">'+
+      '<button class="kakao" id="rvb" type="submit" style="background:#5F3D66;color:#fff">로그인</button></form>'+
+      '<p class="note"><a href="privacy.html">개인정보처리방침</a></p>';
+    document.getElementById('rvf').addEventListener('submit',function(ev){
+      ev.preventDefault(); var b=document.getElementById('rvb'); b.disabled=true; msg.innerHTML='';
+      sb.auth.signInWithPassword({email:document.getElementById('rvm').value.trim(),password:document.getElementById('rvp').value})
+        .then(function(r){ b.disabled=false; if(r.error) err('이메일 또는 비밀번호가 맞지 않습니다.') });
+    });
+  }
   var guest=_qs.get('guest')==='1';
   try{ if(sessionStorage.getItem('js_inapp')!=='1'){ var _hl=document.getElementById('homeLink'); if(_hl){ _hl.href='index.html'; _hl.textContent='← 홈페이지로' } } }catch(e){}
   if(guest){ out.insertAdjacentHTML('afterbegin','<div class="err" style="background:#FBF4E2;color:#7A5A12;margin:0 0 18px">미리보기 · 가입하지 않은 사람이 보는 화면입니다. <a href="member.html" style="color:#5F3D66;font-weight:700">원장 화면으로 돌아가기</a></div>') }
