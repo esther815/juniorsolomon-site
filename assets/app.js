@@ -640,8 +640,8 @@ function vStu(){
  h+='<div class="card"><p class="sec">최근 수업 피드백</p>'+(F.length?'<div class="list">'+F.map(function(x){ return '<div style="display:block"><b>'+esc(String(x.day).slice(5).replace('-','/'))+'</b> <span class="sub">'+esc(cname(x.class))+(x.kind==='휴강'?' · 휴강':'')+'</span><br><span style="white-space:pre-wrap">'+esc(x.body||'')+'</span></div>' }).join('')+'</div>':'<p class="sub">이 학생 반에 올라온 피드백이 없습니다.</p>')+'</div>';
  // 7 과제·수납
  var P=c.pay||[], un=P.reduce(function(a,x){ return a+(x.unpaid||0) },0);
- h+='<div class="card"><p class="sec">과제'+(c.staff?' · 수납':'')+'</p><div class="kv"><div><span>학습지</span><span>보냄 '+n(c.asg&&c.asg.sent)+' · 제출 '+n(c.asg&&c.asg.done)+'</span></div>'+
-  (c.staff?(P.length?P.slice(0,3).map(function(x){ return '<div><span>'+esc(x.month.slice(5))+'월 수납</span><span>'+(x.unpaid?'<b style="color:#b3261e">미납 '+n(x.unpaid)+'원</b>':'납부 '+n(x.paid)+'원')+'</span></div>' }).join('')+'<div><span>미납 합계</span><span>'+(un?'<b style="color:#b3261e">'+n(un)+'원</b>':'없음')+'</span></div>':'<div><span>수납</span><span class="sub">올라온 수납 내역에 없음</span></div>'):'')+'</div></div>';
+ h+='<div class="card"><p class="sec">과제'+(c.pay!=null?' · 수납':'')+'</p><div class="kv"><div><span>학습지</span><span>보냄 '+n(c.asg&&c.asg.sent)+' · 제출 '+n(c.asg&&c.asg.done)+'</span></div>'+
+  (c.pay!=null?(P.length?P.slice(0,3).map(function(x){ return '<div><span>'+esc(x.month.slice(5))+'월 수납</span><span>'+(x.unpaid?'<b style="color:#b3261e">미납 '+n(x.unpaid)+'원</b>':'납부 '+n(x.paid)+'원')+'</span></div>' }).join('')+'<div><span>미납 합계</span><span>'+(un?'<b style="color:#b3261e">'+n(un)+'원</b>':'없음')+'</span></div>':'<div><span>수납</span><span class="sub">올라온 수납 내역에 없음</span></div>'):'')+'</div></div>';
  // 조치 기록
  h+='<div class="card"><h3>조치 기록</h3><div class="wb" style="margin:8px 0">'+['통화함','상담 잡음','지켜봄'].map(function(k){ return '<button class="sm" data-snote="'+k+'">'+k+'</button>' }).join('')+'</div>'+
   '<div class="sq" style="margin:0"><input id="stuMemo" maxlength="300" placeholder="한 줄 메모 (선택)"><button type="button" class="sm on" data-snote="메모">메모</button></div>'+
