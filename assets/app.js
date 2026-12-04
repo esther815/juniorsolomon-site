@@ -6,6 +6,7 @@
 var I={
  home:'<svg viewBox="0 0 24 24"><path class="w" d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path class="a" d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5z"/></svg>',
  bell:'<svg viewBox="0 0 24 24"><path class="w" d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.7h-15z"/><circle class="a" cx="12" cy="20.6" r="1.6"/><circle class="g" cx="17.8" cy="5.6" r="2.4"/></svg>',
+ list:'<svg viewBox="0 0 24 24"><rect class="w" x="4" y="4.5" width="16" height="15" rx="2.6"/><path d="M8 9.5h8M8 12.5h8M8 15.5h5"/><circle class="g" cx="17.6" cy="5.2" r="2.2"/></svg>',
  cal:'<svg viewBox="0 0 24 24"><rect class="w" x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path class="a" d="M3.5 7.6A2.6 2.6 0 0 1 6.1 5h11.8a2.6 2.6 0 0 1 2.6 2.6V10h-17z"/><path d="M8 3v4M16 3v4"/><circle class="g" cx="12" cy="15.2" r="1.9"/></svg>',
  chat:'<svg viewBox="0 0 24 24"><path class="w" d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10.5L6 19.8V16h.5A2.5 2.5 0 0 1 4 13.5z"/><circle class="a" cx="8.6" cy="10" r="1.15"/><circle class="a" cx="12" cy="10" r="1.15"/><circle class="g" cx="15.4" cy="10" r="1.15"/></svg>',
  book:'<svg viewBox="0 0 24 24"><path class="w" d="M12 6.5C10 5 7 4.5 3.5 5v13.3c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13.3"/><path class="g" d="M15.2 4.9v5.2l1.6-1.1 1.6 1.1V4.7z"/></svg>',
@@ -56,12 +57,12 @@ function tilesFor0(role){
  var T={
   parent:[['today','오늘 우리 아이','출결·다음 수업',I.home],['fb','수업 피드백','선생님이 보낸 수업 이야기',I.note],['asg','과제','선생님이 보낸 학습지',I.book],['notice','공지','학원 소식',I.bell],['time','시간표','수업 요일·예약',I.cal],
           ['req','보강·상담','결석 알림·상담 신청',I.chat],['att','출결 기록','달력으로 한눈에',I.check],['mine','내 정보','자녀 추가·로그아웃',I.me]],
-  teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.bell]],
-  desk:[['approve','가입 승인','학부모 가입 확인',I.check],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.bell],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
+  teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list]],
+  desk:[['approve','가입 승인','학부모 가입 확인',I.check],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
         ['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send]],
-  manager:[['over','한눈에 현황','우리 지점',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.bell],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
+  manager:[['over','한눈에 현황','우리 지점',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
            ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send]],
-  admin:[['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.bell],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['approve','가입 승인','학부모·직원 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
+  admin:[['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['approve','가입 승인','학부모·직원 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
          ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
          ['me','반별·출석부','정원·자료 올리기',I.users],['notice','공지','올리기·보기',I.send],['set','직원·설정','초대·알림·테스터',I.gear]]
  };
@@ -130,7 +131,11 @@ function summary(){
  var stu=sum('students'), att=attRate(), pend=sum('pending'), open=(S.sreq||[]).filter(function(x){return x.status==='접수'}).length+sum('consults');
  if(r!=='desk'){
   var goal=S.branch==='all'?br.reduce(function(a,b){return a+(GOAL[b.id]||0)},0):(GOAL[S.branch]||0);
-  h+='<div class="card hl"><p class="sub">재원생'+(S.branch==='all'?(br.length>1?' · 전체 '+br.length+'개 지점':''):' · '+esc((br.filter(function(b){return b.id===S.branch})[0]||{}).name))+(goal?' · 2027년 10월 목표 대비':'')+'</p>'+
+  var EB=(r==='admin'&&S.eb&&S.eb.groups)?S.eb:null;
+  if(EB&&goal){ h+='<button type="button" class="card hl" data-go="ops" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><p class="sub">정규 재원생 · 한 사람을 한 번만 센 인원 · 2027년 10월 목표 대비</p>'+
+     '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+EB.regular+'명</b><span class="sub">목표 '+goal+'명</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(EB.regular/goal*100))+'%"></i></div>'+
+     '<p class="sub" style="margin-top:8px">메이크에듀 재원 '+EB.all+'명 중 정규반이 아닌 재원(특강·리딩오션·PL·반 없음)을 뺀 숫자입니다. 눌러서 반별 명단 보기 ›</p></button>'; }
+  else h+='<div class="card hl"><p class="sub">재원생'+(S.branch==='all'?(br.length>1?' · 전체 '+br.length+'개 지점':''):' · '+esc((br.filter(function(b){return b.id===S.branch})[0]||{}).name))+(goal?' · 2027년 10월 목표 대비':'')+'</p>'+
      '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+stu+'명</b>'+(goal?'<span class="sub">목표 '+goal+'명</span>':'')+'</div>'+(goal?'<div class="bar"><i style="width:'+Math.min(100,Math.round(stu/goal*100))+'%"></i></div>':'')+'</div>';
  }
  h+='<div class="grid2 k4">'+
@@ -1286,6 +1291,7 @@ function load(){
  if((r==='teacher'||r==='admin')&&!pv) jobs.push(loadFbw(0));
  if((r==='parent'||r==='teacher'||r==='admin')&&!pv) jobs.push(loadAsg()); else S.asg=S.asg||[];
  if(r!=='parent') jobs.push(loadMb());
+ if(r==='admin'&&!pv) jobs.push(rpc('admin_enroll_breakdown').then(function(x){S.eb=x}).catch(function(){}));
  if(r==='admin'||r==='manager'||r==='desk') jobs.push(rpc('branch_overview').then(function(d){S.over=d||[]}).catch(function(){S.over=[]}));
  return Promise.all(jobs);
 }
