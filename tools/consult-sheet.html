@@ -168,7 +168,17 @@ body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:#EEE9F0;w
 #dr .dh button{border:1px solid var(--line);background:var(--lav);border-radius:10px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
 #dr #dbk{display:none}#dr #dbk.on{display:block}
 #db{padding:4px 18px}
-.dsec{margin-top:18px}.dsec h4{font-size:13px;color:var(--grey);letter-spacing:.5px;margin-bottom:4px}
+.dsec{margin-top:14px;border:1px solid var(--c1,#E4DEE8);border-radius:14px;overflow:hidden;background:#fff;padding-bottom:6px}
+.dsec h4{margin:0 0 2px;padding:10px 14px;background:var(--c0,#F4F1F6);color:var(--c,#5F3D66);font-size:14.5px;font-weight:800;letter-spacing:0}
+.dsec>*:not(h4){margin-left:14px;margin-right:14px}.dsec>.dk:first-of-type{border-top:0}
+.dsec[data-k=note]{border:0;background:none}.dsec[data-k=note]>*{margin-left:2px;margin-right:2px}
+.dsec[data-k=glance]{--c:#4A4453;--c0:#EEECF1;--c1:#D8D4DE}
+.dsec[data-k=basic]{--c:#5F3D66;--c0:#EFE6F3;--c1:#D5C1DE}
+.dsec[data-k=tel]{--c:#0E6B63;--c0:#E1F3F0;--c1:#B7DDD7}
+.dsec[data-k=cls]{--c:#1D5FA8;--c0:#E4EEFA;--c1:#BCD3EE}
+.dsec[data-k=att]{--c:#2E7D32;--c0:#E5F3E6;--c1:#BFDDC1}
+.dsec[data-k=mk]{--c:#B25E09;--c0:#FCEFDD;--c1:#F0CFA3}
+.dsec[data-k=pay]{--c:#B3261E;--c0:#FBE6E4;--c1:#EFB9B4}
 .dk{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}.dk>span:last-child{text-align:right}
 .mu{color:var(--grey)}
 .dcl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
@@ -457,6 +467,8 @@ const telA=v=>{const d=String(v||'').replace(/\D/g,'');return d?`<a href="tel:${
 const dk=(k,v)=>`<div class="dk"><span>${k}</span><span>${v}</span></div>`;
 const dd=v=>v?esc(String(v).slice(0,10).replace(/-/g,'.')):'-';
 const DWK=['일','월','화','수','목','금','토'];
+const PAINT=[['한눈에','glance','📊'],['기본','basic','👤'],['연락처','tel','📞'],['다니는 반','cls','🏫'],['담임 반','cls','🏫'],['월별 출결','att','📅'],['출결','att','✅'],['보강','mk','🔁'],['수납','pay','💳']];
+function paint(B){B.querySelectorAll('.dsec').forEach(d=>{const h=d.querySelector('h4');if(!h){d.dataset.k='note';return;}const t=h.textContent.trim(),m=PAINT.find(x=>t.startsWith(x[0]));if(m){d.dataset.k=m[1];if(!h.dataset.p){h.dataset.p=1;h.textContent=m[2]+' '+t;}}});}
 async function drOpen(kind,key){
   DST.push([kind,key]);DR.classList.add('on');document.body.style.overflow='hidden';
   document.getElementById('dbk').classList.toggle('on',DST.length>1);
@@ -471,7 +483,7 @@ async function drOpen(kind,key){
     h+=`<div class="dsec"><h4>연락처</h4><div id="tph">${dk('휴대폰','<span class="mu">불러오는 중…</span>')}</div></div>`;
     h+=`<div class="dsec"><h4>담임 반과 학생 (이름을 누르면 학생 원장)</h4>`+(L.length?L.map(c=>{const left=Math.max(0,(c.cap||0)-(c.n||0));return `<div class="dcl"><div class="h"><span>${c.d} ${c.s} · ${esc(gl(c))}</span><span>${c.n}/${c.cap||'?'}${c.wait?' · 대기 '+c.wait:''}</span></div><div class="s">${esc(c.name||'')} · ${left?left+'석 남음':'마감'}</div>`+((c.ros||[]).length?'<ol>'+c.ros.map(p=>`<li>${sl(p)} <span class="mu">· ${esc(p.sc||'학교 미입력')} · ${esc(String(p.g||'').replace('유치원',''))}${p.st==='휴원'?' · 휴원':''}</span></li>`).join('')+'</ol>':'<div class="s">등록된 학생이 없습니다.</div>')+'</div>';}).join(''):'<div class="dk"><span class="mu">이 이름으로 맡은 정규반이 없습니다.</span></div>')+'</div>';
     h+='<div class="dsec"><p class="mu" style="font-size:12.5px;line-height:1.6">피드백 제출 현황·보강 시간은 앱의 「한눈에 현황 › 강사별」에서 봅니다. 강사 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.</p></div>';
-    B.innerHTML=h;
+    B.innerHTML=h;paint(B);
     try{if(!STAFFPH){const r=await SB.from('staff_directory').select('name,phone');STAFFPH={};((r&&r.data)||[]).forEach(x=>{STAFFPH[x.name]=x.phone;});}
       const nm=name==='장화연'?'장화연':name;const ph=STAFFPH[nm]||STAFFPH[name];const el=document.getElementById('tph');if(el)el.innerHTML=dk('휴대폰',telA(ph));}catch(e){const el=document.getElementById('tph');if(el)el.innerHTML=dk('휴대폰','<span class="mu">불러오지 못했습니다</span>');}
     return;
@@ -486,8 +498,19 @@ async function drOpen(kind,key){
   h+=`<div class="dsec"><h4>연락처</h4>${dk('보호자',telA(c.phone))}${dk('학생 휴대폰',telA(c.student_phone))}</div>`;
   h+=`<div class="dsec"><h4>다니는 반 (담임을 누르면 강사 원장)</h4>`+((c.classes||[]).length?c.classes.map(k=>`<div class="dk"><span>${esc(String(k.name||'').replace(/_.*$/,''))}<br><span class="mu" style="font-size:12.5px">${k.weekday!=null?DWK[k.weekday]+' '+esc(String(k.starts||'').slice(0,5)):''}</span></span><span>${k.teacher?tl(k.teacher):'<span class="mu">미정</span>'}</span></div>`).join(''):'<div class="dk"><span class="mu">배정된 반이 없습니다.</span></div>')+'</div>';
   h+=`<div class="dsec"><h4>출결 · 보강</h4><div class="dn3"><div><b>${c.abs30||0}</b><span>30일 결석</span></div><div><b>${c.late30?c.late30:(c.etc30||0)}</b><span>${c.late30?'30일 지각':'30일 기타'}</span></div><div><b>${left}</b><span>남은 보강권</span></div></div>`+(at.length?`<div class="dat">${at.slice().reverse().map(x=>`<span><i>${x.status==='결석'?'○':x.status==='출석'?'●':x.status==='지각'?'◑':'◇'}</i>${esc(String(x.day).slice(5).replace('-','/'))}</span>`).join('')}</div><p class="mu" style="font-size:12px;margin-top:4px">● 출석 ○ 결석 ◑ 지각 ◇ 기타</p>`:'<p class="mu" style="font-size:13px;margin-top:6px">메이크에듀 출석 기록이 없습니다.</p>')+'</div>';
+  let mon=null;const iso=d=>d.toISOString().slice(0,10);
+  try{const d0=new Date();d0.setMonth(d0.getMonth()-5);d0.setDate(1);const q=await SB.from('me_attendance').select('day,status').eq('student_id',String(key)).gte('day',iso(d0)).order('day',{ascending:false}).limit(600);if(q&&!q.error)mon=q.data||[];}catch(e){}
+  const MM={};(mon||[]).forEach(x=>{const m=String(x.day).slice(0,7),o=MM[m]||(MM[m]={a:0,b:0,l:0,e:0});if(x.status==='출석')o.a++;else if(x.status==='결석')o.b++;else if(x.status==='지각')o.l++;else o.e++;});
+  const ms=Object.keys(MM).sort().reverse();
+  const won=n=>Number(n||0).toLocaleString('ko-KR')+'원',md=v=>{const t=String(v||'').slice(5,10).replace('-','/');return t;};
+  const since60=iso(new Date(Date.now()-60*864e5)),tkAbs=new Set(tk.map(t=>String(t.absent_day).slice(0,10)));
+  const need=tk.filter(t=>t.status==='발급'&&!t.booked),noTk=(mon||[]).filter(x=>x.status==='결석'&&String(x.day).slice(0,10)>=since60&&!tkAbs.has(String(x.day).slice(0,10)));
+  const up=c.upcoming||[],pay=c.pay||[],unp=pay.filter(p=>(+p.unpaid||0)>0),unT=unp.reduce((a,p)=>a+(+p.unpaid||0),0);
+  h+=`<div class="dsec"><h4>월별 출결</h4>`+(mon===null?'<p class="mu" style="font-size:12.5px">월별 기록은 원장 로그인에서 보입니다.</p>':ms.length?`<div class="dk" style="font-size:12.5px;color:var(--grey)"><span>월</span><span>출석 · 결석 · 지각 · 기타</span></div>`+ms.map(m=>{const o=MM[m];return dk(m.replace('-','년 ')+'월',`${o.a} · <b style="color:${o.b?'#B3261E':'inherit'}">${o.b}</b> · ${o.l} · ${o.e}`);}).join(''):'<p class="mu" style="font-size:12.5px">최근 6개월 출결 기록이 없습니다.</p>')+`</div>`;
+  h+=`<div class="dsec"><h4>보강</h4>`+dk('보강 필요 (보강권 받고 아직 안 잡음)',need.length?`<b style="color:#B3261E">${need.length}건</b>`:'없음')+need.map(t=>dk('· '+md(t.absent_day)+' 결석분','<span class="mu">'+(t.expires?md(t.expires)+'까지':'')+'</span>')).join('')+dk('보강권이 아직 없는 결석 (최근 60일)',noTk.length?`<b style="color:#B3261E">${noTk.length}건</b>`:'없음')+(noTk.length?`<div class="mu" style="font-size:12.5px;padding:2px 0 6px">${noTk.map(x=>md(x.day)).join(' · ')}</div>`:'')+dk('잡아 둔 보강',up.length?up.map(u=>md(u.day)+' '+esc(String(u.starts||'').slice(0,5))).join(' · '):'없음')+`</div>`;
+  h+=`<div class="dsec"><h4>수납 (메이크에듀 자료)</h4>`+(c.pay==null?'<p class="mu" style="font-size:12.5px">수납은 원장·데스크 로그인에서 보입니다.</p>':!pay.length?'<p class="mu" style="font-size:12.5px">수납 자료를 찾지 못했습니다. 이름이나 학년이 달라 못 찾았을 수 있습니다.</p>':dk('미납',unT?`<b style="color:#B3261E">${won(unT)}</b>`:'없음 ✓')+unp.map(p=>dk('· '+esc(String(p.month||'').slice(0,7)),won(p.unpaid)+' <span class="mu">('+esc(p.status||'')+')</span>')).join('')+(unT?'':dk('최근 달',esc(String(pay[0].month||'').slice(0,7))+' · '+esc(pay[0].status||'')))) +`</div>`;
   h+='<div class="dsec"><p class="mu" style="font-size:12.5px;line-height:1.6">수납·피드백·조치 기록 입력은 앱의 학생 정보에서 합니다. 학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.</p></div>';
-  B.innerHTML=h;
+  B.innerHTML=h;paint(B);
 }
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.lk');if(!a)return;e.preventDefault();e.stopPropagation();if(a.dataset.stu)drOpen('stu',a.dataset.stu);else if(a.dataset.tch)drOpen('tch',a.dataset.tch);},true);
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>DATA&&showView(b.dataset.v));
