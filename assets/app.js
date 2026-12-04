@@ -132,9 +132,11 @@ function summary(){
  if(r!=='desk'){
   var goal=S.branch==='all'?br.reduce(function(a,b){return a+(GOAL[b.id]||0)},0):(GOAL[S.branch]||0);
   var EB=(r==='admin'&&S.eb&&S.eb.groups)?S.eb:null;
-  if(EB&&goal){ h+='<button type="button" class="card hl" data-go="ops" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><p class="sub">정규 재원생 · 한 사람을 한 번만 센 인원 · 2027년 10월 목표 대비</p>'+
+  if(EB&&goal){ var nonreg=EB.all-EB.regular-EB.none.length;
+   h+='<div class="card hl"><p class="sub">정규 재원생 · 2027년 10월 목표 대비</p>'+
      '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+EB.regular+'명</b><span class="sub">목표 '+goal+'명</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(EB.regular/goal*100))+'%"></i></div>'+
-     '<p class="sub" style="margin-top:8px">메이크에듀 재원 '+EB.all+'명 중 정규반이 아닌 재원(특강·리딩오션·PL·반 없음)을 뺀 숫자입니다. 눌러서 반별 명단 보기 ›</p></button>'; }
+     '<div class="acts2" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="sm" data-go="ops" style="flex:1">반별 명단 보기 ›</button><button type="button" class="sm" data-eball="1" style="flex:1">'+(S.ebAll?'전체 숫자 숨기기':'전체 숫자 보기')+'</button></div>'+
+     (S.ebAll?'<p class="sub" style="margin-top:10px">메이크에듀 재원 '+EB.all+'명 = 정규 '+EB.regular+' + 특강·리딩오션·PL '+nonreg+' + 반 없음 '+EB.none.length+'</p>':'')+'</div>'; }
   else h+='<div class="card hl"><p class="sub">재원생'+(S.branch==='all'?(br.length>1?' · 전체 '+br.length+'개 지점':''):' · '+esc((br.filter(function(b){return b.id===S.branch})[0]||{}).name))+(goal?' · 2027년 10월 목표 대비':'')+'</p>'+
      '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+stu+'명</b>'+(goal?'<span class="sub">목표 '+goal+'명</span>':'')+'</div>'+(goal?'<div class="bar"><i style="width:'+Math.min(100,Math.round(stu/goal*100))+'%"></i></div>':'')+'</div>';
  }
@@ -1298,7 +1300,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-go],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-go],[data-eball],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -1322,7 +1324,8 @@ function onClick(e){
  if(d.pausedo){ var pid=d.pausedo; if(S.pausedOpen===pid){ S.pausedOpen=null; render(); return } S.pausedOpen=pid; render();
    if(!S.pausedData) S.pausedData={}; if(!S.pausedData[pid]){ rpc('branch_paused_students',{p_branch:pid}).then(function(x){ S.pausedData[pid]=x||[]; render() }).catch(function(){ toast('불러오지 못했습니다'); S.pausedOpen=null; render() }) }
    return }
- if(d.egrp){ S.egOpen=S.egOpen===d.egrp?null:d.egrp; render(); return }
+ if(d.eball){ S.ebAll=!S.ebAll; render(); return }
+  if(d.egrp){ S.egOpen=S.egOpen===d.egrp?null:d.egrp; render(); return }
  if(d.grp){ var gk=d.grp; if(S.grpOpen===gk){ S.grpOpen=null; render(); return } S.grpOpen=gk; render();
    if(!S.grpData) S.grpData={}; if(!S.grpData[gk]){ rpc('admin_ops_group',{p_kind:gk}).then(function(x){ S.grpData[gk]=x||[]; render() }).catch(function(){ toast('불러오지 못했습니다'); S.grpOpen=null; render() }) }
    return }
