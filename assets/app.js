@@ -649,6 +649,33 @@ function vStu(){
  return h+tip(c.staff?'학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.':'학부모 연락처와 수납은 원장님만 봅니다. 학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.');
 }
 var GRPL={join_month:'이번 달 신규 등록',left_month:'이번 달 퇴원',paused:'휴원'};
+
+/* ── 정규 재원생: 한 사람을 한 번만 센 실제 인원 + 솔로몬·소포스·리딩오션·특강 명단 (admin_enroll_breakdown) ── */
+var EGL={sl:'솔로몬 정규반',sf:'소포스 정규반',ro:'리딩오션',sp:'겨울 특강 등록',etc:'PL·코칭'};
+function ebIds(eb,k){ var o={}; (((eb.groups||{})[k]||{}).classes||[]).forEach(function(c){ (c.students||[]).forEach(function(x){ o[x.id]=1 }) }); return o }
+function ebMerge(cls){ var M={}, out=[];
+ (cls||[]).forEach(function(c){ var key=[c.weekday,c.starts,c.teacher].join('|'); if(c.weekday==null) key=c['class'];
+  var m=M[key]; if(!m){ m=M[key]={name:(function(x){x=x.replace(/^\[[^\]]*\]\s*/,'').replace(/_[^ (]*/,'');return c.weekday==null?x:x.replace(/\s*\([^)]*\d[^)]*\)\s*$/,'')})(String(c['class']||'')),teacher:c.teacher,weekday:c.weekday,starts:c.starts,st:{}}; out.push(m) }
+  (c.students||[]).forEach(function(x){ m.st[x.id]=x }) });
+ return out }
+function ebPanel(eb,k){
+ var rows=k==='none'?[{name:'반 배정이 없는 재원생',st:eb.none.reduce(function(o,x){o[x.id]=x;return o},{})}]:ebMerge(((eb.groups||{})[k]||{}).classes);
+ return '<div style="display:block;padding:2px 0 10px;border-top:1px solid var(--line)">'+rows.map(function(c){ var L=Object.keys(c.st).map(function(i){return c.st[i]});
+   var t=c.weekday!=null?WD[c.weekday]+' '+String(c.starts||'').slice(0,5)+' · ':'';
+   return '<div style="display:block;margin-top:10px"><div style="font-weight:600">'+esc(t+c.name)+(c.teacher?' <span class="sub">· '+esc(c.teacher)+'</span>':'')+' <span class="sub">'+L.length+'명</span></div><div style="margin-top:4px;line-height:2">'+
+     L.map(function(x){ return '<button type="button" class="tag ok" data-stu="'+esc(x.id)+'" style="border:0;cursor:pointer;margin:0 6px 4px 0;font:inherit">'+esc(x.name)+(x.grade?' <span class="sub">'+esc(String(x.grade).replace('유치원',''))+'</span>':'')+'</button>' }).join('')+'</div></div>' }).join('')+'</div>' }
+function ebRow(eb,k,sub){ var n=k==='none'?eb.none.length:((eb.groups||{})[k]||{}).n||0; if(!n&&k!=='sl'&&k!=='sf') return '';
+ return '<div class="tapr" data-egrp="'+k+'" style="cursor:pointer"><span>'+esc(k==='none'?'반 배정 없음':EGL[k])+(sub?'<br><span class="sub">'+sub+'</span>':'')+'</span><span><b>'+n+'명</b> <i class="chev">'+(S.egOpen===k?'⌄':'›')+'</i></span></div>'+(S.egOpen===k?ebPanel(eb,k):'') }
+function enrollCard(g,eb){
+ var reg=eb.regular, all=eb.all, none=eb.none.length, non=all-reg-none, R={}; Object.assign(R,ebIds(eb,'sl'),ebIds(eb,'sf'));
+ function both(k){ var c=0, I=ebIds(eb,k); for(var i in I) if(R[i]) c++; return c }
+ var gap=Math.max(0,(g.target||170)-reg), pct=Math.min(100,Math.round(reg/(g.target||170)*100));
+ return '<div class="card hl"><p class="sub">정규 재원생 · 한 사람을 한 번만 센 실제 인원</p><div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+reg+'명</b><span class="sub">'+(gap?'목표 '+n(g.target)+'명까지 '+gap+'명':'목표 달성')+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="list" style="margin-top:10px">'+ebRow(eb,'sl','')+ebRow(eb,'sf','')+'</div>'+
+  '<p class="sub" style="margin:12px 0 2px">정규반이 아닌 재원 · 위 정규 인원에 넣지 않았습니다</p><div class="list">'+
+   ebRow(eb,'ro',both('ro')?'정규 수강생 '+both('ro')+'명 포함':'')+ebRow(eb,'sp',both('sp')?'정규 수강생 '+both('sp')+'명 포함':'')+ebRow(eb,'etc','')+'</div>'+
+  (none?'<p class="sub" style="margin:12px 0 2px">메이크에듀 확인이 필요한 재원</p><div class="list">'+ebRow(eb,'none','재원인데 반이 하나도 없습니다')+'</div>':'')+
+  '<p class="sub" style="margin-top:10px">메이크에듀 「재원」 '+all+'명 = 정규 '+reg+' + 정규 아닌 '+non+' + 반 없음 '+none+'. 같은 반이 메이크에듀에 여러 번 등록돼 있어도 한 사람은 한 번만 셉니다.</p></div>' }
 function grpBtn(kind,label){ return '<button type="button" class="tapr" data-grp="'+kind+'" style="all:unset;cursor:pointer;text-decoration:underline;'+(S.grpOpen===kind?'font-weight:600':'')+'">'+label+'</button>' }
 function grpPanel(kind){
  var rows=(S.grpData||{})[kind];
@@ -671,9 +698,10 @@ function vOps(){
  h+='<p class="sub" style="margin:-6px 0 12px">'+esc(String(d.today||'').slice(5).replace('-','/'))+' 기준 · 메이크에듀 자료가 들어오는 대로 바뀝니다</p>';
  // 1 재원 순증
  var gOpen=S.grpOpen;
- h+='<div class="card hl"><p class="sub">재원생 · 목표 '+n(g.target)+'명</p><div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+n(g.students)+'명</b><span class="sub">'+(gap?n(gap)+'명 남음':'목표 달성')+' · '+grpBtn('paused',n(g.paused)+'명')+'</span></div>'+
-  '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
-  '<div class="list" style="margin-top:10px"><div><span>이번 주 신규 등록</span><b>'+n(g.join_week)+'명</b></div><div><span>이번 달 신규 등록 / 퇴원</span><span>'+grpBtn('join_month',n(g.join_month))+' / '+grpBtn('left_month',n(g.left_month))+'명</span></div>'+
+ if(S.eb&&S.eb.groups) h+=enrollCard(g,S.eb);
+ h+='<div class="card'+(S.eb&&S.eb.groups?'':' hl')+'">'+(S.eb&&S.eb.groups?'<p class="sub">신규 · 퇴원 · 휴원 (메이크에듀 재원 기준)</p>':'<p class="sub">재원생 · 목표 '+n(g.target)+'명</p><div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+n(g.students)+'명</b><span class="sub">'+(gap?n(gap)+'명 남음':'목표 달성')+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>')+
+  '<div class="list" style="margin-top:10px"><div><span>휴원</span><span>'+grpBtn('paused',n(g.paused)+'명')+'</span></div>'+
+  '<div><span>이번 주 신규 등록</span><b>'+n(g.join_week)+'명</b></div><div><span>이번 달 신규 등록 / 퇴원</span><span>'+grpBtn('join_month',n(g.join_month))+' / '+grpBtn('left_month',n(g.left_month))+'명</span></div>'+
   '<div><span>이번 달 순증</span><b>'+((g.join_month||0)-(g.left_month||0)>=0?'+':'')+n((g.join_month||0)-(g.left_month||0))+'명</b></div></div>'+
   (gOpen==='join_month'||gOpen==='left_month'||gOpen==='paused'?grpPanel(gOpen):'')+
   (g.last_left_on&&g.last_left_on<String(d.today).slice(0,8)+'01'?'<p class="sub" style="margin-top:8px">메이크에듀에 기록된 마지막 퇴원일이 '+esc(String(g.last_left_on).slice(5).replace('-','/'))+'입니다. 그 뒤 퇴원생을 메이크에듀에서 퇴원 처리해야 이 숫자가 맞습니다.</p>':'')+'</div>';
@@ -1223,7 +1251,7 @@ function after(){
  if(t==='fb'&&C.role!=='parent'){ var sel=$('#fbClass'); if(sel) sel.onchange=function(){ var o=sel.options[sel.selectedIndex]; if(o&&o.dataset.day) $('#fbDay').value=o.dataset.day } }
  if(t==='mk'&&!S.mbFresh){ S.mbFresh=1; loadMb().then(function(){ if(S.tab==='mk') render() }) }
  if(t==='asg'){ var ac2=$('#asgCls'); if(ac2) ac2.onchange=function(){ var c=(S.asgCls||[]).filter(function(x){return x.class_id===ac2.value})[0]; $('#asgStu').innerHTML=asgStu(c||{}) } }
- if(t==='ops'&&!S.opsFresh){ S.opsFresh=1; rpc('waitlist_board').then(function(x){ S.wl=x; if(S.tab==='ops') render() }).catch(function(){}); rpc('admin_ops_stats').then(function(d){ S.ops=d; if(S.tab==='ops') render() }).catch(function(){ toast('숫자를 불러오지 못했습니다') }) }
+ if(t==='ops'&&!S.opsFresh){ S.opsFresh=1; rpc('waitlist_board').then(function(x){ S.wl=x; if(S.tab==='ops') render() }).catch(function(){}); rpc('admin_enroll_breakdown').then(function(x){ S.eb=x; if(S.tab==='ops') render() }).catch(function(){}); rpc('admin_ops_stats').then(function(d){ S.ops=d; if(S.tab==='ops') render() }).catch(function(){ toast('숫자를 불러오지 못했습니다') }) }
  if(t==='stat'&&!S.stFresh){ S.stFresh=1; rpc('admin_daily_stats',{p_days:14}).then(function(d){ S.st=d; if(S.tab==='stat') render() }).catch(function(){ toast('숫자를 불러오지 못했습니다') }) }
  if(t==='stu'&&S.stuId&&(!S.stuC||S.stuC.id!==S.stuId)&&S.stuLoad!==S.stuId){ S.stuLoad=S.stuId; rpc('student_card',{p_id:S.stuId}).then(function(x){ S.stuC=x; S.stuLoad=null; if(S.tab==='stu') render() }).catch(function(er){ S.stuLoad=null; S.stuC={id:S.stuId,err:(er&&er.message||'').replace(/^.*?: /,'')||'불러오지 못했습니다'}; if(S.tab==='stu') render() }) }
  if(t==='stu'&&S.stuId&&C.role!=='parent'&&S.stuMonthlyId!==S.stuId){ S.stuMonthlyId=S.stuId; S.stuMonthly=null; rpc('admin_student_monthly_report',{p_student_id:S.stuId}).then(function(x){ S.stuMonthly=x; if(S.tab==='stu') render() }).catch(function(er){ S.stuMonthly={err:(er&&er.message||'').replace(/^.*?: /,'')||'불러오지 못했습니다'}; if(S.tab==='stu') render() }) }
@@ -1264,7 +1292,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-go],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-go],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -1288,6 +1316,7 @@ function onClick(e){
  if(d.pausedo){ var pid=d.pausedo; if(S.pausedOpen===pid){ S.pausedOpen=null; render(); return } S.pausedOpen=pid; render();
    if(!S.pausedData) S.pausedData={}; if(!S.pausedData[pid]){ rpc('branch_paused_students',{p_branch:pid}).then(function(x){ S.pausedData[pid]=x||[]; render() }).catch(function(){ toast('불러오지 못했습니다'); S.pausedOpen=null; render() }) }
    return }
+ if(d.egrp){ S.egOpen=S.egOpen===d.egrp?null:d.egrp; render(); return }
  if(d.grp){ var gk=d.grp; if(S.grpOpen===gk){ S.grpOpen=null; render(); return } S.grpOpen=gk; render();
    if(!S.grpData) S.grpData={}; if(!S.grpData[gk]){ rpc('admin_ops_group',{p_kind:gk}).then(function(x){ S.grpData[gk]=x||[]; render() }).catch(function(){ toast('불러오지 못했습니다'); S.grpOpen=null; render() }) }
    return }
