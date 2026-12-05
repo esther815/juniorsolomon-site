@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('stay')==='1')return;if(localStorage.getItem('js_role')==='admin'){location.replace('member.html')}}catch(e){}})();</script>
+<script>(function(){try{if(localStorage.getItem('sb-gyuuimwalbxsocnamtqk-auth-token'))document.documentElement.className+=' js-in'}catch(e){}})();</script>
 <title>주니어솔로몬학원 | 이촌동 하브루타 독서토론·논술 학원</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -31,6 +32,13 @@ a{color:#5F3D66}a:hover{color:#3E2743}
 @keyframes jsSnowFall{0%{transform:translate(0,-12px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(18px,240px);opacity:0}}
 .js-flake{position:absolute;top:0;border-radius:50%;animation-name:jsSnowFall;animation-timing-function:linear;animation-iteration-count:infinite;pointer-events:none}
 @media (prefers-reduced-motion: reduce){.js-flake{animation:none;display:none}}
+.js-join{background:#5F3D66;color:#fff;text-align:center;padding:26px 20px 28px}
+.js-join b{display:block;font-family:'Noto Serif KR',serif;font-size:28px;line-height:1.35;font-weight:700}
+.js-join p{margin:8px 0 18px;font-size:16px;color:#E9DFF0}
+.js-join a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 40px;border-radius:999px;background:#FEE500;color:#191919;font-size:20px;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.js-join small{display:block;margin-top:12px;font-size:13.5px;color:#D5C1DE}.js-join small a{display:inline;min-height:0;padding:0;background:none;box-shadow:none;font-size:13.5px;color:#fff;text-decoration:underline}
+.js-in .js-join{display:none}
+@media (max-width:560px){.js-join b{font-size:23px}.js-join a{width:100%;max-width:360px;padding:0 20px;font-size:19px}}
 section[id],footer[id]{scroll-margin-top:88px}
 .js-hd{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);border-bottom:1px solid #E4DEE8;box-shadow:0 2px 14px rgba(30,26,34,.05)}
 .js-hd-in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:24px}
@@ -122,6 +130,13 @@ section[id],footer[id]{scroll-margin-top:88px}
 <template id="dc-tpl">
 
 <div style="font-family: 'Noto Sans KR', sans-serif; color: #1E1A22; background: #FFFFFF; width: 100%">
+
+<div class="js-join">
+<b>처음이세요?<br>회원가입 먼저 해 주세요</b>
+<p>재원생 학부모님은 카카오로 10초면 가입됩니다.</p>
+<a href="member.html?as=parent"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path fill="#191919" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.4.1.9.1 1.3.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 회원가입</a>
+<small>이미 가입하셨다면 <a href="member.html">로그인</a> · 가입 뒤 앱을 홈 화면에 등록할 수 있습니다</small>
+</div>
 
 <header class="js-hd">
 <div class="js-hd-in">
