@@ -265,3 +265,12 @@ body.app-on main.wrap{display:none}
 #app .n3>div{background:var(--lav-l);border-radius:14px;padding:10px 6px;text-align:center}
 #app .n3 b{display:block;font-size:20px;font-family:"Noto Serif KR",serif}
 #app .n3 span{font-size:12.5px;color:var(--mute)}
+
+/* 알림음 스위치 */
+#app .sndbar{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+#app .sndbar.on{background:var(--lav-l);border-color:var(--lav)}
+#app .sndbar h3{font-size:16px}
+#app .sw{position:relative;width:76px;height:38px;min-height:38px;padding:0;border-radius:19px;border:0;background:#C9C1CE;flex:none;cursor:pointer;transition:background .2s}
+#app .sw b{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s}
+#app .sw span{position:absolute;top:0;right:11px;line-height:38px;font-size:13px;font-weight:600;color:#fff}
+#app .sw.on{background:var(--purple)}#app .sw.on b{left:42px}#app .sw.on span{right:auto;left:12px}

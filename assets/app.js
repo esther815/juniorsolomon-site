@@ -373,7 +373,7 @@ function vWait(){
 
 /* ── 공지 (모두) ── */
 function vNotice(){
- var staff=C.role==='admin'||C.role==='manager'||C.role==='desk', h='<h2>공지</h2>';
+ var staff=C.role==='admin'||C.role==='manager'||C.role==='desk', h='<h2>공지</h2>'+sndCard();
  if(staff){
   var br=S.over||[];
   h+='<div class="card"><h3>공지 올리기</h3><form id="fNotice">'+
@@ -385,12 +385,12 @@ function vNotice(){
    '<div style="margin-top:16px"><button class="btn">올리기</button></div></form></div>';
  }
  h+=evCards(); var L=S.notices||[];
- if(!L.length) return h+'<div class="card"><p class="sub">아직 공지가 없습니다.</p></div>'+sndCard();
+ if(!L.length) return h+'<div class="card"><p class="sub">아직 공지가 없습니다.</p></div>';
  var AUD={parents:'학부모',staff:'강사·직원',all:'모두'};
  h+=L.map(function(n){ return '<div class="ncard'+(n.read?'':' new')+'"><div class="nt"><b>'+(n.read?'':'<span class="ndot"></span>')+(n.pinned?'📌 ':'')+esc(n.title)+'</b><span class="sub" style="flex:none">'+ago(n.created_at)+'</span></div>'+
    (n.body?'<div class="nb2">'+esc(n.body)+'</div>':'')+
    (staff?'<div class="row" style="margin-top:12px"><span class="sub">'+esc(AUD[n.audience]||'')+' · '+esc(n.branch)+' · '+esc(n.author||'')+'</span><button class="sm" data-delnotice="'+n.id+'">지우기</button></div>':'')+'</div>' }).join('');
- return h+sndCard();
+ return h;
 }
 
 /* 홈페이지 요청 개수가 정해지면 「처리 전」 합계를 맨 위에 보인다 */
@@ -843,11 +843,11 @@ function poll(){ if(document.hidden||!document.getElementById('app')) return; va
  load().then(function(){ var nw=sigOf(), m=diff(old,nw); S.sig=nw;
   if(!m.length) return; starAlert(m[0], m.length>1?'새 소식 '+m.length+'건':'');
   var typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if(!typing&&!S.asgOpen) render() }).catch(function(){}) }
-function sndCard(){ var p=sndPref();
- return '<div class="card"><div class="row"><div><h3 style="margin:0">알림음</h3><p class="sub">앱을 열어 두면 새 소식에 울립니다</p></div>'+
-  '<button class="sm'+(p.on?' on':'')+'" data-snd-on="1">'+(p.on?'켜짐':'꺼짐')+'</button></div>'+
-  '<div class="seg" style="margin:14px 0 0;flex-wrap:wrap;overflow:visible">'+Object.keys(SND).map(function(k){return '<button class="sm'+(p.s===k?' on':'')+'" data-snd="'+k+'">♪ '+SND[k]+'</button>'}).join('')+'</div>'+
-  (/android/i.test(navigator.userAgent)?'<p class="sub" style="margin-top:14px">앱을 닫아 둘 때도 솔로몬 소리로 받으려면 <a class="link" href="/assets/solomon-signature.mp3" download="주니어솔로몬_알림음.mp3">소리 파일 받기</a> → 휴대폰 설정 → 알림 → 크롬 → juniorsolomon.com → 소리에서 이 파일을 고르세요.</p>':'')+'</div>' }
+function sndCard(){ var p=sndPref(), on=!!p.on;
+ return '<div class="sndbar'+(on?' on':'')+'"><div class="row"><div><h3 style="margin:0">'+(on?'🔔':'🔕')+' 알림음</h3><p class="sub">'+(on?'켜 두면 새 소식에 소리가 납니다':'새 소식이 와도 소리가 나지 않습니다')+'</p></div>'+
+  '<button class="sw'+(on?' on':'')+'" data-snd-on="1" role="switch" aria-checked="'+on+'" aria-label="알림음"><span>'+(on?'켜짐':'꺼짐')+'</span><b></b></button></div>'+
+  (on?'<div class="seg" style="margin:14px 0 0;flex-wrap:wrap;overflow:visible">'+Object.keys(SND).map(function(k){return '<button class="sm'+(p.s===k?' on':'')+'" data-snd="'+k+'">♪ '+SND[k]+'</button>'}).join('')+'</div>'+
+  (/android/i.test(navigator.userAgent)?'<p class="sub" style="margin-top:14px">앱을 닫아 둘 때도 솔로몬 소리로 받으려면 <a class="link" href="/assets/solomon-signature.mp3" download="주니어솔로몬_알림음.mp3">소리 파일 받기</a> → 휴대폰 설정 → 알림 → 크롬 → juniorsolomon.com → 소리에서 이 파일을 고르세요.</p>':''):'')+'</div>' }
 
 /* ── 큰 별 알림 (앱이 열려 있을 때) ── */
 var STAR='<svg viewBox="-120 -120 240 240" width="150" height="150"><defs><radialGradient id="sg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".55" stop-color="#E8C980"/><stop offset="1" stop-color="#B8975A"/></radialGradient></defs><path d="M0,-118 C11,-28 28,-11 118,0 C28,11 11,28 0,118 C-11,28 -28,11 -118,0 C-28,-11 -11,-28 0,-118 Z" fill="url(#sg)"/></svg>';
