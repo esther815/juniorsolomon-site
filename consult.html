@@ -192,7 +192,9 @@ a{color:#5F3D66}a:hover{color:#3E2743}
 <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
 <label style="display: block; margin-top: 20px; font-size: 15px; font-weight: 700">보호자 성함<input id="cs-name" type="text" autocomplete="name" style="display: block; box-sizing: border-box; width: 100%; margin-top: 8px; min-height: 52px; padding: 0 14px; border: 1px solid #CFC8D4; border-radius: 12px; font-size: 17px; font-family: inherit"></label>
 <label style="display: block; margin-top: 14px; font-size: 15px; font-weight: 700">연락처<input id="cs-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" style="display: block; box-sizing: border-box; width: 100%; margin-top: 8px; min-height: 52px; padding: 0 14px; border: 1px solid #CFC8D4; border-radius: 12px; font-size: 17px; font-family: inherit"></label>
-<label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 14px; line-height: 1.6; color: #3A3440"><input id="cs-agree" type="checkbox" style="width: 22px; height: 22px; margin-top: 1px; flex: none">상담 연락을 위해 성함과 연락처를 받고, 상담이 끝나면 1년 안에 지웁니다. 동의합니다.</label>
+<label style="display: block; margin-top: 14px; font-size: 15px; font-weight: 700">자녀 학년<select id="cs-grade" style="display: block; box-sizing: border-box; width: 100%; margin-top: 8px; min-height: 52px; padding: 0 14px; border: 1px solid #CFC8D4; border-radius: 12px; font-size: 17px; font-family: inherit; background: #fff"><option value="">선택해 주세요</option><option>6세</option><option>7세</option><option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중1</option><option>중2</option><option>중3</option><option>고1</option><option>고2</option><option>고3</option><option>그 밖</option></select></label>
+<label style="display: block; margin-top: 14px; font-size: 15px; font-weight: 700">자녀 학교 <span style="font-weight: 400; color: #6E6676">(선택)</span><input id="cs-school" type="text" placeholder="예: 이촌초" style="display: block; box-sizing: border-box; width: 100%; margin-top: 8px; min-height: 52px; padding: 0 14px; border: 1px solid #CFC8D4; border-radius: 12px; font-size: 17px; font-family: inherit"></label>
+<label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 14px; line-height: 1.6; color: #3A3440"><input id="cs-agree" type="checkbox" style="width: 22px; height: 22px; margin-top: 1px; flex: none">상담 연락을 위해 보호자 성함·연락처와 자녀 학년·학교를 받고, 1년 안에 지웁니다. 동의합니다.</label>
 <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; font-size: 14px; font-weight: 700; color: #A3233A">{{ err }}</p></sc-if>
 <button type="button" onClick="{{ submit }}" style="all: unset; cursor:url('assets/cursor-gold.svg') 4 3, pointer; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 20px; min-height: 56px; border-radius: 999px; background: #5F3D66; color: #FFFFFF; font-size: 18px; font-weight: 700">{{ submitLabel }}</button>
 </sc-if>
@@ -403,9 +405,10 @@ class Component extends DCLogic {
       closeSheet: function () { self.setState({ sheet: false, done: null, err: '' }); },
       submit: function () {
         var v = function (id) { var el = document.getElementById(id); return el ? (el.type === 'checkbox' ? el.checked : (el.value || '').trim()) : ''; };
-        var name = v('cs-name'), phone = v('cs-phone'), agree = v('cs-agree');
+        var name = v('cs-name'), phone = v('cs-phone'), agree = v('cs-agree'), grade = v('cs-grade'), school = v('cs-school');
         if (!name) { self.setState({ err: '보호자 성함을 적어 주세요.' }); return; }
         if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) { self.setState({ err: '연락처를 010-0000-0000 형식으로 적어 주세요.' }); return; }
+        if (!grade) { self.setState({ err: '자녀 학년을 선택해 주세요.' }); return; }
         if (!agree) { self.setState({ err: '개인정보 수집·이용에 동의해 주세요.' }); return; }
         var key = pick ? pick.key : 'none:' + text;
         var same = self.state.log.filter(function (r) { return r.key === key; }).length;
@@ -416,10 +419,10 @@ class Component extends DCLogic {
         var hhmm = (now.getMonth() + 1) + '/' + now.getDate() + ' ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
         var masked = phone.replace(/(\d{3})-?(\d{3,4})-?(\d{4})/, '$1-****-$3');
         var log = self.state.log.concat([{ key: key, line: hhmm + ' · ' + text + ' · ' + kind + ' ' + num + '번 · ' + name + ' · ' + masked }]);
-        var done = { kind: kind, num: num, sent: '', msg: '[홈페이지 ' + kind + '] ' + text + ' / 보호자 ' + name + ' / ' + phone + ' / 상담 부탁드립니다.' };
+        var done = { kind: kind, num: num, sent: '', msg: '[홈페이지 ' + kind + '] ' + text + ' / 보호자 ' + name + ' / ' + phone + ' / 자녀 ' + grade + (school ? ' ' + school : '') + ' / 상담 부탁드립니다.' };
         self.setState({ log: log, err: '', done: done });
         var fin = function (r) { if (self.state.done === done) { done = Object.assign({}, done, { sent: (r === 'ok' || r === 'dup') ? 'ok' : 'fail' }); self.setState({ done: done }); } };
-        if (window.jsConsult) window.jsConsult(wait ? 'wait' : 'form', text, name, phone, pick && pick.siteKey).then(fin); else fin('fail');
+        if (window.jsConsult) window.jsConsult(wait ? 'wait' : 'form', text, name, phone, pick && pick.siteKey, grade, school).then(fin); else fin('fail');
       },
       copyMsg: function () {
         try { if (navigator.clipboard && self.state.done) { navigator.clipboard.writeText(self.state.done.msg); } } catch (e) {}
@@ -430,7 +433,7 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="assets/consult-ping.js?v=2" defer></script>
+<script src="assets/consult-ping.js?v=3" defer></script>
 <script src="assets/install.js?v=7" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.JS_SITE='solomon'</script>

@@ -78,7 +78,7 @@ h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin:36px 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/site-data.js?v=1"></script>
-<script src="assets/app.js?v=48"></script>
+<script src="assets/app.js?v=49"></script>
 <script src="assets/upd.js?v=1"></script>
 <script src="assets/install.js?v=7"></script>
 <script>
@@ -423,7 +423,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
     var box=document.getElementById('cons'); if(!box) return;
     Promise.all([
       sb.from('consult_requests').select('*').order('created_at',{ascending:false}).limit(60),
-      sb.from('me_students').select('name,guardian_phone,status').in('status',['재원','휴원']),
+      sb.from('me_students').select('name,guardian_phone,status,grade,school').in('status',['재원','휴원']),
       sb.from('staff_directory').select('name,phone')
     ]).then(function(r){
       if(r[0].error){ box.innerHTML=''; return }
@@ -432,18 +432,23 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       var stuByPhone={}; (r[1].data||[]).forEach(function(s){ var p=digits(s.guardian_phone); if(p) stuByPhone[p]=s });
       var staffByPhone={}; (r[2].data||[]).forEach(function(s){ var p=digits(s.phone); if(p) staffByPhone[p]=s });
       var who=function(c){
-        var p=digits(c.phone); if(!p) return '';
-        if(staffByPhone[p]) return '<span class="tag" style="background:#EDE6F0;color:#5F3D66;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700">강사 · '+esc(staffByPhone[p].name)+'</span>';
-        if(stuByPhone[p]) return '<span class="tag" style="background:#E6F3EC;color:#2E7D52;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700">회원 · '+esc(stuByPhone[p].name)+' 보호자('+(stuByPhone[p].status)+')</span>';
-        return '<span class="tag" style="background:#F3F1F4;color:#8A8290;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700">비회원</span>';
+        var p=digits(c.phone), pill=function(bg,fg,t){ return '<span style="display:inline-block;background:'+bg+';color:'+fg+';border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700">'+t+'</span>' };
+        if(p&&staffByPhone[p]) return pill('#EDE6F0','#5F3D66','강사 · '+esc(staffByPhone[p].name));
+        if(p&&stuByPhone[p]){ var s2=stuByPhone[p]; return pill('#E6F3EC','#2E7D52','🟢 '+(s2.status==='휴원'?'휴원생':'재원생')) }
+        return pill('#FFF0DC','#B5620A','🟠 비재원생 · 처음 문의');
+      };
+      var kid=function(c){
+        var p=digits(c.phone), s2=p&&stuByPhone[p], g=(s2&&s2.grade)||c.grade, sc=(s2&&s2.school)||c.school, nm=s2?s2.name:'';
+        var t=[nm,g].filter(Boolean).join(' · ');
+        return '<div style="font-size:17px;font-weight:700;margin:8px 0 2px;color:#3E2843">'+(t?esc(t):'자녀 학년·학교 미확인')+'</div>'+(sc?'<div style="font-size:15px;color:#4A4350">'+esc(sc)+'</div>':(g?'<div style="font-size:14px;color:#8A8290">학교 미확인</div>':''));
       };
       var fmt=function(t){ return esc((t||'').replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')) };
       var clock=function(t){ var d=new Date(new Date(t).getTime()+9*3600e3), z=function(n){return (n<10?'0':'')+n}; return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+z(d.getUTCHours())+':'+z(d.getUTCMinutes()) };
       var hrs=function(t){ return (Date.now()-new Date(t))/3600e3 };
       var card=function(c){
         var isMust=!!MUST[c.kind], waiting=!c.handled_at&&isMust, late=waiting&&hrs(c.created_at)>=2;
-        return '<div class="m"'+(waiting?' style="border-left:4px solid '+(late?'#C0392B':'#E0A100')+'"':'')+'><span class="st '+(c.handled_at?'approved':'')+'">'+(c.handled_at?(isMust?'응대 완료':'넘김'):(isMust?'꼭 응대':'넘겨도 됨'))+'</span><b>'+esc(CK[c.kind]||c.kind)+'</b> · <span style="color:#8A8290">'+(isMust?ago(c.created_at):clock(c.created_at))+'</span>'+(c.phone?' · '+who(c):'')+
-          (c.guardian_name||c.phone?'<br>'+esc(c.guardian_name||'')+(c.phone?' · <a href="tel:'+esc(c.phone)+'" style="color:#5F3D66">'+fmt(c.phone)+'</a>':''):'')+
+        return '<div class="m"'+(waiting?' style="border-left:4px solid '+(late?'#C0392B':'#E0A100')+'"':'')+'><span class="st '+(c.handled_at?'approved':'')+'">'+(c.handled_at?(isMust?'응대 완료':'넘김'):(isMust?'꼭 응대':'넘겨도 됨'))+'</span><b>'+esc(CK[c.kind]||c.kind)+'</b> · <span style="color:#8A8290">'+(isMust?ago(c.created_at):clock(c.created_at))+'</span>'+(c.phone?'<br><span style="display:inline-block;margin-top:6px">'+who(c)+'</span>'+kid(c):'')+
+          (c.guardian_name||c.phone?'<div style="font-size:15px;margin-top:4px">보호자 '+esc(c.guardian_name||'')+(c.phone?' · <a href="tel:'+esc(c.phone)+'" style="color:#5F3D66;font-weight:700">'+fmt(c.phone)+'</a>':'')+'</div>':'')+
           (c.wish?'<br>희망: '+esc(c.wish):'')+(c.page?'<br><span style="color:#8A8290;font-size:13px">'+esc(c.page)+'</span>':'')+
           (waiting?'<br><span style="font-size:13px;font-weight:700;color:'+(late?'#C0392B':'#8A6A00')+'">접수 '+ago(c.created_at)+' · 아직 응대 전'+(late?' · 2시간 넘음':'')+'</span>':'')+
           (waiting?'<div class="act"><button class="okb" data-done="'+c.id+'" style="flex:1">응대 완료</button></div>':(c.handled_at?'':'<div class="act"><button class="okb" data-done="'+c.id+'" style="flex:1">확인했습니다</button></div>'))+'</div>';
