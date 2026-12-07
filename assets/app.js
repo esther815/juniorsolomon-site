@@ -396,7 +396,7 @@ function vNotice(){
 /* 홈페이지 요청 개수가 정해지면 「처리 전」 합계를 맨 위에 보인다 */
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#spOk'); if(!b) return; try{ localStorage.setItem('js_sphone_ok','1') }catch(x){} var c=document.getElementById('spCard'); if(c) c.remove() });
 window.addEventListener('js-cons-open',function(e){ var el=document.getElementById('osum'); if(!el) return; var a=+el.getAttribute('data-app')||0, w=+(e.detail&&e.detail.open)||0;
- el.innerHTML='<p class="sub">처리 전 합계</p><h3 style="font-size:24px;margin:2px 0 6px">'+(a+w)+'건</h3><p class="sub">홈페이지·전화·카톡 버튼 '+w+'건 + 앱 안 신청 '+a+'건. 아래에 모두 모아 두었습니다.</p>' });
+ el.innerHTML='<p class="sub">처리 전 합계</p><h3 style="font-size:24px;margin:2px 0 6px">'+(a+w)+'건</h3><p class="sub">홈페이지 상담·대기 신청 '+w+'건 + 앱 안 신청 '+a+'건. 전화·문자·카톡 버튼 기록은 합계에 넣지 않았습니다.</p>' });
 /* ── 받은 상담·요청 (원장·지점장·관리자·강사) ── */
 function vSreq(){
  var staff=C.role!=='teacher', f=S.rf||'open', L=(S.sreq||[]).filter(function(r){return f==='all'||r.status!=='완료'});
@@ -433,7 +433,7 @@ function vOver(){
    '<div><button type="button" class="tapr" data-pausedo="'+esc(b.id)+'" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;width:100%"><span>휴원</span><b>'+b.paused+'명 '+(pop?'▴':'▾')+'</b></button></div>'+
    (rate==null?'<div><span>이번 주 출석률</span><span>기록 없음</span></div>':
      '<div><button type="button" class="tapr" data-abso="'+esc(b.id)+'" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;width:100%"><span>이번 주 출석률</span><b>'+rate+'% ('+a.present+'/'+a.total+') '+(op?'▴':'▾')+'</b></button></div>')+
-   '<div><span>가입 승인 대기</span><span>'+b.pending+'건</span></div><div><span>처리 전 앱 요청</span><span>'+b.requests+'건</span></div><div><span>처리 전 홈페이지 상담</span><span>'+b.consults+'건</span></div></div>'+
+   '<div><span>가입 승인 대기</span><span>'+b.pending+'건</span></div><div><span>처리 전 앱 요청</span><span>'+b.requests+'건</span></div><div><span>응대 전 홈페이지 상담·대기</span><span>'+b.consults+'건</span></div></div>'+
    (pop?pausedPanel(b.id):'')+
    (op?absPanel(b.id):'')+
    (GOAL[b.id]?'<div class="bar"><i style="width:'+Math.min(100,Math.round(b.students/GOAL[b.id]*100))+'%"></i></div><p class="sub" style="margin-top:6px">2027년 10월 목표 '+GOAL[b.id]+'명 대비 '+Math.round(b.students/GOAL[b.id]*100)+'%</p>':'')+'</div>' }).join('');

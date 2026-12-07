@@ -58,7 +58,7 @@ h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin:36px 
 .me .up input{display:block;margin:6px 0 12px;font-size:14px;max-width:100%}
 </style>
 <style>@media (hover:hover) and (pointer:fine){html,body{cursor:url("assets/cursor.svg") 3 2, auto}a,button,summary,label,[role="button"],.js-login{cursor:url("assets/cursor-gold.svg") 4 3, pointer}}</style>
-<link rel="stylesheet" href="assets/app.css?v=18">
+<link rel="stylesheet" href="assets/app.css?v=19">
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2B0B080NTB"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-2B0B080NTB');</script>
@@ -78,7 +78,7 @@ h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin:36px 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/site-data.js?v=1"></script>
-<script src="assets/app.js?v=47"></script>
+<script src="assets/app.js?v=48"></script>
 <script src="assets/upd.js?v=1"></script>
 <script src="assets/install.js?v=7"></script>
 <script>
@@ -427,7 +427,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       sb.from('staff_directory').select('name,phone')
     ]).then(function(r){
       if(r[0].error){ box.innerHTML=''; return }
-      var all=r[0].data||[], open=all.filter(function(c){return !c.handled_at}), done=all.filter(function(c){return c.handled_at}).slice(0,10);
+      var all=r[0].data||[], MUST={form:1,wait:1};
+      var must=all.filter(function(c){return !c.handled_at&&MUST[c.kind]}), soft=all.filter(function(c){return !c.handled_at&&!MUST[c.kind]}), done=all.filter(function(c){return c.handled_at}).slice(0,10);
       var stuByPhone={}; (r[1].data||[]).forEach(function(s){ var p=digits(s.guardian_phone); if(p) stuByPhone[p]=s });
       var staffByPhone={}; (r[2].data||[]).forEach(function(s){ var p=digits(s.phone); if(p) staffByPhone[p]=s });
       var who=function(c){
@@ -437,17 +438,26 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
         return '<span class="tag" style="background:#F3F1F4;color:#8A8290;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700">비회원</span>';
       };
       var fmt=function(t){ return esc((t||'').replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')) };
+      var clock=function(t){ var d=new Date(new Date(t).getTime()+9*3600e3), z=function(n){return (n<10?'0':'')+n}; return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+z(d.getUTCHours())+':'+z(d.getUTCMinutes()) };
+      var hrs=function(t){ return (Date.now()-new Date(t))/3600e3 };
       var card=function(c){
-        return '<div class="m"><span class="st '+(c.handled_at?'approved':'')+'">'+(c.handled_at?'처리 완료':'처리 전')+'</span><b>'+esc(CK[c.kind]||c.kind)+'</b> · <span style="color:#8A8290">'+ago(c.created_at)+'</span>'+(c.phone?' · '+who(c):'')+
+        var isMust=!!MUST[c.kind], waiting=!c.handled_at&&isMust, late=waiting&&hrs(c.created_at)>=2;
+        return '<div class="m"'+(waiting?' style="border-left:4px solid '+(late?'#C0392B':'#E0A100')+'"':'')+'><span class="st '+(c.handled_at?'approved':'')+'">'+(c.handled_at?(isMust?'응대 완료':'넘김'):(isMust?'꼭 응대':'넘겨도 됨'))+'</span><b>'+esc(CK[c.kind]||c.kind)+'</b> · <span style="color:#8A8290">'+(isMust?ago(c.created_at):clock(c.created_at))+'</span>'+(c.phone?' · '+who(c):'')+
           (c.guardian_name||c.phone?'<br>'+esc(c.guardian_name||'')+(c.phone?' · <a href="tel:'+esc(c.phone)+'" style="color:#5F3D66">'+fmt(c.phone)+'</a>':''):'')+
           (c.wish?'<br>희망: '+esc(c.wish):'')+(c.page?'<br><span style="color:#8A8290;font-size:13px">'+esc(c.page)+'</span>':'')+
-          (c.handled_at?'':'<div class="act"><button class="okb" data-done="'+c.id+'" style="flex:1">처리 완료로 표시</button></div>')+'</div>';
+          (waiting?'<br><span style="font-size:13px;font-weight:700;color:'+(late?'#C0392B':'#8A6A00')+'">접수 '+ago(c.created_at)+' · 아직 응대 전'+(late?' · 2시간 넘음':'')+'</span>':'')+
+          (waiting?'<div class="act"><button class="okb" data-done="'+c.id+'" style="flex:1">응대 완료</button></div>':(c.handled_at?'':'<div class="act"><button class="okb" data-done="'+c.id+'" style="flex:1">확인했습니다</button></div>'))+'</div>';
       };
-      box.innerHTML='<h3 style="margin:0 0 8px">홈페이지·전화·카톡 버튼 요청 · 처리 전 '+open.length+'건</h3>'+(open.length?open.map(card).join(''):'<p class="lead" style="text-align:left;margin:8px 0 0">처리할 상담 요청이 없습니다.</p>')+
+      box.innerHTML='<h3 style="margin:0 0 8px">🔴 꼭 응대 · 홈페이지 상담·대기 신청 '+must.length+'건</h3>'+(must.length?'<p class="lead" style="text-align:left;margin:0 0 8px;font-size:13px">이름·전화번호가 남은 신청입니다. 전화를 걸어 응대한 뒤 「응대 완료」를 눌러 주세요. 2시간 지나도 처리 전이면 알림이 갑니다.</p>'+must.map(card).join(''):'<p class="lead" style="text-align:left;margin:8px 0 0">응대할 신청이 없습니다.</p>')+
+        (soft.length?'<details style="margin-top:14px"><summary style="font-size:14px;color:#5F3D66;font-weight:700">⚪ 넘겨도 됨 · 전화·문자·카톡 버튼 기록 '+soft.length+'건</summary><p class="lead" style="text-align:left;margin:8px 0;font-size:13px">누가 눌렀는지 알 수 없는 기록입니다. 실제 연락은 부재중 전화·카톡 채널·상담 신청서로 들어옵니다.</p>'+soft.map(card).join('')+'<div class="act"><button class="okb" data-doneall="1" style="flex:1">모두 넘기기</button></div></details>':'')+
         (done.length?'<details style="margin-top:12px"><summary style="font-size:14px;color:#5F3D66">최근 처리한 요청 '+done.length+'건</summary>'+done.map(card).join('')+'</details>':'');
-      try{ window.dispatchEvent(new CustomEvent('js-cons-open',{detail:{open:open.length}})) }catch(_){}
-      box.onclick=function(e){ var id=e.target.getAttribute('data-done'); if(!id) return; e.target.disabled=true;
-        sb.from('consult_requests').update({handled_at:new Date().toISOString()}).eq('id',id).then(function(x){ if(x.error){ e.target.disabled=false; alert('표시하지 못했습니다. 다시 눌러 주세요.'); return } consults() }) };
+      try{ window.dispatchEvent(new CustomEvent('js-cons-open',{detail:{open:must.length}})) }catch(_){}
+      window.__softIds=soft.map(function(c){return c.id});
+      box.onclick=function(e){ var t=e.target;
+        if(t.getAttribute('data-doneall')){ var ids=window.__softIds||[]; if(!ids.length) return; t.disabled=true;
+          sb.from('consult_requests').update({handled_at:new Date().toISOString()}).in('id',ids).then(function(x){ if(x.error){ t.disabled=false; alert('넘기지 못했습니다. 다시 눌러 주세요.'); return } consults() }); return }
+        var id=t.getAttribute('data-done'); if(!id) return; t.disabled=true;
+        sb.from('consult_requests').update({handled_at:new Date().toISOString()}).eq('id',id).then(function(x){ if(x.error){ t.disabled=false; alert('표시하지 못했습니다. 다시 눌러 주세요.'); return } consults() }) };
     });
   }
   function classBoard(){
