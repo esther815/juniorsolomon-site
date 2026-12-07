@@ -401,7 +401,7 @@ window.addEventListener('js-cons-open',function(e){ var el=document.getElementBy
 function vSreq(){
  var staff=C.role!=='teacher', f=S.rf||'open', L=(S.sreq||[]).filter(function(r){return f==='all'||r.status!=='완료'});
  var h='<h2>'+(staff?'상담·요청':'받은 상담')+'</h2><div class="seg">'+[['open','처리 전'],['all','전체']].map(function(x){return '<button class="sm'+(f===x[0]?' on':'')+'" data-rf="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
- if(staff&&f==='open') h+='<div class="card hl" id="osum" data-app="'+L.length+'"><p class="sub">처리 전 합계를 계산하는 중…</p></div><div class="legacy" style="margin-top:14px"><div id="cons"></div></div><h3 style="margin:22px 0 8px">앱 안에서 받은 신청 · 처리 전 '+L.length+'건</h3>';
+ if(staff&&f==='open') h+='<div class="card hl" id="osum" data-app="'+L.length+'"><p class="sub">처리 전 합계를 계산하는 중…</p></div><div class="legacy" style="margin-top:14px"><div id="cons"></div></div><h3 style="margin:22px 0 8px">🔴 꼭 응대 · 앱 안에서 받은 신청 · 처리 전 '+L.length+'건</h3>';
  h+=L.length?L.map(function(r){ return '<div class="card"><div class="row"><h3 style="margin:0">'+esc(r.kind)+' · '+esc(r.child)+'</h3>'+reqTag(r.status,true)+'</div>'+
    '<p class="sub" style="margin:4px 0 10px">'+tName(r)+' 앞 · '+ago(r.created_at)+(r.day?' · '+(r.kind==='결석 알림'?'결석일 ':'희망 ')+md(r.day):'')+(r.method?' · '+esc(r.method):'')+'</p>'+
    (r.memo?'<p style="font-size:15px;white-space:pre-wrap">'+esc(r.memo)+'</p>':'')+
