@@ -57,12 +57,12 @@ function tilesFor0(role){
  var T={
   parent:[['today','오늘 우리 아이','출결·다음 수업',I.home],['fb','수업 피드백','선생님이 보낸 수업 이야기',I.note],['asg','과제','선생님이 보낸 학습지',I.book],['notice','공지','학원 소식',I.bell],['time','시간표','수업 요일·예약',I.cal],
           ['req','보강·상담','결석 알림·상담 신청',I.chat],['att','출결 기록','달력으로 한눈에',I.check],['mine','내 정보','자녀 추가·로그아웃',I.me]],
-  teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list]],
+  teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
   desk:[['approve','가입 승인','학부모 가입 확인',I.check],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
-        ['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send]],
+        ['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
   manager:[['over','한눈에 현황','우리 지점',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
-           ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send]],
-  admin:[['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['approve','가입 승인','학부모·직원 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
+           ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
+  admin:[['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['approve','가입 승인','학부모·직원 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['note','강사 메시지','직원이 원장님께 보낸 글',I.chat],
          ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
          ['me','반별·출석부','정원·자료 올리기',I.users],['notice','공지','올리기·보기',I.send],['set','직원·설정','초대·알림·테스터',I.gear]]
  };
@@ -71,10 +71,11 @@ function tilesFor0(role){
 }
 var LABEL={parent:'For Parents',teacher:'Teacher',desk:'Office',manager:'Branch',admin:'Director'};
 var TITLE={ops:'운영 숫자',stu:'학생 정보',asg:'과제',special:'방학 특강',today:'오늘 우리 아이',notice:'공지',time:'시간표',req:'보강·상담',att:'출결 기록',mine:'내 정보',tboard:'내 반 출결',sreq:'상담·요청',
-           approve:'가입 승인',board:'반별 정원',over:'한눈에 현황',me:'반별·출석부',set:'직원·설정',mk:'보강',wait:'대기 명단',stat:'숫자 기록',fb:'수업 피드백',fbw:'피드백 현황',feed:'알림 이력'};
+           approve:'가입 승인',board:'반별 정원',over:'한눈에 현황',me:'반별·출석부',set:'직원·설정',mk:'보강',wait:'대기 명단',stat:'숫자 기록',fb:'수업 피드백',fbw:'피드백 현황',feed:'알림 이력',note:'원장님께 전하기'};
 function pAccess(){ var k=S.kids||[]; if(!k.length) return 'open'; if(k.some(function(x){return !x.access||x.access==='open'})) return 'open'; if(k.some(function(x){return x.access==='paused'})) return 'paused'; return 'closed' }
 
 function badge(k){
+ if(k==='note') return C.role==='admin'?(S.notes||[]).filter(function(n){return !n.read_at}).length:0;
  if(k==='notice') return (S.notices||[]).filter(function(n){return !n.read}).length+evUnseen();
  if(k==='sreq') return (S.sreq||[]).filter(function(r){return r.status==='접수'}).length+(C.role==='teacher'?0:sum('consults'));
  if(k==='approve') return sum('pending');
@@ -398,6 +399,15 @@ document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.
 window.addEventListener('js-cons-open',function(e){ var el=document.getElementById('osum'); if(!el) return; var a=+el.getAttribute('data-app')||0, w=+(e.detail&&e.detail.open)||0;
  el.innerHTML='<p class="sub">처리 전 합계</p><h3 style="font-size:24px;margin:2px 0 6px">'+(a+w)+'건</h3><p class="sub">홈페이지 상담·대기 신청 '+w+'건 + 앱 안 신청 '+a+'건. 전화·문자·카톡 버튼 기록은 합계에 넣지 않았습니다.</p>' });
 /* ── 받은 상담·요청 (원장·지점장·관리자·강사) ── */
+function vNote(){
+ var adm=C.role==='admin', N=S.notes||[], h='';
+ var T0=function(t){ var d=new Date(t), k=new Date(d.getTime()+9*3600e3).toISOString(); return k.slice(5,10).replace('-','/')+' '+k.slice(11,16) };
+ if(adm){ h='<h2>강사 메시지</h2>'+(N.length?N.map(function(n){ return '<div class="card"><div class="row"><h3 style="margin:0">'+esc(n.name)+(n.role==='teacher'?'T':n.role==='desk'?' · 데스크':' · 지점장')+' · '+esc(n.kind)+'</h3>'+(n.read_at?'<span class="sub">읽음</span>':'<span style="background:#D14B4B;color:#fff;border-radius:999px;font-size:12px;padding:2px 9px">새 글</span>')+'</div><p style="font-size:15px;white-space:pre-wrap;margin:8px 0 6px">'+esc(n.body)+'</p><p class="sub" style="margin:0">'+T0(n.created_at)+'</p>'+(n.read_at?'':'<div class="row" style="justify-content:flex-start;margin-top:10px"><button class="sm on" data-nread="'+n.id+'">읽었습니다</button></div>')+'</div>' }).join(''):'<div class="card"><p class="sub">아직 받은 글이 없습니다. 새 글이 오면 휴대폰으로 알림이 갑니다.</p></div>'); return h }
+ var K=['수업 이야기','학생 이야기','급한 일','건의'], k=S.nk||'수업 이야기';
+ h='<h2>원장님께 전하기</h2><p class="sub">원장님만 읽습니다. 학부모에게는 가지 않습니다.</p><label class="l">종류</label><div class="chips" style="margin:6px 0 14px">'+K.map(function(x){ return '<button type="button" class="sm'+(x===k?' on':'')+'" data-nk="'+x+'">'+x+'</button>' }).join('')+'</div>'+
+  '<label class="l">내용</label><textarea id="noteBody" maxlength="1000" rows="6" style="width:100%;box-sizing:border-box;border:1.5px solid #EFEAF1;border-radius:14px;padding:12px;font:inherit;font-size:15px">'+esc(S.nbody||'')+'</textarea><p class="sub" style="margin:6px 0 12px">학생 이름은 적어도 됩니다. 연락처·주민번호는 적지 않습니다.</p><button class="btn" type="button" data-nsend="1">원장님께 보내기</button>';
+ h+='<h3 style="margin:22px 0 8px">내가 보낸 글</h3>'+(N.length?N.map(function(n){ return '<div class="card"><p class="sub" style="margin:0">'+T0(n.created_at)+' · '+esc(n.kind)+' · '+(n.read_at?'<b style="color:#2E7D52">원장님이 읽었습니다</b>':'아직 읽지 않으셨습니다')+'</p><p style="font-size:15px;white-space:pre-wrap;margin:6px 0 0">'+esc(n.body)+'</p></div>' }).join(''):'<p class="sub">아직 보낸 글이 없습니다.</p>');
+ return h }
 function vSreq(){
  var staff=C.role!=='teacher', f=S.rf||'open', L=(S.sreq||[]).filter(function(r){return f==='all'||r.status!=='완료'});
  var h='<h2>'+(staff?'상담·요청':'받은 상담')+'</h2><div class="seg">'+[['open','처리 전'],['all','전체']].map(function(x){return '<button class="sm'+(f===x[0]?' on':'')+'" data-rf="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
@@ -1226,7 +1236,7 @@ function vFeed(){
   '</button>';
  }).join('');
 }
-var VIEWS={special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
+var VIEWS={note:vNote,special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
  tboard:function(){return '<h2>내 반 출결</h2><div class="legacy"><div id="tboard"></div></div>'+tip('학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.')},
  approve:function(){return '<h2>가입 승인</h2><div id="bulkSlot"></div><div class="legacy"><div id="admin"></div></div>'},
  board:function(){return '<h2>반별 정원</h2><div class="legacy"><div id="board"></div></div>'},
@@ -1285,7 +1295,7 @@ function load(){
  if(r==='parent'){ jobs.push(rpc(pv?'admin_preview_children':'my_children',pv?{p_parent:pv.id}:{}).then(function(d){S.kids=d||[]}).catch(function(){S.kids=[]}));
                    jobs.push(rpc(pv?'admin_preview_requests':'my_requests',pv?{p_parent:pv.id}:{}).then(function(d){S.myreq=d||[]}).catch(function(){S.myreq=[]}));
                    if(pv) S.mk=[]; else jobs.push(rpc('my_makeup').then(function(d){S.mk=d||[]}).catch(function(){S.mk=[]})) }
- else { jobs.push(rpc('staff_requests').then(function(d){ d=d||[];
+ else { jobs.push(rpc('staff_notes_list').then(function(d){S.notes=d||[]}).catch(function(){S.notes=[]})); jobs.push(rpc('staff_requests').then(function(d){ d=d||[];
    if(pv&&r==='teacher') d=d.filter(function(x){return x.to==='담임'&&String(x.teacher||'').replace(/\s/g,'')===pv.name}).map(function(x){ return Object.assign({},x,{parent:null,phone:null}) });
    S.sreq=d }).catch(function(){S.sreq=[]})) }
  if(r==='parent'&&!pv) jobs.push(rpc('my_feedback',{p_limit:40}).then(function(d){S.myfb=d||[]}).catch(function(){S.myfb=[]}));
@@ -1300,7 +1310,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-go],[data-eball],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -1310,6 +1320,10 @@ function onClick(e){
    } else { setTimeout(go2,350) }
    return }
  var d=el.dataset;
+ if(d.nk){ var nb=document.getElementById('noteBody'); if(nb) S.nbody=nb.value; S.nk=d.nk; render(); return }
+ if(d.nsend){ if(C.pv){ toast('미리보기에서는 보내지 않습니다'); return } var nb2=document.getElementById('noteBody'), nv=nb2?nb2.value.trim():''; if(!nv){ toast('내용을 적어 주세요'); if(nb2) nb2.focus(); return } el.disabled=true;
+   rpc('send_staff_note',{p_kind:S.nk||'수업 이야기',p_body:nv}).then(function(){ S.nbody=''; return rpc('staff_notes_list') }).then(function(x){ S.notes=x||[]; render(); toast('원장님께 보냈습니다') }).catch(function(){ el.disabled=false; toast('보내지 못했습니다. 다시 눌러 주세요.') }); return }
+ if(d.nread){ el.disabled=true; rpc('staff_note_read',{p_id:+d.nread}).then(function(){ return rpc('staff_notes_list') }).then(function(x){ S.notes=x||[]; render() }).catch(function(){ el.disabled=false; toast('처리하지 못했습니다') }); return }
  if(d.go){ go(d.go); return }
  if(d.ev){ openEvent(d.ev); return }
  if(d.asgo){ var q=d.asgo.split('|'); history.pushState({jsTab:'asg',asg:1},'',''); asgOpen({mode:'do',id:+q[0],student:q[1]}); return }
