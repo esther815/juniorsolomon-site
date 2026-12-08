@@ -491,7 +491,7 @@ function fbFix(i){ var f=document.getElementById('fFb'), x=(window.__fbIssues||[
  if(f.mid.value.indexOf(x.span)<0){ var el0=document.getElementById('fbci'+i); if(el0) el0.innerHTML='<span class="sub">이미 고쳐졌습니다</span>'; return }
  f.mid.value=f.mid.value.replace(x.span,x.suggest||x.span); fbCountUpd();
  var el=document.getElementById('fbci'+i); if(el) el.innerHTML='<span class="sub" style="color:#2B8A3E">고쳤습니다 ✓</span>' }
-/* ── 피드백 보내기: 미리보기 확인 팝업 + 1분 되돌리기(그 안엔 실제로 안 나감) ── */
+/* ── 피드백 보내기: 미리보기 확인 팝업 + 30초 되돌리기(그 안엔 실제로 안 나감) ── */
 function fbModal(p){ fbCloseModal();
  var ov=document.createElement('div'); ov.id='fbOv';
  ov.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(20,10,25,.5);display:flex;align-items:center;justify-content:center;padding:18px';
@@ -504,11 +504,11 @@ function fbCloseModal(){ var o=document.getElementById('fbOv'); if(o) o.remove()
 function fbQueueSend(p){ if(window.__fbPending) fbFlush(true);
  var bar=document.createElement('div'); bar.id='fbUndoBar';
  bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9997;background:#2E1B35;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px';
- bar.innerHTML='<span>피드백을 보냈어요 · <b id="fbCd">60</b>초 안에 되돌릴 수 있어요</span><button type="button" id="fbUndoBtn" style="background:#fff;color:#2E1B35;border:none;border-radius:9px;padding:9px 15px;font-weight:700;flex:none">되돌리기</button>';
+ bar.innerHTML='<span>피드백을 보냈어요 · <b id="fbCd">30</b>초 안에 되돌릴 수 있어요</span><button type="button" id="fbUndoBtn" style="background:#fff;color:#2E1B35;border:none;border-radius:9px;padding:9px 15px;font-weight:700;flex:none">되돌리기</button>';
  document.body.appendChild(bar);
  document.getElementById('fbUndoBtn').onclick=fbUndo;
- var n=60, iv=setInterval(function(){ n--; var c=document.getElementById('fbCd'); if(c)c.textContent=n; if(n<=0)clearInterval(iv) },1000);
- window.__fbPending={p:p,t:setTimeout(function(){ fbFlush() },60000),iv:iv};
+ var n=30, iv=setInterval(function(){ n--; var c=document.getElementById('fbCd'); if(c)c.textContent=n; if(n<=0)clearInterval(iv) },1000);
+ window.__fbPending={p:p,t:setTimeout(function(){ fbFlush() },30000),iv:iv};
  if(!window.__fbUnloadSet){ window.__fbUnloadSet=1;
   window.addEventListener('pagehide',function(){ fbFlush(true) });
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') fbFlush(true) }); } }

@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     if (!OPENAI_API_KEY) return json({ error: "no_key" }, 500);
     const { text } = await req.json().catch(() => ({ text: "" }));
     if (!text || typeof text !== "string") return json({ error: "bad_input" }, 400);
-    if (text.length > 2000) return json({ error: "too_long" }, 400);
+    if (text.length > 4000) return json({ error: "too_long" }, 400);
 
     const r = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
