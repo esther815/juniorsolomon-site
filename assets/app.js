@@ -474,7 +474,7 @@ function fbHash(s){ var h=0,i; s=String(s||''); for(i=0;i<s.length;i++){ h=(h*31
 function fbIntro(cls,day){ var nm=cname(cls)||'오늘', d=day?md(day):''; return FB_IN[fbHash((cls||'')+(day||''))%FB_IN.length].replace('{반}',nm).replace('{날짜}',d).replace(/\s+/g,' ').trim() }
 function fbOutro(cls,day){ return FB_OUT[fbHash((day||'')+(cls||'')+'o')%FB_OUT.length] }
 function fbLen(){ var f=document.getElementById('fFb'); if(!f) return 0; return [f.intro.value,f.mid.value,f.outro.value].map(function(s){return (s||'').trim()}).filter(Boolean).join('\n\n').length }
-function fbCountHtml(n){ var ok=n>=150&&n<=500; return '전체 <b style="color:'+(ok?'#2B8A3E':'var(--warn)')+'">'+n+'</b>자 / 150~500자 · '+(n<150?'조금 더 써 주세요':(n>500?'조금 줄여 주세요':'좋아요')) }
+function fbCountHtml(n){ var ok=n>=150&&n<=3000; return '전체 <b style="color:'+(ok?'#2B8A3E':'var(--warn)')+'">'+n+'</b>자 / 150~3,000자 · '+(n<150?'조금 더 써 주세요':(n>3000?'조금 줄여 주세요':'좋아요')) }
 function fbCountUpd(){ var el=document.getElementById('fbCount'); if(el) el.innerHTML=fbCountHtml(fbLen()) }
 function fbReIntro(){ var f=document.getElementById('fFb'); if(!f) return; var o=f.cls.options[f.cls.selectedIndex]; if(o&&o.getAttribute('data-day')) f.day.value=o.getAttribute('data-day'); f.intro.value=fbIntro(f.cls.value,f.day.value); fbCountUpd() }
 function fbCheck(btn){ var f=document.getElementById('fFb'), out=document.getElementById('fbChkOut'); if(!f||!out) return;
@@ -1398,7 +1398,7 @@ function onSubmit(e){
    var mid=(f.mid.value||'').trim(); if(mid.length<40){ toast('「오늘 수업」을 40자 이상 적어 주세요.'); f.mid.focus(); return }
    var body=[f.intro.value,f.mid.value,f.outro.value].map(function(s){return (s||'').trim()}).filter(Boolean).join('\n\n');
    if(body.length<150){ toast('전체가 150자 이상이 되도록 조금 더 써 주세요.'); return }
-   if(body.length>500){ toast('전체 500자까지입니다. 조금 줄여 주세요.'); return }
+   if(body.length>3000){ toast('전체 3,000자까지입니다. 조금 줄여 주세요.'); return }
    fbModal({p_class:f.cls.value,p_day:f.day.value,p_body:body}); return }
  if(f.id!=='fReq'&&f.id!=='fNotice') return; e.preventDefault();
  var b=f.querySelector('button.btn');
