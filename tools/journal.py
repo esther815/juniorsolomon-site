@@ -82,7 +82,7 @@ def card(x):
 def page(icon_src, home_href):
     KAKAO_SDK = ('<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>'
                  f'<script>try{{Kakao.init({json.dumps(KAKAO_JS_KEY)})}}catch(e){{}}</script>') if KAKAO_JS_KEY else ''
-    pinned = [x for x in items if x.get('pin')]
+    pinned = sorted([x for x in items if x.get('pin')], key=lambda x: x['pin'] if (isinstance(x['pin'], int) and not isinstance(x['pin'], bool)) else 99)
     feed = [x for x in items if not x.get('pin')]
     latest = E(feed[0]['id']) if feed else ''
     notice = ''
