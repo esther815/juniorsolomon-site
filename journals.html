@@ -148,9 +148,8 @@ footer{margin-top:72px;padding:30px 0 44px;border-top:1px solid var(--line);text
   document.querySelector('.share').addEventListener('click',function(ev){
     var b=ev.target.closest('button');if(!b)return;var k=b.getAttribute('data-k'),t=this.getAttribute('data-t'),e=encodeURIComponent;
     if(k==='kakao'){
-      if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){try{Kakao.Share.sendDefault({objectType:'feed',content:{title:t,description:'정부 정책부터 교실의 변화, 입시까지. 사실은 세 줄로, 할 일은 한 줄로.',imageUrl:IMG,link:{mobileWebUrl:URL_,webUrl:URL_}},buttons:[{title:'저널 보기',link:{mobileWebUrl:URL_,webUrl:URL_}}]});return}catch(er){}}
-      if(navigator.share){navigator.share({title:t,url:URL_}).catch(function(){});return}
-      copyLink(URL_,'링크를 복사했어요. 카카오톡에 붙여 넣어 보내 주세요.');return}
+      if(navigator.share&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){navigator.share({title:t,url:URL_}).catch(function(){});return}
+      copyLink(URL_,'링크를 복사했어요. 카카오톡 대화창에 붙여 넣어 주세요.');return}
     if(k==='naver'){openWin('https://share.naver.com/web/shareView?url='+e(URL_)+'&title='+e(t));return}
     if(k==='x'){openWin('https://twitter.com/intent/tweet?text='+e(t)+'&url='+e(URL_));return}
     if(k==='threads'){openWin('https://www.threads.net/intent/post?text='+e(t+' '+URL_));return}
