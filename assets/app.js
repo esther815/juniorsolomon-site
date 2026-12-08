@@ -95,7 +95,7 @@ function home(){
  var hi={parent:'안녕하세요, 학부모님',teacher:(name?name+' 선생님, ':'')+'오늘도 수고 많으십니다',desk:'오늘도 수고 많으십니다',manager:'지점장님, 오늘 현황입니다',admin:'원장님, 오늘 현황입니다'}[r];
  var un=badge('notice');
  h+='<div class="row" style="align-items:flex-start"><div><p class="hello">'+LABEL[r]+'</p><div class="hello-b">'+hi+'</div></div>'+
-    (r==='parent'&&pAccess()==='closed'?'':'<button class="bell" data-go="notice" aria-label="공지 '+un+'건">'+I.bell+nb(un,true)+'</button>')+'</div>';
+    (r==='parent'&&pAccess()==='closed'?'':'<button class="bell" data-go="'+(r==='parent'?'notice':'feed')+'" aria-label="'+(r==='parent'?'공지 ':'알림 이력 ')+un+'건">'+I.bell+nb(un,true)+'</button>')+'</div>';
  if(r==='admin'||r==='desk'||r==='manager') h+='<div style="margin-top:14px">'+stuSearch()+'</div>';
  h+='<div id="pushSlot"></div><div id="ckSlot"></div>'+(r==='parent'&&pAccess()!=='open'?accCard():summary());
  if(r==='parent'&&!C.pv&&pAccess()==='open'){ var pk=(S.kids||[]).filter(function(x){return x.access==='open'&&x.has_sphone!==true}); var done=false; try{ done=localStorage.getItem('js_sphone_ok')==='1' }catch(e){} if(pk.length&&!done) h=h.replace('<div id="ckSlot"></div>','<div id="ckSlot"></div><div class="card hl" id="spCard"><b style="font-size:16px">자녀 휴대폰 번호를 알려 주세요</b><p class="sub" style="margin:6px 0 10px">학원 공지, 담임 선생님 안내, 지각·결석 때 자녀에게 바로 연락하기 위해 필요합니다. 번호가 없으면 비워 두셔도 됩니다.</p><a class="btn" href="/member.html" style="display:block;text-align:center;padding:12px;border-radius:12px;background:#5F3D66;color:#fff;font-weight:700;text-decoration:none">번호 입력하러 가기</a><p class="sub" style="margin:8px 0 0;font-size:13px">들어간 뒤 「자녀 추가 · 정보 고치기」를 누르시면 됩니다.</p><button type="button" id="spOk" style="margin-top:10px;background:none;border:0;color:#8A8290;text-decoration:underline;font-size:13px;padding:6px 0">이미 알려 드렸어요 (이 카드 숨기기)</button></div>') }
@@ -134,10 +134,11 @@ function summary(){
   var goal=S.branch==='all'?br.reduce(function(a,b){return a+(GOAL[b.id]||0)},0):(GOAL[S.branch]||0);
   var EB=(r==='admin'&&S.eb&&S.eb.groups)?S.eb:null;
   if(EB&&goal){ var nonreg=EB.all-EB.regular-EB.none.length;
+   var SH=!!S.ebAll, big=function(v){ return SH?v:'•••' };
    h+='<div class="card hl"><p class="sub">정규 재원생 · 2027년 10월 목표 대비</p>'+
-     '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+EB.regular+'명</b><span class="sub">목표 '+goal+'명</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(EB.regular/goal*100))+'%"></i></div>'+
-     '<div class="acts2" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="sm" data-go="ops" style="flex:1">반별 명단 보기 ›</button><button type="button" class="sm" data-eball="1" style="flex:1">'+(S.ebAll?'전체 숫자 숨기기':'전체 숫자 보기')+'</button></div>'+
-     (S.ebAll?'<p class="sub" style="margin-top:10px">메이크에듀 재원 '+EB.all+'명 = 정규 '+EB.regular+' + 특강·리딩오션·PL '+nonreg+' + 반 없음 '+EB.none.length+'</p>':'')+'</div>'; }
+     '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+big(EB.regular)+'명</b><span class="sub">목표 '+(SH?goal:'•••')+'명</span></div>'+(SH?'<div class="bar"><i style="width:'+Math.min(100,Math.round(EB.regular/goal*100))+'%"></i></div>':'')+
+     (SH?'<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px">'+[['정규 재원',EB.regular+'명',1],['특강·리딩오션·PL',nonreg+'명'],['반 배정 없음',EB.none.length+'명'],['메이크에듀 재원 전체',EB.all+'명',1]].map(function(x){ return '<div class="row" style="padding:5px 0;font-size:16px'+(x[2]?';font-weight:700':'')+'"><span>'+x[0]+'</span><span>'+x[1]+'</span></div>' }).join('')+'</div>':'')+
+     '<div class="acts2" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="sm" data-go="ops" style="flex:1">반별 명단 보기 ›</button><button type="button" class="sm" data-eball="1" style="flex:1">'+(SH?'숫자 가리기':'숫자 보기')+'</button></div></div>'; }
   else h+='<div class="card hl"><p class="sub">재원생'+(S.branch==='all'?(br.length>1?' · 전체 '+br.length+'개 지점':''):' · '+esc((br.filter(function(b){return b.id===S.branch})[0]||{}).name))+(goal?' · 2027년 10월 목표 대비':'')+'</p>'+
      '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+stu+'명</b>'+(goal?'<span class="sub">목표 '+goal+'명</span>':'')+'</div>'+(goal?'<div class="bar"><i style="width:'+Math.min(100,Math.round(stu/goal*100))+'%"></i></div>':'')+'</div>';
  }
@@ -684,6 +685,7 @@ function ebPanel(eb,k){
 function ebRow(eb,k,sub){ var n=k==='none'?eb.none.length:((eb.groups||{})[k]||{}).n||0; if(!n&&k!=='sl'&&k!=='sf') return '';
  return '<div class="tapr" data-egrp="'+k+'" style="cursor:pointer"><span>'+esc(k==='none'?'반 배정 없음':EGL[k])+(sub?'<br><span class="sub">'+sub+'</span>':'')+'</span><span><b>'+n+'명</b> <i class="chev">'+(S.egOpen===k?'⌄':'›')+'</i></span></div>'+(S.egOpen===k?ebPanel(eb,k):'') }
 function enrollCard(g,eb){
+ function n(v){ return (v||0).toLocaleString('ko-KR') }
  var reg=eb.regular, all=eb.all, none=eb.none.length, non=all-reg-none, R={}; Object.assign(R,ebIds(eb,'sl'),ebIds(eb,'sf'));
  function both(k){ var c=0, I=ebIds(eb,k); for(var i in I) if(R[i]) c++; return c }
  var gap=Math.max(0,(g.target||170)-reg), pct=Math.min(100,Math.round(reg/(g.target||170)*100));
