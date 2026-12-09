@@ -751,6 +751,12 @@ function vOps(){
  var g=d.growth||{}, r=d.risk||[], p=d.pay||{}, c=d.consult||{}, se=d.seats||{}, w=d.wait||{}, T=d.teachers||[], re=d.reach||{};
  var W=['일','월','화','수','목','금','토'];
  var gap=Math.max(0,(g.target||170)-(g.students||0)), pct=Math.min(100,Math.round((g.students||0)/(g.target||170)*100));
+ var pl=String(p.loaded||'').slice(0,10), tdy=String(d.today||'').slice(0,10), stale=null;
+ if(pl&&tdy){stale=Math.round((Date.UTC(+tdy.slice(0,4),+tdy.slice(5,7)-1,+tdy.slice(8,10))-Date.UTC(+pl.slice(0,4),+pl.slice(5,7)-1,+pl.slice(8,10)))/86400000)}
+ var bandSt='display:block;margin:0 0 12px;padding:13px 15px;border-radius:16px;line-height:1.55;font-size:14px;';
+ if(!pl||(stale!=null&&stale>=3)){h+='<div style="'+bandSt+'background:#FBEAEA;border:1px solid #E5B4B4;color:#8E1F1F"><b style="display:block;font-size:15px">'+(pl?'수납 자료가 '+stale+'일 전('+esc(pl.slice(5).replace('-','/'))+') 기준입니다':'수납 자료가 아직 들어오지 않았습니다')+'</b>오늘 미납과 다를 수 있습니다. 메이크에듀 「월별 수납 내역」을 올려야 최신으로 바뀝니다.</div>'}
+ var dom=+tdy.slice(8,10);
+ if(tdy&&dom>=20&&dom<=25){h+='<div style="'+bandSt+'background:#FFF6DD;border:1px solid #E6D08A;color:#6E5A12"><b style="display:block;font-size:15px">'+(+tdy.slice(5,7))+'월분 납부 마감 '+(+tdy.slice(5,7))+'/25 · '+(dom===25?'오늘 마감':'D-'+(25-dom))+'</b>20일 안내 · 25일까지 납부</div>'}
  h+=stuSearch();
  h+='<p class="sub" style="margin:-6px 0 12px">'+esc(String(d.today||'').slice(5).replace('-','/'))+' 기준 · 메이크에듀 자료가 들어오는 대로 바뀝니다</p>';
  // 1 재원 순증
@@ -773,7 +779,7 @@ function vOps(){
    '<div class="stt"><table><thead><tr><th>달</th><th>인원</th><th>청구</th><th>받음</th><th>미납</th></tr></thead><tbody>'+M.map(function(x){return '<tr><td>'+esc(x.month.slice(5))+'월</td><td>'+n(x.n)+'</td><td>'+man(x.billed)+'</td><td>'+man(x.paid)+'</td><td>'+man(x.unpaid)+(x.unpaid_n?'<br><small>'+x.unpaid_n+'명</small>':'')+'</td></tr>'}).join('')+'</tbody></table></div><p class="sub" style="margin-top:4px">표 금액 단위: 만 원</p>'+
    (U.length?'<h3 style="margin-top:14px">미납 명단 '+n(U.length)+'명 · '+won(U.reduce(function(a,x){return a+(x.total||0)},0))+'원</h3><div class="list">'+U.map(function(x){
      return '<div class="tapr" data-stu="'+esc(x.id||'')+'"><span><b>'+esc(x.name)+'</b> <span class="sub">'+esc(x.grade||'')+' · '+esc(x.months)+(x.status&&x.status!=='재원'?' · <span class="tag warn">'+esc(x.status)+'</span>':'')+'</span></span><b>'+n(x.total)+'원</b></div>' }).join('')+'</div>':'')+
-   '<p class="sub" style="margin-top:8px">메이크에듀 「월별 수납 내역」 엑셀을 올린 만큼 반영됩니다 (마지막 반영 '+esc(String(p.loaded||'').slice(5,10).replace('-','/'))+').</p>'
+   '<p class="sub" style="margin-top:8px'+(stale!=null&&stale>=3?';color:#8E1F1F;font-weight:700':'')+'">메이크에듀 「월별 수납 내역」 엑셀을 올린 만큼 반영됩니다 (자료 기준일 '+esc(String(p.loaded||'').slice(5,10).replace('-','/'))+(stale!=null&&stale>=3?' · '+stale+'일 전 · 오늘 기준 아님':'')+').</p>'
    :'<p class="sub">아직 수납 내역이 들어오지 않았습니다.</p>')+'</div>';
  // 3 상담
  h+='<div class="card"><h3>상담 → 등록</h3><div class="list"><div><span>이번 달 홈페이지 상담 신청</span><b>'+n(c.month)+'건</b></div><div><span>이번 달 신규 등록</span><span>'+n(c.join_month)+'명</span></div>'+
