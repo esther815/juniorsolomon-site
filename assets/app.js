@@ -1157,6 +1157,8 @@ function vAsg(){
    tip('학습지 위에 손가락이나 펜으로 바로 쓰고 「선생님께 보내기」를 누르면 됩니다. 태블릿이면 더 편합니다.');
  }
  var cls=S.asgCls||[];
+ if(!C.pv&&cls.length&&S.qFresh===undefined){ S.qFresh=null; qApi('list=1').then(function(d){ S.qList=d.sets||[]; S.qFresh=S.qList.filter(function(x){return x.fresh}).slice(0,6); if(S.tab==='asg') render() }).catch(function(){ S.qFresh=[] }) }
+ if(S.qFresh&&S.qFresh.length&&!S.asgNew) h+='<div class="card hl"><h3 style="margin:0 0 4px">🆕 새로 나온 교재</h3><p class="sub">누르면 이 학습지로 새 과제가 열립니다. 받을 학생만 고르고 보내세요.</p>'+S.qFresh.map(function(x){ return '<div style="padding:8px 0;border-top:1px solid #eee"><b>'+esc(x.grade)+' No.'+esc(x.no)+' '+esc(x.title)+'</b><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+x.files.map(function(f){ return '<button type="button" class="sm on" data-qnew="'+esc(x.id)+'|'+f.kind+'">'+esc(f.label)+' · '+f.pages+'쪽 → 과제로 보내기</button>' }).join('')+'</div></div>' }).join('')+'</div>';
  h+=(cls.length?'<button class="btn" type="button" data-asgnew="1" style="margin-bottom:14px">＋ 새 과제 보내기</button>':'');
  if(S.asgNew) h+=asgForm(cls);
  if(!L.length) return h+'<div class="card"><p class="sub">아직 보낸 과제가 없습니다.</p></div>'+tip('과제는 맡은 반의 재원생에게만 보낼 수 있습니다.');
@@ -1211,7 +1213,7 @@ function qOpen(){
  ov.innerHTML='<div style="max-width:480px;margin:0 auto;background:#fff;border-radius:16px;padding:16px"><div class="row"><h3 style="margin:0">교재함에서 고르기</h3><button type="button" class="sm" data-qclose="1">닫기</button></div><p class="sub" style="margin:6px 0 8px">학생용 익힘 활동지·시험지만 보입니다. 학생 이름과 저작권 문구는 기존처럼 새겨집니다.</p><input id="qSearch" type="search" placeholder="제목으로 찾기" style="width:100%;box-sizing:border-box;min-height:44px;border:1.5px solid #CFC8D4;border-radius:10px;padding:0 12px;font-size:16px"><div id="qList" class="sub" style="margin-top:10px">불러오는 중…</div></div>';
  document.body.appendChild(ov);
  var L=[]; function draw(){ var k=($('#qSearch').value||'').trim(), box=$('#qList'); var rows=L.filter(function(x){ return !k||(x.title+' '+x.grade+' '+x.no).indexOf(k)>=0 });
-  box.innerHTML=rows.length?rows.slice(0,60).map(function(x){ return '<div style="padding:9px 0;border-top:1px solid #eee"><b>'+esc(x.grade)+' No.'+esc(x.no)+' '+esc(x.title)+'</b><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+x.files.map(function(f){ return '<button type="button" class="sm on" data-qsel="'+esc(x.id)+'|'+f.kind+'">'+esc(f.label)+' · '+f.pages+'쪽</button>' }).join('')+'</div></div>' }).join('')+(rows.length>60?'<p class="sub">검색어로 좁혀 보세요 ('+rows.length+'개)</p>':''):'<p class="sub">찾는 교재가 없습니다.</p>' }
+  box.innerHTML=rows.length?rows.slice(0,60).map(function(x){ return '<div style="padding:9px 0;border-top:1px solid #eee"><b>'+(x.fresh?'🆕 ':'')+esc(x.grade)+' No.'+esc(x.no)+' '+esc(x.title)+'</b><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+x.files.map(function(f){ return '<button type="button" class="sm on" data-qsel="'+esc(x.id)+'|'+f.kind+'">'+esc(f.label)+' · '+f.pages+'쪽</button>' }).join('')+'</div></div>' }).join('')+(rows.length>60?'<p class="sub">검색어로 좁혀 보세요 ('+rows.length+'개)</p>':''):'<p class="sub">찾는 교재가 없습니다.</p>' }
  qApi('list=1').then(function(d){ L=d.sets||[]; draw() }).catch(function(e){ $('#qList').innerHTML='<p style="color:#b3261e">'+esc(e.message||'목록을 불러오지 못했습니다')+'</p>' });
  ov.addEventListener('input',function(e){ if(e.target.id==='qSearch') draw() });
  ov.addEventListener('click',function(e){ var el=e.target.closest('[data-qclose],[data-qsel]'); if(!el) return; if(el.dataset.qclose){ ov.remove(); return }
@@ -1219,7 +1221,8 @@ function qOpen(){
   S.qPick={set:x.id,kind:f.kind,pages:Math.min(f.pages,30),title:x.grade+' No.'+x.no+' '+x.title,label:f.label}; ov.remove(); qShow();
   var t=document.querySelector('#fAsg [name=title]'); if(t&&!t.value) t.value=x.title; });
 }
-document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('[data-qpick],[data-qclear]'); if(!el) return; if(el.dataset.qclear){ S.qPick=null; qShow(); return } if(C&&C.pv){ toast('미리보기에서는 쓰지 않습니다'); return } qOpen() });
+document.addEventListener('click',function(e){ var nw=e.target.closest&&e.target.closest('[data-qnew]'); if(nw){ var a=nw.dataset.qnew.split('|'), x=(S.qList||[]).filter(function(y){return y.id===a[0]})[0], f=x&&x.files.filter(function(y){return y.kind===a[1]})[0]; if(f){ S.qPick={set:x.id,kind:f.kind,pages:Math.min(f.pages,30),title:x.grade+' No.'+x.no+' '+x.title,label:f.label,t:x.title}; S.asgNew=1; render(); var t=document.querySelector('#fAsg [name=title]'); if(t&&!t.value) t.value=x.title; window.scrollTo(0,0) } return }
+ var el=e.target.closest&&e.target.closest('[data-qpick],[data-qclear]'); if(!el) return; if(el.dataset.qclear){ S.qPick=null; qShow(); return } if(C&&C.pv){ toast('미리보기에서는 쓰지 않습니다'); return } qOpen() });
 function asgSend(f){
  var bb=f.querySelector('button.btn'), pr=$('#asgProg'), ids=[].map.call(f.querySelectorAll('[name=stu]:checked'),function(c){return c.value});
  if(!ids.length){ toast('받는 학생을 골라 주세요'); return }
