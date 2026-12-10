@@ -78,7 +78,7 @@ h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin:36px 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/site-data.js?v=1"></script>
-<script src="assets/app.js?v=65"></script>
+<script src="assets/app.js?v=66"></script>
 <script src="assets/upd.js?v=2"></script>
 <script src="assets/install.js?v=7"></script>
 <script>
@@ -291,9 +291,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       if(nob.length) h+='<div class="alert">생년월일이 비어 있는 재원·휴원생 '+nob.length+'명 — 메이크에듀 「생일」 칸에 8자리로 넣어 주세요.<br><span style="font-size:13px">'+nob.slice(0,30).map(function(x){return esc(x.name)}).join(', ')+(nob.length>30?' 외':'')+'</span></div>';
       if(un.length) h+='<div class="alert">홈페이지와 연결이 끊긴 반 '+un.length+'개 — 메이크에듀에서 반 이름이 바뀌었으면 알려 주세요.<br><span style="font-size:13px">'+un.map(esc).join('<br>')+'</span></div>';
       var shown=cls.filter(function(c){return c.site_key});
-      if(meSort==='grade') shown=shown.slice().sort(function(a,b){ var nA=a.display_name||a.name, nB=b.display_name||b.name, ga=gradeRank(nA), gb=gradeRank(nB); return ga-gb||String(nA).localeCompare(String(nB)) });
+      if(meSort==='grade') shown=shown.slice().sort(function(a,b){ var nA=a.display_name||a.name, nB=b.display_name||b.name, ga=classRank(nA), gb=classRank(nB); return ga-gb||String(nA).localeCompare(String(nB)) });
       if(shown.length){ h+='<h3 style="margin:22px 0 4px;font-size:16px">홈페이지에 보이는 반</h3>'+
-        '<div class="seg">'+[['grade','학년순'],['me','메이크에듀 순서']].map(function(t){return '<button type="button" class="sm'+(meSort===t[0]?' on':'')+'" data-mesort="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'+
+        '<div class="seg">'+[['grade','정규·학년순'],['me','메이크에듀 순서']].map(function(t){return '<button type="button" class="sm'+(meSort===t[0]?' on':'')+'" data-mesort="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'+
         shown.map(function(c){return '<div class="row2"><span><b>'+esc(c.display_name||c.name)+'</b><br><span style="color:#8A8290;font-size:13px">'+esc(c.teacher||'')+' · '+c.n+'/'+(c.cap||'?')+'명</span></span><span class="stg '+(c.stage||'')+'">'+(STG[c.stage]||'정원 미정')+'</span></div>'}).join('') }
       if(log.length){ h+='<h3 style="margin:22px 0 4px;font-size:16px">최근 변동</h3>'+log.map(function(l){
           var who=l.student_id?(names[l.student_id]||('원생 '+l.student_id)):(l.class_id||'');
@@ -484,7 +484,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
     var box=document.getElementById('board'); if(!box) return; box.className='me';
     sb.rpc('admin_class_board').then(function(r){
       if(r.error){ box.innerHTML=''; return }
-      var cls=(r.data||[]).filter(function(c){return c.cap});
+      var cls=(r.data||[]).filter(function(c){return c.cap}).sort(function(a,b){ return classCmp(a.display_name||a.name,b.display_name||b.name) });
       box.innerHTML='<h2>반별 정원</h2><p style="margin:0 0 6px;color:#8A8290;font-size:13px">재원생 + 선납 휴원생 기준입니다.</p>'+
         cls.map(function(c){return '<div class="row2"><span><b>'+esc(c.display_name||c.name)+'</b><br><span style="color:#8A8290;font-size:13px">'+esc(c.teacher||'')+' · '+c.n+'/'+c.cap+'명</span></span><span class="stg '+(c.stage||'')+'">'+(STG[c.stage]||'')+'</span></div>'}).join('');
     });
@@ -511,7 +511,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
   function teacherBoard(pv){
     var box=document.getElementById('tboard'); if(!box) return; box.className='me';
     (pv?sb.rpc('admin_teacher_board',{p_name:pv}):sb.rpc('my_teacher_board')).then(function(r){
-      var list=r.data||[];
+      var list=(r.data||[]).slice().sort(function(a,b){ return classCmp(a.display_name||a.name,b.display_name||b.name) });
       if(r.error||!list.length){ box.innerHTML='<div class="card" style="font-size:14px;line-height:1.7;color:#5E5866">담당 반이 아직 연결되지 않았습니다. 학원 원생 명부의 담임 이름과 등록하신 이름이 같아야 반이 보입니다. 다르면 원장님께 알려 주세요.</div>'; return }
       box.innerHTML='<h2>내 반 '+list.length+'개</h2>'+list.map(function(c){
         var st=c.students||[];

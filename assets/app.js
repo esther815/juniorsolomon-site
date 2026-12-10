@@ -384,7 +384,7 @@ function vWait(){
     (String(S.wlMove)===String(x.id)?'<form id="fWlMove" data-wlid="'+x.id+'" data-wlst="'+esc(x.status)+'" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select name="cls" style="flex:1 1 200px"><option value="">옮길 반 고르기</option>'+(w.classes||[]).filter(function(c){return c.id!==x.class_id}).map(function(c){return '<option value="'+esc(c.id)+'">'+esc(cname(c.name))+(c.stage==='full'?' · 마감':'')+'</option>'}).join('')+'</select><button class="sm on">이동</button></form>':'')+'</div>' }).join('')+'</div></div>' }).join('')
   :'<div class="card"><p class="sub">지금 대기 중인 학생이 없습니다.</p></div>';
  h+='<div class="card"><h3>대기 넣기</h3><p class="sub">반마다 '+cap+'명까지 받습니다. 다 차면 홈페이지에 「대기 마감」으로 바뀝니다.</p><form id="fWait">'+
-  '<label class="l">반</label><select name="cls"><option value="">고르세요</option>'+(w.classes||[]).map(function(c){return '<option value="'+esc(c.id)+'">'+esc(cname(c.name))+(c.stage==='full'?' · 마감':'')+'</option>'}).join('')+'</select>'+
+  '<label class="l">반</label><select name="cls"><option value="">고르세요</option>'+(w.classes||[]).slice().sort(function(a,b){ return classCmp(a.name,b.name) }).map(function(c){return '<option value="'+esc(c.id)+'">'+esc(cname(c.name))+(c.stage==='full'?' · 마감':'')+'</option>'}).join('')+'</select>'+
   '<div class="two"><div><label class="l">학생 이름</label><input name="child" maxlength="40"></div><div><label class="l">학년</label><input name="grade" maxlength="20" placeholder="예) 초3"></div></div>'+
   '<div class="two"><div><label class="l">보호자</label><input name="guardian" maxlength="40"></div><div><label class="l">연락처</label><input name="phone" inputmode="tel" placeholder="010-0000-0000"></div></div>'+
   '<div class="two"><div><label class="l">받은 곳</label><select name="src"><option>전화</option><option>카톡</option><option>방문</option><option>원장</option></select></div><div><label class="l">메모</label><input name="memo" maxlength="300"></div></div>'+
@@ -642,6 +642,8 @@ function gradeRank(nm){ var s=String(nm||'');
  if(/고등|수능/.test(s)) return 12.5;
  if(/고학년/.test(s)) return 7; if(/저학년/.test(s)) return 4;
  return 20 }
+function classRank(nm){ var t=String(nm||''); return (/특강/.test(t)?3:/PL/.test(t)?2:/소포스에듀/.test(t)?1:0)*100+gradeRank(t) }
+function classCmp(a,b){ var x=String(a||''), y=String(b||''); return classRank(x)-classRank(y)||x.localeCompare(y,'ko') }
 function stuSearch(){ if(C.role==='teacher'||C.role==='parent') return '';
  return '<div class="ss"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="ssq" type="search" enterkeyhint="search" placeholder="학생 이름·원생번호로 찾기" autocomplete="off" aria-label="학생 검색"></div><div class="ssr" hidden></div>' }
 var STB={'재원':'s1','휴원':'s2','퇴원':'s3','대기':'s4','미등록':'s4'};
@@ -807,7 +809,7 @@ function vOps(){
   '<p class="sub" style="margin-top:8px">신규 등록 대부분은 전화·카톡·방문으로 들어옵니다. 홈페이지 신청 숫자만으로 홍보 효과를 판단하지 마세요.</p></div>';
  // 4 빈자리 · 대기
  var S2=(se.rows||[]).slice(), so=S.seatSort||'empty';
- S2.sort(function(a,b){ var ga=gradeRank(a.class), gb=gradeRank(b.class), ea=a.cap-a.n, eb=b.cap-b.n;
+ S2.sort(function(a,b){ var ga=classRank(a.class), gb=classRank(b.class), ea=a.cap-a.n, eb=b.cap-b.n;
   if(so==='gl') return ga-gb||a.weekday-b.weekday||String(a.starts).localeCompare(String(b.starts));
   if(so==='gh') return gb-ga||a.weekday-b.weekday||String(a.starts).localeCompare(String(b.starts));
   return eb-ea||ga-gb });
@@ -1168,7 +1170,7 @@ function vAsg(){
 function asgForm(cls){
  var c0=cls[0]||{students:[]}, d=new Date(Date.now()+9*3600e3+7*864e5).toISOString().slice(0,10);
  return '<form id="fAsg" class="card"><h3>새 과제</h3>'+
-  '<label>반<select name="cls" id="asgCls">'+cls.map(function(c,i){return '<option value="'+esc(c.class_id)+'"'+(i?'':' selected')+'>'+esc(cname(c.class))+' · '+WD[c.weekday]+' '+esc(String(c.starts||'').slice(0,5))+'</option>'}).join('')+'</select></label>'+
+  '<label>반<select name="cls" id="asgCls">'+cls.slice().sort(function(a,b){ return classCmp(a.class,b.class)||(a.weekday-b.weekday) }).map(function(c,i){return '<option value="'+esc(c.class_id)+'"'+(i?'':' selected')+'>'+esc(cname(c.class))+' · '+WD[c.weekday]+' '+esc(String(c.starts||'').slice(0,5))+'</option>'}).join('')+'</select></label>'+
   '<div id="asgStu" class="asgstu">'+asgStu(c0)+'</div>'+
   '<label>제목<input name="title" maxlength="80" required placeholder="예: 「마당을 나온 암탉」 생각 정리"></label>'+
   '<label>안내 (선택)<textarea name="note" rows="2" maxlength="1000" placeholder="예: 3쪽 질문까지 써 오세요"></textarea></label>'+
@@ -1570,5 +1572,5 @@ window.JSApp={mount:function(ctx){
 },
  unmount:function(){ clearInterval(window.__jsPoll); var a=document.getElementById('app'); if(a) a.remove(); document.body.classList.remove('app-on') }
 };
-window.gradeRank=gradeRank;
+window.gradeRank=gradeRank; window.classRank=classRank; window.classCmp=classCmp;
 })();
