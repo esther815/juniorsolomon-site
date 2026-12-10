@@ -129,9 +129,11 @@ begin
   if r = 'parent' then update chat_threads set parent_read = greatest(parent_read, v_max) where id = p_thread;
   elsif r = 'teacher' then update chat_threads set teacher_read = greatest(teacher_read, v_max) where id = p_thread;
   elsif t.kind = 'ta' then update chat_threads set admin_read = greatest(admin_read, v_max) where id = p_thread; end if;
+  select * into t from chat_threads where id = p_thread;
   select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'mine', (m.sender = auth.uid()), 'who', m.sender_kind, 'body', m.body, 'at', m.created_at) order by m.id), '[]'::jsonb)
     into v_out from (select * from chat_messages where thread_id = p_thread and id > coalesce(p_after, 0) order by id desc limit 300) m;
-  return jsonb_build_object('kind', t.kind, 'watch', (r = 'admin' and t.kind = 'pt'), 'messages', v_out,
+  return jsonb_build_object('kind', t.kind,
+    'oread', case when r = 'parent' then t.teacher_read when r = 'teacher' then (case when t.kind = 'ta' then t.admin_read else t.parent_read end) when t.kind = 'ta' then t.teacher_read else null end, 'watch', (r = 'admin' and t.kind = 'pt'), 'messages', v_out,
     'name', case when r = 'parent' then (select tp.teacher_name from profiles tp where tp.id = t.teacher_id)
                  when r = 'teacher' then case when t.kind = 'ta' then '원장님' else coalesce((select nullif(pp.nickname,'') from profiles pp where pp.id = t.parent_id), '학부모') end
                  else case when t.kind = 'ta' then (select tp.teacher_name from profiles tp where tp.id = t.teacher_id)

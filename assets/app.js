@@ -1314,7 +1314,7 @@ function tkNote(){ return C.role==='parent'?'선생님께 글로 물어볼 수 �
 function tkBubbles(T){ return (T.msgs||[]).map(function(m){ var who=T.watch?(m.who==='parent'?'학부모':m.who==='teacher'?'강사':'원장님')+' · ':'';
   return '<div style="display:flex;justify-content:'+(m.mine?'flex-end':'flex-start')+';margin:7px 0"><div style="max-width:84%">'+
    '<div style="background:'+(m.mine?'#5F3D66;color:#fff':'#F1ECF4;color:#2B1233')+';border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word">'+esc(m.body)+'</div>'+
-   '<div class="sub" style="font-size:11px;margin-top:2px;text-align:'+(m.mine?'right':'left')+'">'+who+tkT(m.at)+'</div></div></div>' }).join('') || '<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>' }
+   '<div class="sub" style="font-size:11px;margin-top:2px;text-align:'+(m.mine?'right':'left')+'">'+who+tkT(m.at)+(m.mine&&!T.watch?' · '+(T.oread!=null&&m.id<=T.oread?'<b style="color:#2E7D52;font-weight:600">읽음</b>':'안 읽음'):'')+'</div></div></div>' }).join('') || '<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>' }
 function vTalk(){
  var h='<h2>소통</h2>';
  if(C.pv) return h+'<div class="card"><p class="sub">미리보기에서는 소통을 열지 않습니다.</p></div>';
@@ -1350,13 +1350,13 @@ function tkLoad(){
 function tkScroll(){ var e=$('#tkMsgs'); if(e) e.scrollTop=e.scrollHeight }
 function tkEnter(id){
  var T=S.tk={view:'thread',id:id,msgs:[],last:0,name:'',watch:false,draft:''};
- rpc('chat_read',{p_thread:id,p_after:0}).then(function(d){ T.name=d.name; T.watch=!!d.watch; T.msgs=d.messages||[]; T.last=T.msgs.length?T.msgs[T.msgs.length-1].id:0; render(); tkScroll();
+ rpc('chat_read',{p_thread:id,p_after:0}).then(function(d){ T.name=d.name; T.watch=!!d.watch; T.oread=d.oread; T.msgs=d.messages||[]; T.last=T.msgs.length?T.msgs[T.msgs.length-1].id:0; render(); tkScroll();
    rpc('chat_unread').then(function(n){ S.tkUnread=n||0 }).catch(function(){}) }).catch(function(er){ S.tk={view:'list'}; toast(tkErr(er)); render() });
 }
 function tkPoll(){
  var T=S.tk; if(S.tab!=='talk'||!T||T.view!=='thread'||T.busy) return Promise.resolve();
- T.busy=1; return rpc('chat_read',{p_thread:T.id,p_after:T.last}).then(function(d){ T.busy=0; if(S.tk!==T||S.tab!=='talk') return; var m=d.messages||[]; if(!m.length) return;
-   T.msgs=T.msgs.concat(m); T.last=m[m.length-1].id; var e=$('#tkMsgs'); if(e){ e.innerHTML=tkBubbles(T); tkScroll() } }).catch(function(){ T.busy=0 });
+ T.busy=1; return rpc('chat_read',{p_thread:T.id,p_after:T.last}).then(function(d){ T.busy=0; if(S.tk!==T||S.tab!=='talk') return; var m=d.messages||[], ch=(d.oread!==T.oread); T.oread=d.oread; if(!m.length&&!ch) return;
+   if(m.length){ T.msgs=T.msgs.concat(m); T.last=m[m.length-1].id } var e=$('#tkMsgs'); if(e){ e.innerHTML=tkBubbles(T); if(m.length) tkScroll() } }).catch(function(){ T.busy=0 });
 }
 var VIEWS={note:vNote,talk:vTalk,special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
  tboard:function(){return '<h2>내 반 출결</h2><div class="legacy"><div id="tboard"></div></div>'+tip('학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.')},
