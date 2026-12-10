@@ -1221,7 +1221,8 @@ function qOpen(){
   S.qPick={set:x.id,kind:f.kind,pages:Math.min(f.pages,30),title:x.grade+' No.'+x.no+' '+x.title,label:f.label}; ov.remove(); qShow();
   var t=document.querySelector('#fAsg [name=title]'); if(t&&!t.value) t.value=x.title; });
 }
-document.addEventListener('click',function(e){ var nw=e.target.closest&&e.target.closest('[data-qnew]'); if(nw){ var a=nw.dataset.qnew.split('|'), x=(S.qList||[]).filter(function(y){return y.id===a[0]})[0], f=x&&x.files.filter(function(y){return y.kind===a[1]})[0]; if(f){ S.qPick={set:x.id,kind:f.kind,pages:Math.min(f.pages,30),title:x.grade+' No.'+x.no+' '+x.title,label:f.label,t:x.title}; S.asgNew=1; render(); var t=document.querySelector('#fAsg [name=title]'); if(t&&!t.value) t.value=x.title; window.scrollTo(0,0) } return }
+document.addEventListener('click',function(e){ var hs=e.target.closest&&e.target.closest('[data-tkhsave]'); if(hs){ var v=($('#tkHrsIn')||{}).value||''; hs.disabled=true; rpc('chat_hours_set',{p_text:v}).then(function(){ hs.disabled=false; (S.tkHrs=S.tkHrs||{}).mine=v.trim()||null; toast(v.trim()?'소통 가능 시간을 저장했어요':'소통 시간을 지웠어요') }).catch(function(er){ hs.disabled=false; toast(tkErr(er)) }); return }
+ var nw=e.target.closest&&e.target.closest('[data-qnew]'); if(nw){ var a=nw.dataset.qnew.split('|'), x=(S.qList||[]).filter(function(y){return y.id===a[0]})[0], f=x&&x.files.filter(function(y){return y.kind===a[1]})[0]; if(f){ S.qPick={set:x.id,kind:f.kind,pages:Math.min(f.pages,30),title:x.grade+' No.'+x.no+' '+x.title,label:f.label,t:x.title}; S.asgNew=1; render(); var t=document.querySelector('#fAsg [name=title]'); if(t&&!t.value) t.value=x.title; window.scrollTo(0,0) } return }
  var el=e.target.closest&&e.target.closest('[data-qpick],[data-qclear]'); if(!el) return; if(el.dataset.qclear){ S.qPick=null; qShow(); return } if(C&&C.pv){ toast('미리보기에서는 쓰지 않습니다'); return } qOpen() });
 function asgSend(f){
  var bb=f.querySelector('button.btn'), pr=$('#asgProg'), ids=[].map.call(f.querySelectorAll('[name=stu]:checked'),function(c){return c.value});
@@ -1343,12 +1344,17 @@ function tkBubbles(T){ return (T.msgs||[]).map(function(m){ var who=T.watch?(m.w
   return '<div style="display:flex;justify-content:'+(m.mine?'flex-end':'flex-start')+';margin:7px 0"><div style="max-width:84%">'+
    '<div style="background:'+(m.mine?'#5F3D66;color:#fff':'#F1ECF4;color:#2B1233')+';border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word">'+esc(m.body)+'</div>'+
    '<div class="sub" style="font-size:11px;margin-top:2px;text-align:'+(m.mine?'right':'left')+'">'+who+tkT(m.at)+(m.mine&&!T.watch?' · '+(T.oread!=null&&m.id<=T.oread?'<b style="color:#2E7D52;font-weight:600">읽음</b>':'안 읽음'):'')+'</div></div></div>' }).join('') || '<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>' }
+function tkHrsOf(name){ var H=S.tkHrs||{}; if(C.role==='parent') return (H.hours||{})[name]||''; if(C.role==='teacher'&&name==='원장님') return H.admin||''; return '' }
+function tkHrsCard(){ var H=S.tkHrs||{};
+ if(C.role==='teacher'||C.role==='admin') return '<div class="card" style="margin:0 0 12px"><b>🕒 내 소통 가능 시간</b><p class="sub" style="margin:4px 0 8px">'+(C.role==='admin'?'강사님들이':'학부모님이')+' 소통 화면에서 볼 수 있어요. 시간 밖에는 글이 와도 답장이 늦을 수 있어요.</p><input id="tkHrsIn" maxlength="80" placeholder="예: 평일 14:00~18:00 · 답장은 이 시간 안에 드려요" value="'+esc(H.mine||'')+'" style="width:100%;box-sizing:border-box;min-height:44px;border:1.5px solid #CFC8D4;border-radius:10px;padding:0 12px;font-size:16px"><div style="margin-top:8px"><button type="button" class="btn" data-tkhsave="1">저장</button></div></div>';
+ if(C.role==='parent'){ var hs=H.hours||{}, ks=Object.keys(hs); if(!ks.length) return ''; return '<div class="card hl" style="margin:0 0 12px"><b>🕒 담임 선생님 소통 시간</b>'+ks.map(function(k){ return '<div style="margin-top:6px"><b>'+esc(k)+' 선생님</b> <span class="sub">'+esc(hs[k])+'</span></div>' }).join('')+'<p class="sub" style="margin:8px 0 0">이 시간 안에 보내 주시면 답장이 빨라요.</p></div>' }
+ return '' }
 function vTalk(){
  var h='<h2>소통</h2>';
  if(C.pv) return h+'<div class="card"><p class="sub">미리보기에서는 소통을 열지 않습니다.</p></div>';
  var T=S.tk||(S.tk={view:'list'});
  if(T.view==='thread'){
-  return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><div class="card" style="padding:12px 14px 6px"><div class="row"><h3 style="margin:0">'+esc(T.name||'')+'</h3>'+(T.watch?'<span class="sub">읽기만 가능</span>':'')+'</div>'+
+  return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><div class="card" style="padding:12px 14px 6px"><div class="row"><h3 style="margin:0">'+esc(T.name||'')+'</h3>'+(T.watch?'<span class="sub">읽기만 가능</span>':'')+'</div>'+(tkHrsOf(T.name)?'<div class="sub" style="margin-top:2px">🕒 소통 가능 시간 · '+esc(tkHrsOf(T.name))+'</div>':'')+
    '<div id="tkMsgs" style="max-height:52vh;overflow:auto;margin-top:6px">'+tkBubbles(T)+'</div></div>'+
    (T.watch?'<p class="sub" style="margin:10px 2px">학부모와 강사의 대화입니다. 원장님은 읽기만 할 수 있어요.</p>':
     '<div style="margin-top:10px"><textarea id="tkBody" rows="3" maxlength="500" placeholder="글을 적어 주세요 (500자까지)" style="width:100%;box-sizing:border-box;border:2px solid #8E5FA0;background:#E6DCEC;color:#241A2A;border-radius:14px;padding:12px;font:inherit;font-size:16px">'+esc(T.draft||'')+'</textarea>'+
@@ -1356,13 +1362,14 @@ function vTalk(){
  }
  if(T.view==='new'){
   var CT=S.tkContacts, rows=[];
-  if(C.role==='parent') (CT||[]).forEach(function(x){ rows.push([x.name+' 선생님',x.sub,x.id]) });
+  if(C.role==='parent') (CT||[]).forEach(function(x){ var hh=tkHrsOf(x.name); rows.push([x.name+' 선생님',x.sub+(hh?' · 🕒 '+hh:''),x.id]) });
   else if(C.role==='teacher'&&CT){ rows.push(['원장님','강사–원장 대화','admin']); (CT.parents||[]).forEach(function(x){ rows.push([x.name,x.sub,x.id]) }) }
   else if(C.role==='admin'&&CT) (CT.teachers||[]).forEach(function(x){ rows.push([x.name+' 선생님',x.sub,x.id]) });
   return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><p class="sub" style="margin:0 0 10px">누구에게 보낼까요?</p>'+
    (CT==null?'<div class="card"><p class="sub">불러오는 중…</p></div>':rows.length?rows.map(function(r){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-tkopen="'+esc(r[2])+'"><b>'+esc(r[0])+'</b><div class="sub" style="margin-top:3px">'+esc(r[1])+'</div></button>' }).join(''):'<div class="card"><p class="sub">'+(C.role==='parent'?'지금 대화할 수 있는 선생님이 없습니다. 자녀가 재원 중이고 승인된 경우에 열립니다.':'대화할 수 있는 상대가 없습니다.')+'</p></div>');
  }
  var L=S.tkList;
+ h+=tkHrsCard();
  h+='<p class="sub" style="margin:-6px 0 12px">'+tkNote()+'</p><button type="button" class="btn" data-tk="new">'+(C.role==='admin'?'강사에게 보내기':C.role==='teacher'?'새 대화 시작':'선생님께 글 남기기')+'</button><h3 style="margin:20px 0 8px">대화</h3>';
  if(!L) return h+'<div class="card"><p class="sub">불러오는 중…</p></div>';
  if(!L.length) return h+'<div class="card"><p class="sub">아직 주고받은 대화가 없습니다.</p></div>';
@@ -1373,6 +1380,7 @@ function vTalk(){
 function tkLoad(){
  rpc('chat_list').then(function(d){ S.tkList=d||[]; if(S.tab==='talk') render() }).catch(function(){ S.tkList=[]; if(S.tab==='talk') render() });
  rpc('chat_contacts').then(function(d){ S.tkContacts=d; if(S.tab==='talk'&&S.tk&&S.tk.view==='new') render() }).catch(function(){ S.tkContacts=C.role==='parent'?[]:{} });
+ rpc('chat_hours_info').then(function(d){ S.tkHrs=d||{}; if(S.tab==='talk') render() }).catch(function(){ S.tkHrs={} });
  rpc('chat_unread').then(function(n){ S.tkUnread=n||0 }).catch(function(){});
 }
 function tkScroll(){ var e=$('#tkMsgs'); if(e) e.scrollTop=e.scrollHeight }
