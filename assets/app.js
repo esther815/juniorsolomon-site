@@ -62,9 +62,9 @@ function tilesFor0(role){
         ['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
   manager:[['over','한눈에 현황','우리 지점',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
            ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
-  admin:[['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['approve','가입 승인','학부모·직원 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['note','강사 메시지','직원이 원장님께 보낸 글',I.chat],
+  admin:[['approve','가입 승인','학부모·직원 확인',I.check],['talk','소통',tkDesc(),I.chat],['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['note','강사 메시지','직원이 원장님께 보낸 글',I.chat],
          ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
-         ['me','반별·출석부','정원·자료 올리기',I.users],['talk','소통',tkDesc(),I.chat],['notice','공지','올리기·보기',I.send],['set','직원·설정','초대·알림·테스터',I.gear]]
+         ['me','반별·출석부','정원·자료 올리기',I.users],['notice','공지','올리기·보기',I.send],['set','직원·설정','초대·알림·테스터',I.gear]]
  };
  if(role==='parent'){ var acc=pAccess(); var pk=function(ks){ return T.parent.filter(function(t){return ks.indexOf(t[0])>=0}) }; if(acc==='paused') return pk(['notice','mine']); if(acc==='closed') return pk(['mine']) }
  return T[role]||[];
