@@ -42,3 +42,5 @@ end $$;
 
 revoke all on function public.admin_update_member(uuid,text,text,text), public.admin_update_child(uuid,text,text,text,date,text), public.admin_delete_member(uuid) from public, anon;
 grant execute on function public.admin_update_member(uuid,text,text,text), public.admin_update_child(uuid,text,text,text,date,text), public.admin_delete_member(uuid) to authenticated, service_role;
+
+-- 원장이 대신 자녀 추가 (승인 대기 회원이 입력을 못 할 때): admin_add_child(p_parent,p_name,p_grade,p_school,p_birth,p_student_phone)

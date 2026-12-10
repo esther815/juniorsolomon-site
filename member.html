@@ -535,17 +535,19 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       '<label class="f">보호자(회원) 이름<input id="em_n" value="'+esc(m.nickname||'')+'"></label>'+
       '<label class="f">휴대폰<input id="em_p" inputmode="numeric" value="'+esc(m.phone||'')+'"></label>'+
       '<label class="f">앱 설치용 이메일<input id="em_e" inputmode="email" autocapitalize="none" value="'+esc(m.store_email||'')+'"></label>'+kh+
-      '<div class="act" style="display:flex;gap:8px;margin-top:14px"><button class="primary" id="em_s" type="button" style="flex:1">저장</button><button class="ghost" id="em_c" type="button" style="flex:1;margin:0">닫기</button></div></div>';
+      '<div id="em_new"></div>'+(m.role==='parent'?'<button class="ghost" id="em_add" type="button" style="margin-top:12px">＋ 자녀 추가</button>':'')+'<div class="act" style="display:flex;gap:8px;margin-top:14px"><button class="primary" id="em_s" type="button" style="flex:1">저장</button><button class="ghost" id="em_c" type="button" style="flex:1;margin:0">닫기</button></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('#em_c').onclick=function(){ ov.remove() };
+    var addB=ov.querySelector('#em_add'); if(addB) addB.onclick=function(){ var n=ov.querySelectorAll('.kd,.kn2').length; if(n>=5) return alert('자녀는 5명까지입니다.');
+      ov.querySelector('#em_new').insertAdjacentHTML('beforeend','<div class="card kd nk" style="margin-top:12px"><b>새 자녀</b><label class="f">이름<input class="kn"></label><label class="f">학년<select class="kg"><option value="">고르세요</option>'+G.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label><label class="f">학교(유치원)<input class="ks"></label><label class="f">생년월일 (8자리)<input class="kb" inputmode="numeric" maxlength="8"></label><label class="f">학생 휴대폰<input class="kp" inputmode="numeric"></label></div>') };
     ov.querySelector('#em_s').onclick=function(){
       var btn=this, kids=[], bad='';
       ov.querySelectorAll('.kd').forEach(function(el){ var b=el.querySelector('.kb').value.replace(/\D/g,''); if(!okBirth(b)) bad='자녀 생년월일을 8자리 숫자로 적어 주세요.';
-        kids.push({id:el.getAttribute('data-id'),name:el.querySelector('.kn').value,grade:el.querySelector('.kg').value,school:el.querySelector('.ks').value,birth:b.slice(0,4)+'-'+b.slice(4,6)+'-'+b.slice(6),sp:el.querySelector('.kp').value}) });
+        kids.push({nw:el.classList.contains('nk'),id:el.getAttribute('data-id'),name:el.querySelector('.kn').value,grade:el.querySelector('.kg').value,school:el.querySelector('.ks').value,birth:b.slice(0,4)+'-'+b.slice(4,6)+'-'+b.slice(6),sp:el.querySelector('.kp').value}) });
       if(bad) return alert(bad);
       btn.disabled=true;
       var job=sb.rpc('admin_update_member',{p_target:m.id,p_nickname:ov.querySelector('#em_n').value,p_phone:ov.querySelector('#em_p').value,p_store_email:ov.querySelector('#em_e').value}).then(function(r){ if(r.error) throw r.error });
-      kids.forEach(function(k){ job=job.then(function(){ return sb.rpc('admin_update_child',{p_child:k.id,p_name:k.name,p_grade:k.grade,p_school:k.school,p_birth:k.birth,p_student_phone:k.sp}).then(function(r){ if(r.error) throw r.error }) }) });
+      kids.forEach(function(k){ job=job.then(function(){ return k.nw?sb.rpc('admin_add_child',{p_parent:m.id,p_name:k.name,p_grade:k.grade,p_school:k.school,p_birth:k.birth,p_student_phone:k.sp}).then(function(r){ if(r.error) throw r.error }):sb.rpc('admin_update_child',{p_child:k.id,p_name:k.name,p_grade:k.grade,p_school:k.school,p_birth:k.birth,p_student_phone:k.sp}).then(function(r){ if(r.error) throw r.error }) }) });
       job.then(function(){ ov.remove(); done() }).catch(function(er){ btn.disabled=false; alert('저장하지 못했습니다: '+(er.message||'')) });
     };
   }
@@ -575,7 +577,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
           var badge=m.status==='approved'&&wait.length?'자녀 추가 대기':st;
           return '<div class="m"><span class="st '+(wait.length?'pending':m.status)+'">'+badge+'</span><b>보호자 '+esc(m.nickname||'')+'</b> · '+(m.phone?fmt(m.phone):'번호 미입력')+' · 자녀 '+ks.length+'명'+(m.store_email?'<br><span style="font-size:13px;color:#6B5A2A">📱 '+esc(m.store_email)+'</span>':'')+
             ks.map(function(k){ return '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #E4DEE8"><b>'+esc(k.name)+'</b> '+esc(k.grade||'')+' · '+esc(k.school||'')+(k.birth?' · '+esc(k.birth.replace(/-/g,'')):'')+' · '+KST[k.status]+(k.student_no?' · '+esc(k.student_no):'')+(k.student_phone?'<br>학생 '+fmt(k.student_phone):'')+(k.status!=='approved'?'<div style="font-size:13px;margin-top:4px">'+why(k)+'</div>':'')+'</div>' }).join('')+
-            (wait.length&&m.phone?'<div class="act"><button class="okb" data-ok="'+m.id+'" style="flex:1">승인 (자녀 '+wait.length+'명 원생번호 자동 부여)</button>'+(m.status!=='approved'?'<button class="nob" data-no="'+m.id+'">반려</button>':'')+'</div>':'')+mg(m)+'</div>';
+            (m.status!=='approved'&&!ks.length?'<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#FBF4E2;color:#7A5A12;font-size:13px;line-height:1.5">가입 정보(휴대폰·자녀)를 아직 입력하지 않아 승인할 수 없습니다. 본인이 입력하길 기다리거나, 아래 「정보 수정」에서 원장님이 대신 입력하세요.</div>':'')+(wait.length&&m.phone?'<div class="act"><button class="okb" data-ok="'+m.id+'" style="flex:1">승인 (자녀 '+wait.length+'명 원생번호 자동 부여)</button>'+(m.status!=='approved'?'<button class="nob" data-no="'+m.id+'">반려</button>':'')+'</div>':'')+mg(m)+'</div>';
         }).join('');
       box.onclick=function(e){
         var ok=e.target.getAttribute('data-ok'), no=e.target.getAttribute('data-no');
