@@ -95,15 +95,15 @@ function home(){
  var hi={parent:'안녕하세요, 학부모님',teacher:(name?name+' 선생님, ':'')+'오늘도 수고 많으십니다',desk:'오늘도 수고 많으십니다',manager:'지점장님, 오늘 현황입니다',admin:'원장님, 오늘 현황입니다'}[r];
  var un=badge('notice');
  h+='<div class="row" style="align-items:flex-start"><div><p class="hello">'+LABEL[r]+'</p><div class="hello-b">'+hi+'</div></div>'+
-    (r==='parent'&&pAccess()==='closed'?'':'<button class="bell" data-go="'+(r==='parent'?'notice':'feed')+'" aria-label="'+(r==='parent'?'공지 ':'알림 이력 ')+un+'건">'+I.bell+nb(un,true)+'</button>')+'</div>';
+    '<div style="display:flex;align-items:center;gap:8px">'+'<a class="homebtn" href="/?app=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+(r==='parent'&&pAccess()==='closed'?'':'<button class="bell" data-go="'+(r==='parent'?'notice':'feed')+'" aria-label="'+(r==='parent'?'공지 ':'알림 이력 ')+un+'건">'+I.bell+nb(un,true)+'</button>')+'</div></div>';
  if(r==='admin'||r==='desk'||r==='manager') h+='<div style="margin-top:14px">'+stuSearch()+'</div>';
  h+='<div id="pushSlot"></div><div id="ckSlot"></div>'+(r==='parent'&&pAccess()!=='open'?accCard():summary());
  if(r==='parent'&&!C.pv&&pAccess()==='open'){ var pk=(S.kids||[]).filter(function(x){return x.access==='open'&&x.has_sphone!==true}); var done=false; try{ done=localStorage.getItem('js_sphone_ok')==='1' }catch(e){} if(pk.length&&!done) h=h.replace('<div id="ckSlot"></div>','<div id="ckSlot"></div><div class="card hl" id="spCard"><b style="font-size:16px">자녀 휴대폰 번호를 알려 주세요</b><p class="sub" style="margin:6px 0 10px">학원 공지, 담임 선생님 안내, 지각·결석 때 자녀에게 바로 연락하기 위해 필요합니다. 번호가 없으면 비워 두셔도 됩니다.</p><a class="btn" href="/member.html" style="display:block;text-align:center;padding:12px;border-radius:12px;background:#5F3D66;color:#fff;font-weight:700;text-decoration:none">번호 입력하러 가기</a><p class="sub" style="margin:8px 0 0;font-size:13px">들어간 뒤 「자녀 추가 · 정보 고치기」를 누르시면 됩니다.</p><button type="button" id="spOk" style="margin-top:10px;background:none;border:0;color:#8A8290;text-decoration:underline;font-size:13px;padding:6px 0">이미 알려 드렸어요 (이 카드 숨기기)</button></div>') }
- if(!C.pv&&C.real==='admin') h=h.replace('<div id="pushSlot"></div>','<div id="pushSlot"></div>'+pvCard());
- if(r==='teacher'||r==='admin'){ var fm=fbMissing(); if(fm.length) h+='<button class="card fbwarn" data-go="'+(r==='admin'?'fbw':'fb')+'"><b>⚠️ 피드백이 안 나간 수업 '+fm.length+'개</b><span>'+fm.slice(0,3).map(function(x){return esc(cname(x.class))+' '+md(x.day)}).join(' · ')+(fm.length>3?' 외':'')+'</span></button>' }
+  if(r==='teacher'||r==='admin'){ var fm=fbMissing(); if(fm.length) h+='<button class="card fbwarn" data-go="'+(r==='admin'?'fbw':'fb')+'"><b>⚠️ 피드백이 안 나간 수업 '+fm.length+'개</b><span>'+fm.slice(0,3).map(function(x){return esc(cname(x.class))+' '+md(x.day)}).join(' · ')+(fm.length>3?' 외':'')+'</span></button>' }
  if(r==='desk'){ var DT=tilesFor('desk'), big=['board','note']; h+='<div style="display:grid;gap:10px;margin-top:4px">'+DT.filter(function(t){return big.indexOf(t[0])>=0}).map(function(t){ return '<button type="button" class="card" data-go="'+t[0]+'" style="text-align:left;margin:0;font:inherit;cursor:pointer"><b style="font-size:17px">'+(t[0]==='board'?'빈자리·대기':t[1])+'</b><span class="sub" style="display:block">'+(t[0]==='board'?'학년을 고르면 바로 답할 수 있어요':t[2])+'</span></button>' }).join('')+'</div><details style="margin-top:14px"><summary style="text-align:center;color:var(--mute);font-size:14px;cursor:pointer;list-style:none">더보기 ▾</summary><div class="tiles" style="margin-top:12px">'+DT.filter(function(t){return big.indexOf(t[0])<0&&t[0]!=='approve'}).map(function(t,i){ return '<button class="tile t'+i+'" data-go="'+t[0]+'">'+nb(badge(t[0]))+'<div class="ti">'+t[3]+'</div><div><b>'+t[1]+'</b><span class="s">'+t[2]+'</span></div></button>' }).join('')+'</div></details>'; } else
  h+='<div class="tiles"'+(r==='teacher'&&!C.pv?' id="tTiles" hidden':'')+'>'+tilesFor(r).map(function(t,i){ return '<button class="tile t'+i+'" data-go="'+t[0]+'">'+nb(badge(t[0]))+'<div class="ti">'+t[3]+'</div><div><b>'+t[1]+'</b><span class="s">'+t[2]+'</span></div></button>' }).join('')+'</div>';
  if(r!=='parent') h+='<div style="margin-top:18px">'+C.L.installBox()+'</div>';
+ if(!C.pv&&C.real==='admin') h+=pvCard();
  h+=foot(r!=='parent');
  return h;
 }
@@ -1553,7 +1553,6 @@ window.JSApp={mount:function(ctx){
  var root=document.createElement('div'); root.id='app';
  root.innerHTML='<div class="app"><header class="top"><button class="back" id="aBack" hidden>'+I.back+'<span>뒤로</span></button>'+
   '<button class="refresh" id="aRefresh" type="button" aria-label="새로고침" title="새로고침">'+I.refresh+'</button>'+
-  '<a class="homebtn" id="aHome" href="/?app=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+
   '<div class="brand">주니어솔로몬<small id="aRole"></small></div></header><main class="v" id="aView"><p class="sub" style="padding:40px 0;text-align:center">불러오는 중…</p></main><div class="toast" id="aToast"></div></div>';
  document.body.appendChild(root); document.body.classList.add('app-on');
  root.addEventListener('click',onClick); root.addEventListener('submit',onSubmit);

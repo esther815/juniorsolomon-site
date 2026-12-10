@@ -70,7 +70,7 @@ h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin:36px 
     <h1>주니어솔로몬 회원</h1>
     <p class="lead">누구나 카카오로 한 번에 가입하고<br>로그인합니다.</p>
     <button class="kakao" id="login" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.85 1.86 5.35 4.66 6.77l-.95 3.48c-.08.31.27.56.54.38l4.16-2.76c.52.06 1.05.1 1.59.1 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg>카카오로 시작하기</button>
-    <p class="note">가입하면 원장님 확인 후 재원생 정보가 열립니다.<br><a href="member.html?demo=1">가입 전에 예시 화면 둘러보기</a> · <a href="privacy.html">개인정보처리방침</a></p>
+    <p class="note" style="background:#FBF4E2;color:#6B5320;border-radius:10px;padding:10px 12px;text-align:left"><b>재원생 이름을 정확히 입력해 주세요.</b><br>자녀 이름·생년월일이 학원 재원생 명단과 맞아야 승인됩니다.</p><p class="note">가입하면 원장님 확인 후 재원생 정보가 열립니다.<br><a href="member.html?demo=1">가입 전에 예시 화면 둘러보기</a> · <a href="privacy.html">개인정보처리방침</a></p>
     <div class="js-install"></div>
   </div>
   <div id="msg"></div>
@@ -78,7 +78,7 @@ h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin:36px 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/site-data.js?v=1"></script>
-<script src="assets/app.js?v=64"></script>
+<script src="assets/app.js?v=65"></script>
 <script src="assets/upd.js?v=2"></script>
 <script src="assets/install.js?v=7"></script>
 <script>
@@ -229,6 +229,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
     var again=!!(kids[0]&&kids[0].id);
     out.innerHTML='<h1>'+nick+'님, '+(again?'자녀 정보':'반갑습니다')+'</h1><p class="lead">'+(again?'자녀를 더하거나 승인 전 정보를 고칠 수 있습니다.<br>새로 더한 자녀는 원장님 확인 뒤 열립니다.':'한 번만 입력하면 됩니다.<br>자녀가 여럿이면 아래 「자녀 더하기」를 눌러 주세요.')+'</p>'+
       '<label class="f">학부모 휴대폰 번호<input id="ph" inputmode="numeric" autocomplete="tel" placeholder="01012345678" value="'+esc(p.phone||'')+'"></label>'+storeMailBox(p,false)+
+      '<p class="note" style="background:#FBF4E2;color:#6B5320;border-radius:10px;padding:10px 12px;text-align:left;margin:0 0 10px"><b>자녀 이름은 학원에 등록된 이름 그대로 입력해 주세요.</b><br>이름·생년월일이 재원생 명단과 맞아야 승인됩니다.</p>'+
       '<div id="kidl">'+kids.map(kidBlock).join('')+'</div>'+
       '<button class="ghost" id="kadd" type="button">＋ 자녀 더하기</button>'+
       '<label class="chk"><input type="checkbox" id="ag"><span>저는 위 자녀의 법정대리인(보호자)이며, 자녀의 이름·생년월일·학년·학교·휴대폰 번호를 학원의 재원생 확인, 수업 정보 제공, 지각·결석 시 연락에 쓰는 것에 동의합니다. <a href="privacy.html">개인정보처리방침</a></span></label>'+
