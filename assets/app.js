@@ -1176,6 +1176,7 @@ function asgForm(cls){
   '<label>안내 (선택)<textarea name="note" rows="2" maxlength="1000" placeholder="예: 3쪽 질문까지 써 오세요"></textarea></label>'+
   '<label>마감일<input type="date" name="due" value="'+d+'"></label>'+
   '<p class="sub" style="margin:10px 0 6px">학습지 (사진·PDF, 30쪽까지)</p><label class="filebtn"><input type="file" name="file" accept="image/*,application/pdf" multiple hidden onchange="this.nextElementSibling.textContent=this.files.length?this.files.length+\'개 파일을 골랐습니다\':\'📎 학습지 파일 고르기\'"><span>📎 학습지 파일 고르기</span></label>'+
+  '<button type="button" class="sm" data-qpick="1" style="margin:8px 0 0">📚 교재함에서 고르기</button><div id="qpickBox" class="sub" style="margin-top:6px">'+qBoxHtml()+'</div>'+
   '<p class="sub" id="asgProg"></p><button class="btn" type="submit">보내기</button></form>';
 }
 function asgStu(c){ return '<p class="sub" style="margin:8px 0 4px">받는 학생 · 재원생만 보입니다</p>'+(c.students||[]).map(function(s){ return '<label class="chk"><input type="checkbox" name="stu" value="'+esc(s.id)+'" checked> '+esc(s.name)+' <span class="sub">'+esc(s.grade||'')+'</span></label>' }).join('') }
@@ -1195,18 +1196,42 @@ function fileToBlobs(files, prog){
    var u=URL.createObjectURL(f); return resize(u).then(function(b){ URL.revokeObjectURL(u); out.push(b); prog(out.length+'쪽 준비') }) }) });
  return p.then(function(){ return out.slice(0,30) });
 }
+
+/* ── 교재함 연동: 교재함(solomon-quest) 학생용 학습지를 과제에 바로 붙인다 ── */
+var QUEST_URL='https://solomon-quest.jrsolomoncom.workers.dev';
+function qTok(){ return C.sb.auth.getSession().then(function(r){ var t=r&&r.data&&r.data.session&&r.data.session.access_token; if(!t) throw new Error('다시 로그인해 주세요'); return t }) }
+function qApi(q,asBlob){ return qTok().then(function(t){ return fetch(QUEST_URL+'/api/handoff?'+q,{headers:{Authorization:'Bearer '+t}}) }).then(function(r){ if(!r.ok) return r.json().catch(function(){return {}}).then(function(j){ throw new Error(j.error||'교재함에서 가져오지 못했습니다') }); return asBlob?r.blob():r.json() }) }
+function qFetch(prog){ var q=S.qPick; if(!q) return Promise.resolve([]); var out=[], p=Promise.resolve();
+ for(var i=1;i<=q.pages;i++)(function(n){ p=p.then(function(){ prog('교재함에서 가져오는 중 '+n+'/'+q.pages); return qApi('set='+q.set+'&kind='+q.kind+'&p='+n,true).then(function(b){ out.push(new File([b],'q'+n+'.jpg',{type:'image/jpeg'})) }) }) })(i);
+ return p.then(function(){ return out }) }
+function qBoxHtml(){ var q=S.qPick; return q?'📚 교재함: <b>'+esc(q.title)+'</b> · '+esc(q.label)+' ('+q.pages+'쪽) <button type="button" class="sm" data-qclear="1">빼기</button>':'' }
+function qShow(){ var b=$('#qpickBox'); if(b) b.innerHTML=qBoxHtml() }
+function qOpen(){
+ var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:9990;background:rgba(30,20,36,.55);overflow:auto;padding:16px'; ov.id='qOv';
+ ov.innerHTML='<div style="max-width:480px;margin:0 auto;background:#fff;border-radius:16px;padding:16px"><div class="row"><h3 style="margin:0">교재함에서 고르기</h3><button type="button" class="sm" data-qclose="1">닫기</button></div><p class="sub" style="margin:6px 0 8px">학생용 익힘 활동지·시험지만 보입니다. 학생 이름과 저작권 문구는 기존처럼 새겨집니다.</p><input id="qSearch" type="search" placeholder="제목으로 찾기" style="width:100%;box-sizing:border-box;min-height:44px;border:1.5px solid #CFC8D4;border-radius:10px;padding:0 12px;font-size:16px"><div id="qList" class="sub" style="margin-top:10px">불러오는 중…</div></div>';
+ document.body.appendChild(ov);
+ var L=[]; function draw(){ var k=($('#qSearch').value||'').trim(), box=$('#qList'); var rows=L.filter(function(x){ return !k||(x.title+' '+x.grade+' '+x.no).indexOf(k)>=0 });
+  box.innerHTML=rows.length?rows.slice(0,60).map(function(x){ return '<div style="padding:9px 0;border-top:1px solid #eee"><b>'+esc(x.grade)+' No.'+esc(x.no)+' '+esc(x.title)+'</b><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+x.files.map(function(f){ return '<button type="button" class="sm on" data-qsel="'+esc(x.id)+'|'+f.kind+'">'+esc(f.label)+' · '+f.pages+'쪽</button>' }).join('')+'</div></div>' }).join('')+(rows.length>60?'<p class="sub">검색어로 좁혀 보세요 ('+rows.length+'개)</p>':''):'<p class="sub">찾는 교재가 없습니다.</p>' }
+ qApi('list=1').then(function(d){ L=d.sets||[]; draw() }).catch(function(e){ $('#qList').innerHTML='<p style="color:#b3261e">'+esc(e.message||'목록을 불러오지 못했습니다')+'</p>' });
+ ov.addEventListener('input',function(e){ if(e.target.id==='qSearch') draw() });
+ ov.addEventListener('click',function(e){ var el=e.target.closest('[data-qclose],[data-qsel]'); if(!el) return; if(el.dataset.qclose){ ov.remove(); return }
+  var a=el.dataset.qsel.split('|'), x=L.filter(function(y){return y.id===a[0]})[0], f=x&&x.files.filter(function(y){return y.kind===a[1]})[0]; if(!f) return;
+  S.qPick={set:x.id,kind:f.kind,pages:Math.min(f.pages,30),title:x.grade+' No.'+x.no+' '+x.title,label:f.label}; ov.remove(); qShow();
+  var t=document.querySelector('#fAsg [name=title]'); if(t&&!t.value) t.value=x.title; });
+}
+document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('[data-qpick],[data-qclear]'); if(!el) return; if(el.dataset.qclear){ S.qPick=null; qShow(); return } if(C&&C.pv){ toast('미리보기에서는 쓰지 않습니다'); return } qOpen() });
 function asgSend(f){
  var bb=f.querySelector('button.btn'), pr=$('#asgProg'), ids=[].map.call(f.querySelectorAll('[name=stu]:checked'),function(c){return c.value});
  if(!ids.length){ toast('받는 학생을 골라 주세요'); return }
- if(!f.file.files.length){ toast('학습지를 올려 주세요'); return }
+ if(!f.file.files.length&&!S.qPick){ toast('학습지를 올리거나 교재함에서 골라 주세요'); return }
  bb.disabled=true; var prog=function(t){ pr.textContent=t };
  var id;
- fileToBlobs(f.file.files, prog).then(function(bl){ if(!bl.length) throw new Error('학습지를 읽지 못했습니다');
+ qFetch(prog).then(function(qf){ return fileToBlobs(qf.concat([].slice.call(f.file.files)), prog) }).then(function(bl){ if(!bl.length) throw new Error('학습지를 읽지 못했습니다');
   S._bl=bl; return rpc('assign_create',{p_class:f.cls.value,p_title:f.title.value,p_note:f.note.value,p_due:f.due.value||null,p_students:ids}) })
  .then(function(v){ id=v; var bl=S._bl, p=Promise.resolve();
   bl.forEach(function(b,i){ p=p.then(function(){ prog('올리는 중 '+(i+1)+'/'+bl.length); return C.sb.storage.from('assign').upload('a/'+id+'/'+(i+1)+'.jpg',b,{contentType:'image/jpeg',upsert:true}).then(function(r){ if(r.error) throw r.error }) }) });
   return p.then(function(){ return rpc('assign_publish',{p_id:id,p_pages:bl.length}) }) })
- .then(function(n){ S._bl=null; S.asgNew=0; toast('보냈습니다 · 학부모 '+n+'명에게 알림'); return loadAsg() }).then(function(){ render() })
+ .then(function(n){ S._bl=null; S.qPick=null; S.asgNew=0; toast('보냈습니다 · 학부모 '+n+'명에게 알림'); return loadAsg() }).then(function(){ render() })
  .catch(function(x){ bb.disabled=false; prog(''); toast((x&&x.message)||'보내지 못했습니다') });
 }
 /* 학습지 화면: 원본 + 학생 층 + 선생님 층, 이름 워터마크·저작권 바닥글·캡처 경고 */
