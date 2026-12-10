@@ -277,3 +277,7 @@ body.app-on main.wrap{display:none}
 #app .sw b{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s}
 #app .sw span{position:absolute;top:0;right:11px;line-height:38px;font-size:13px;font-weight:600;color:#fff}
 #app .sw.on{background:var(--purple)}#app .sw.on b{left:42px}#app .sw.on span{right:auto;left:12px}
+
+#app a.homebtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;margin:0 0 0 8px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--purple);font-size:13.5px;font-weight:600;text-decoration:none;flex:none;white-space:nowrap}
+#app a.homebtn svg{width:18px;height:18px;stroke:var(--purple);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app header.top:has(#aBack:not([hidden])) a.homebtn span{display:none}#app header.top:has(#aBack:not([hidden])) a.homebtn{padding:0 10px}

@@ -1366,7 +1366,7 @@ function render(){
  var v=$('#aView'), back=$('#aBack');
  if(C.role==='parent'&&S.tab&&S.tab!=='special'&&tilesFor0('parent').map(function(t){return t[0]}).indexOf(S.tab)<0) S.tab=null;
  $('#aRole').textContent=S.tab?TITLE[S.tab]:LABEL[C.role]; $('#aRole').className=S.tab?'ko':'';
- back.hidden=!S.tab&&history.length<2;
+ back.hidden=!S.tab;
  v.innerHTML=pvBanner()+(S.tab?(VIEWS[S.tab]||home)():home());
  after();
 }
@@ -1553,7 +1553,7 @@ window.JSApp={mount:function(ctx){
  var root=document.createElement('div'); root.id='app';
  root.innerHTML='<div class="app"><header class="top"><button class="back" id="aBack" hidden>'+I.back+'<span>뒤로</span></button>'+
   '<button class="refresh" id="aRefresh" type="button" aria-label="새로고침" title="새로고침">'+I.refresh+'</button>'+
-  '<a class="refresh" id="aHome" href="/?app=1" aria-label="학원 둘러보기" title="학원 둘러보기">'+I.home2+'</a>'+
+  '<a class="homebtn" id="aHome" href="/?app=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+
   '<div class="brand">주니어솔로몬<small id="aRole"></small></div></header><main class="v" id="aView"><p class="sub" style="padding:40px 0;text-align:center">불러오는 중…</p></main><div class="toast" id="aToast"></div></div>';
  document.body.appendChild(root); document.body.classList.add('app-on');
  root.addEventListener('click',onClick); root.addEventListener('submit',onSubmit);
@@ -1561,8 +1561,8 @@ window.JSApp={mount:function(ctx){
  root.addEventListener('input',function(e){ if(e.target.classList&&e.target.classList.contains('ssq')) ssRun(e.target) });
  root.addEventListener('input',function(e){ if(e.target.id==='tkBody'&&S.tk) S.tk.draft=e.target.value });
  root.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ssq')){ e.preventDefault(); var f=e.target.closest('.ss').nextElementSibling.querySelector('[data-stu],[data-go]'); if(f) f.click() } });
- history.replaceState({jsTab:null},'','');
- window.onpopstate=function(e){ if(!document.getElementById('app')) return; S.asgOpen=null; S.tab=(e.state&&e.state.jsTab)||null; render() };
+ history.replaceState({jsRoot:1,jsTab:null},'',''); history.pushState({jsTab:null},'','');
+ window.onpopstate=function(e){ if(!document.getElementById('app')) return; if(e.state&&e.state.jsRoot){ history.pushState({jsTab:null},'',''); S.asgOpen=null; S.tab=null; render(); window.scrollTo(0,0); return } S.asgOpen=null; S.tab=(e.state&&e.state.jsTab)||null; render() };
  clearInterval(window.__jsPoll); window.__jsPoll=setInterval(poll,120000);
  if(!window.__jsVis){ window.__jsVis=1; document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll() }) }
  var keep=''; try{ keep=sessionStorage.getItem('js_tab')||''; sessionStorage.removeItem('js_tab') }catch(x){}
