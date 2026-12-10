@@ -184,11 +184,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       }
       var txt={pending:'원장님이 확인하면 우리 아이 수업 정보가 열립니다.',approved:'',rejected:'학원 대표번호 010-3212-8123으로 연락 주세요.'}[p.status];
       out.innerHTML='<h1>'+nick+'님</h1><p class="lead"><span class="badge">'+badge+'</span>'+(txt?'<br><br>'+txt:'')+'</p>'+
-        '<p class="note" style="text-align:left;margin:0 0 10px"><b>다음 단계: 앱 등록</b><br>휴대폰 홈 화면에 앱을 등록해 두면 승인 알림과 수업 소식을 바로 받습니다.</p>'+installBox()+
+        '<p class="note" style="text-align:left;margin:0 0 10px"><b>다음 단계: 앱 등록</b><br>휴대폰 홈 화면에 앱을 등록해 두면 승인 알림과 수업 소식을 바로 받습니다.</p>'+(p.store_email?'':storeMailBox(p,true))+installBox()+
         '<div id="child"></div><div id="kids"></div>'+
         '<button class="ghost" id="addkid" type="button">자녀 추가 · 정보 고치기</button>'+
         '<div id="admin"></div>'+logoutBtn();
       bindLogout(); bindInstall();
+      var sv=document.getElementById('smSave'); if(sv) sv.onclick=function(){ var m=document.getElementById('sm').value.trim().toLowerCase(); if(!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(m)) return err('이메일 주소를 확인해 주세요.'); sv.disabled=true; sb.rpc('save_my_store_email',{p_email:m}).then(function(r){ if(r.error){ sv.disabled=false; return err('저장하지 못했습니다. 다시 눌러 주세요.') } p.store_email=m; document.getElementById('smBox').outerHTML='<p class="note" style="text-align:left;color:#2F6B4A">✔ 앱 설치용 이메일을 저장했습니다. ('+esc(m)+')</p>' }) };
       sb.from('children').select('*').eq('parent_id',p.id).order('created_at').then(function(cr){
         var kids=(cr.data||[]); var KST={pending:'승인 대기',approved:'승인',rejected:'확인 필요'};
         document.getElementById('kids').innerHTML='<div class="card">'+kids.map(function(k){ return '<div class="row"><span>'+esc(k.name)+' · '+esc(k.grade||'')+'</span><span>'+esc(k.school||'')+' · '+KST[k.status]+(k.student_no?' · '+esc(k.student_no):'')+'</span></div>' }).join('')+
@@ -199,6 +200,17 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       sb.rpc('is_admin').then(function(a){ if(a.data===true) admin(true) });
     });
   }
+  function storeMailBox(p,compact){
+    var v=p.store_email||''; if(!v&&/@(gmail|googlemail|icloud|me)\.com$/i.test(p.email||'')) v=p.email;
+    return '<div class="card" id="smBox" style="margin:14px 0;border:1.5px solid #C9A24C;background:#FFFAF0">'+
+      '<label class="f" style="margin:0"><b>📱 앱 설치용 이메일 <span style="color:#8A6A1F;font-weight:600">(선택 · 적어 주시면 좋아요)</span></b>'+
+      '<span style="display:block;font-size:13px;color:#6B5A2A;margin:4px 0 8px;line-height:1.5">Apple 계정 또는 Google Play 스토어에 연결된 이메일 주소를 기재해 주세요.</span>'+
+      '<input id="sm" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="예: name@gmail.com" value="'+esc(v)+'"></label>'+
+      '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+['@gmail.com','@icloud.com'].map(function(d){ return '<button type="button" class="ghost smq" data-d="'+d+'" style="margin:0;padding:6px 12px;min-height:0;font-size:13px">'+d+'</button>' }).join('')+'</div>'+
+      '<div style="font-size:12.5px;color:#7A6A3A;margin-top:8px;line-height:1.5">앱 설치 초대·안내를 이 주소로 보내 드립니다. 아이폰은 Apple 계정(iCloud) 주소, 안드로이드는 Google Play에 로그인된 gmail 주소예요. 나중에 언제든 고칠 수 있어요.</div>'+
+      (compact?'<button class="primary" id="smSave" type="button" style="margin-top:10px">이메일 저장</button>':'')+'</div>';
+  }
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.smq'); if(!b) return; var i=document.getElementById('sm'); if(!i) return; var v=i.value.trim().replace(/@.*$/,''); i.value=v+b.getAttribute('data-d'); i.focus() });
   var GRADES=['5세','6세','7세','초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3'];
   function kidBlock(k,i){
     k=k||{}; var lock=k.status&&k.status!=='pending';
@@ -216,7 +228,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
     kids=(kids&&kids.length)?kids:[{}];
     var again=!!(kids[0]&&kids[0].id);
     out.innerHTML='<h1>'+nick+'님, '+(again?'자녀 정보':'반갑습니다')+'</h1><p class="lead">'+(again?'자녀를 더하거나 승인 전 정보를 고칠 수 있습니다.<br>새로 더한 자녀는 원장님 확인 뒤 열립니다.':'한 번만 입력하면 됩니다.<br>자녀가 여럿이면 아래 「자녀 더하기」를 눌러 주세요.')+'</p>'+
-      '<label class="f">학부모 휴대폰 번호<input id="ph" inputmode="numeric" autocomplete="tel" placeholder="01012345678" value="'+esc(p.phone||'')+'"></label>'+
+      '<label class="f">학부모 휴대폰 번호<input id="ph" inputmode="numeric" autocomplete="tel" placeholder="01012345678" value="'+esc(p.phone||'')+'"></label>'+storeMailBox(p,false)+
       '<div id="kidl">'+kids.map(kidBlock).join('')+'</div>'+
       '<button class="ghost" id="kadd" type="button">＋ 자녀 더하기</button>'+
       '<label class="chk"><input type="checkbox" id="ag"><span>저는 위 자녀의 법정대리인(보호자)이며, 자녀의 이름·생년월일·학년·학교·휴대폰 번호를 학원의 재원생 확인, 수업 정보 제공, 지각·결석 시 연락에 쓰는 것에 동의합니다. <a href="privacy.html">개인정보처리방침</a></span></label>'+
@@ -233,6 +245,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       var ph=document.getElementById('ph').value.replace(/\D/g,''), items=[], bad='';
       msg.innerHTML='';
       if(!/^01\d{8,9}$/.test(ph)) return err('학부모 휴대폰 번호를 숫자만 정확히 적어 주세요.');
+      var sm=(document.getElementById('sm')||{value:''}).value.trim().toLowerCase();
+      if(sm&&!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(sm)) return err('이메일 주소를 확인해 주세요. 없으면 비워 두셔도 됩니다.');
       list.querySelectorAll('.kid').forEach(function(el,i){
         if(bad) return;
         var n=el.querySelector('.kn').value.trim(), b=el.querySelector('.kb').value.replace(/\D/g,''), g=el.querySelector('.kg').value, sc=el.querySelector('.ks').value.trim(), sp=el.querySelector('.kp').value.replace(/\D/g,'');
@@ -248,7 +262,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       var btn=this; btn.disabled=true;
       sb.rpc('save_my_children',{p_phone:ph,p_items:items}).then(function(r){
         if(r.error){ btn.disabled=false; return err(/5명/.test(r.error.message)?'자녀는 5명까지 적을 수 있습니다.':'저장하지 못했습니다. 다시 눌러 주세요.') }
-        back();
+        if(sm!==(p.store_email||'')) sb.rpc('save_my_store_email',{p_email:sm}).then(back); else back();
       });
     });
   }
@@ -530,7 +544,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
           var ks=kidsOf[m.id]||[], wait=ks.filter(function(k){return k.status!=='approved'});
           var KST={pending:'대기',approved:'승인',rejected:'반려'};
           var badge=m.status==='approved'&&wait.length?'자녀 추가 대기':st;
-          return '<div class="m"><span class="st '+(wait.length?'pending':m.status)+'">'+badge+'</span><b>보호자 '+esc(m.nickname||'')+'</b> · '+(m.phone?fmt(m.phone):'번호 미입력')+' · 자녀 '+ks.length+'명'+
+          return '<div class="m"><span class="st '+(wait.length?'pending':m.status)+'">'+badge+'</span><b>보호자 '+esc(m.nickname||'')+'</b> · '+(m.phone?fmt(m.phone):'번호 미입력')+' · 자녀 '+ks.length+'명'+(m.store_email?'<br><span style="font-size:13px;color:#6B5A2A">📱 '+esc(m.store_email)+'</span>':'')+
             ks.map(function(k){ return '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #E4DEE8"><b>'+esc(k.name)+'</b> '+esc(k.grade||'')+' · '+esc(k.school||'')+(k.birth?' · '+esc(k.birth.replace(/-/g,'')):'')+' · '+KST[k.status]+(k.student_no?' · '+esc(k.student_no):'')+(k.student_phone?'<br>학생 '+fmt(k.student_phone):'')+(k.status!=='approved'?'<div style="font-size:13px;margin-top:4px">'+why(k)+'</div>':'')+'</div>' }).join('')+
             (wait.length&&m.phone?'<div class="act"><button class="okb" data-ok="'+m.id+'" style="flex:1">승인 (자녀 '+wait.length+'명 원생번호 자동 부여)</button>'+(m.status!=='approved'?'<button class="nob" data-no="'+m.id+'">반려</button>':'')+'</div>':'')+'</div>';
         }).join('');
