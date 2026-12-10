@@ -662,7 +662,7 @@ function copyLink(u,msg){
 }
 function openWin(u){window.open(u,'_blank','noopener,width=600,height=640')}
 function go(k,d){var u=d.url,t=d.title,e=encodeURIComponent;
-  if(k==='kakao'){if(false&&window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){try{Kakao.Share.sendDefault({objectType:'feed',content:{title:t,description:d.text||'',imageUrl:'https://juniorsolomon.com/assets/og-share-v9.jpg',link:{mobileWebUrl:u,webUrl:u}},buttons:[{title:'기사 보기',link:{mobileWebUrl:u,webUrl:u}}]});return}catch(er){}}
+  if(k==='kakao'){if(true&&window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){try{Kakao.Share.sendDefault({objectType:'feed',content:{title:t,description:d.text||'',imageUrl:'https://juniorsolomon.com/assets/og-share-v9.jpg',link:{mobileWebUrl:u,webUrl:u}},buttons:[{title:'기사 보기',link:{mobileWebUrl:u,webUrl:u}}]});return}catch(er){}}
     if(navigator.share){navigator.share(d).catch(function(){});return} copyLink(u,'링크를 복사했어요. 카카오톡에 붙여 넣어 보내 주세요.');return}
   if(k==='naver'){openWin('https://share.naver.com/web/shareView?url='+e(u)+'&title='+e(t));return}
   if(k==='x'){openWin('https://twitter.com/intent/tweet?text='+e(t)+'&url='+e(u));return}
@@ -675,4 +675,4 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('.sr butt
 if(location.hash.length>1){var tgt=document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if(tgt){setTimeout(function(){tgt.scrollIntoView({behavior:'smooth',block:'start'});tgt.classList.add('hl');setTimeout(function(){tgt.classList.remove('hl')},3000)},80)}}
 })();
-</script><script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script><script>try{Kakao.init("1970bf47704aa8766cc9184c492fec6d")}catch(e){}</script><script src="assets/install.js?v=7" defer></script><script>try{localStorage.setItem('js_journal_seen','2612-09-germany-afd-saxony-anhalt')}catch(e){}</script></body></html>
+</script><script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script><script>try{Kakao.init("97039e0f33da59ce7c6fb9efb383b59f")}catch(e){}</script><script src="assets/install.js?v=7" defer></script><script>try{localStorage.setItem('js_journal_seen','2612-09-germany-afd-saxony-anhalt')}catch(e){}</script></body></html>
