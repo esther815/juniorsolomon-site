@@ -522,6 +522,33 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       }).join('')+'<p style="margin:10px 0 0;color:#8A8290;font-size:12px">● 최근 출결 4회 (초록 출석 · 빨강 결석 · 노랑 기타) · 이름을 누르면 학생 정보가 열립니다</p>';
     });
   }
+  function editMember(m,ks,done){
+    var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:9990;background:rgba(30,20,36,.55);overflow:auto;padding:16px';
+    var G=GRADES;
+    var kh=ks.map(function(k,i){ var b=(k.birth||'').replace(/-/g,''); return '<div class="card kd" data-id="'+k.id+'" style="margin-top:12px"><b>자녀 '+(i+1)+'</b>'+
+      '<label class="f">이름<input class="kn" value="'+esc(k.name||'')+'"></label>'+
+      '<label class="f">학년<select class="kg">'+G.map(function(x){ return '<option'+(k.grade===x?' selected':'')+'>'+x+'</option>' }).join('')+(G.indexOf(k.grade)<0&&k.grade?'<option selected>'+esc(k.grade)+'</option>':'')+'</select></label>'+
+      '<label class="f">학교(유치원)<input class="ks" value="'+esc(k.school||'')+'"></label>'+
+      '<label class="f">생년월일 (8자리)<input class="kb" inputmode="numeric" maxlength="8" value="'+esc(b)+'"></label>'+
+      '<label class="f">학생 휴대폰<input class="kp" inputmode="numeric" value="'+esc(k.student_phone||'')+'"></label></div>' }).join('');
+    ov.innerHTML='<div style="max-width:480px;margin:0 auto;background:#fff;border-radius:16px;padding:18px"><h2 style="margin:0 0 4px">회원 정보 수정</h2><p class="lead" style="text-align:left;margin:0 0 8px;font-size:13px">원장님만 고칠 수 있습니다. 상태(승인·반려)는 바뀌지 않습니다.</p>'+
+      '<label class="f">보호자(회원) 이름<input id="em_n" value="'+esc(m.nickname||'')+'"></label>'+
+      '<label class="f">휴대폰<input id="em_p" inputmode="numeric" value="'+esc(m.phone||'')+'"></label>'+
+      '<label class="f">앱 설치용 이메일<input id="em_e" inputmode="email" autocapitalize="none" value="'+esc(m.store_email||'')+'"></label>'+kh+
+      '<div class="act" style="display:flex;gap:8px;margin-top:14px"><button class="primary" id="em_s" type="button" style="flex:1">저장</button><button class="ghost" id="em_c" type="button" style="flex:1;margin:0">닫기</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#em_c').onclick=function(){ ov.remove() };
+    ov.querySelector('#em_s').onclick=function(){
+      var btn=this, kids=[], bad='';
+      ov.querySelectorAll('.kd').forEach(function(el){ var b=el.querySelector('.kb').value.replace(/\D/g,''); if(!okBirth(b)) bad='자녀 생년월일을 8자리 숫자로 적어 주세요.';
+        kids.push({id:el.getAttribute('data-id'),name:el.querySelector('.kn').value,grade:el.querySelector('.kg').value,school:el.querySelector('.ks').value,birth:b.slice(0,4)+'-'+b.slice(4,6)+'-'+b.slice(6),sp:el.querySelector('.kp').value}) });
+      if(bad) return alert(bad);
+      btn.disabled=true;
+      var job=sb.rpc('admin_update_member',{p_target:m.id,p_nickname:ov.querySelector('#em_n').value,p_phone:ov.querySelector('#em_p').value,p_store_email:ov.querySelector('#em_e').value}).then(function(r){ if(r.error) throw r.error });
+      kids.forEach(function(k){ job=job.then(function(){ return sb.rpc('admin_update_child',{p_child:k.id,p_name:k.name,p_grade:k.grade,p_school:k.school,p_birth:k.birth,p_student_phone:k.sp}).then(function(r){ if(r.error) throw r.error }) }) });
+      job.then(function(){ ov.remove(); done() }).catch(function(er){ btn.disabled=false; alert('저장하지 못했습니다: '+(er.message||'')) });
+    };
+  }
   var myId='';
   function admin(isAdm){
     var box=document.getElementById('admin'); if(!box) return; box.setAttribute('data-me',myId);
@@ -536,20 +563,26 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
         return '<span style="color:#8C3A22">'+(rr[1]&&rr[1].error?'메이크에듀 자료 준비 전 — 승인하면 번호가 먼저 붙고, 자료가 들어오면 자동 연결':'메이크에듀에 아직 없음(신규) — 승인하면 번호가 붙고, 등록되면 자동 연결')+'</span>';
       };
       var me=(box.getAttribute('data-me')||''); var rows=(r.data||[]).filter(function(m){return m.id!==me});
+      var byId={}; rows.forEach(function(m){ byId[m.id]=m });
+      var mg=function(m){ return isAdm&&m.id!==myId?'<div class="act" style="margin-top:6px"><button data-edit="'+m.id+'" style="background:#EFE9F3;color:#5F3D66">정보 수정</button><button data-del="'+m.id+'" style="background:#FBEDE8;color:#8C3A22">강제 탈퇴</button></div>':'' };
       box.innerHTML='<h2>회원 '+rows.length+'명</h2>'+(rows.length?'':'<p class="lead" style="text-align:left">아직 가입한 학부모가 없습니다.</p>')+'<p class="lead" style="text-align:left;margin:0">승인을 누르면 자녀마다 원생번호가 겹치지 않게 자동으로 붙고, 메이크에듀 원생과도 자동으로 연결됩니다.</p>'+
         rows.map(function(m){
           var st={pending:'승인 대기',approved:'승인',rejected:'반려'}[m.status];
           if(m.role==='teacher'||m.role==='desk') return '<div class="m"><span class="st '+m.status+'">'+(m.role==='desk'?'데스크':'강사')+' · '+st+'</span><b>'+esc(m.teacher_name||m.nickname||'')+(m.role==='desk'?' 님':' 선생님')+'</b> '+(m.role==='desk'?'':esc(m.teacher_subject||''))+'<br>'+fmt(m.phone)+
-            (m.status!=='approved'&&isAdm?'<div class="act"><button class="okb" data-ok="'+m.id+'" style="flex:1">'+(m.role==='desk'?'데스크로':'강사로')+' 승인</button><button class="nob" data-no="'+m.id+'">반려</button></div>':'')+'</div>';
+            (m.status!=='approved'&&isAdm?'<div class="act"><button class="okb" data-ok="'+m.id+'" style="flex:1">'+(m.role==='desk'?'데스크로':'강사로')+' 승인</button><button class="nob" data-no="'+m.id+'">반려</button></div>':'')+mg(m)+'</div>';
           var ks=kidsOf[m.id]||[], wait=ks.filter(function(k){return k.status!=='approved'});
           var KST={pending:'대기',approved:'승인',rejected:'반려'};
           var badge=m.status==='approved'&&wait.length?'자녀 추가 대기':st;
           return '<div class="m"><span class="st '+(wait.length?'pending':m.status)+'">'+badge+'</span><b>보호자 '+esc(m.nickname||'')+'</b> · '+(m.phone?fmt(m.phone):'번호 미입력')+' · 자녀 '+ks.length+'명'+(m.store_email?'<br><span style="font-size:13px;color:#6B5A2A">📱 '+esc(m.store_email)+'</span>':'')+
             ks.map(function(k){ return '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #E4DEE8"><b>'+esc(k.name)+'</b> '+esc(k.grade||'')+' · '+esc(k.school||'')+(k.birth?' · '+esc(k.birth.replace(/-/g,'')):'')+' · '+KST[k.status]+(k.student_no?' · '+esc(k.student_no):'')+(k.student_phone?'<br>학생 '+fmt(k.student_phone):'')+(k.status!=='approved'?'<div style="font-size:13px;margin-top:4px">'+why(k)+'</div>':'')+'</div>' }).join('')+
-            (wait.length&&m.phone?'<div class="act"><button class="okb" data-ok="'+m.id+'" style="flex:1">승인 (자녀 '+wait.length+'명 원생번호 자동 부여)</button>'+(m.status!=='approved'?'<button class="nob" data-no="'+m.id+'">반려</button>':'')+'</div>':'')+'</div>';
+            (wait.length&&m.phone?'<div class="act"><button class="okb" data-ok="'+m.id+'" style="flex:1">승인 (자녀 '+wait.length+'명 원생번호 자동 부여)</button>'+(m.status!=='approved'?'<button class="nob" data-no="'+m.id+'">반려</button>':'')+'</div>':'')+mg(m)+'</div>';
         }).join('');
       box.onclick=function(e){
         var ok=e.target.getAttribute('data-ok'), no=e.target.getAttribute('data-no');
+        var ed=e.target.getAttribute('data-edit'), dl=e.target.getAttribute('data-del');
+        if(ed&&byId[ed]) return editMember(byId[ed],kidsOf[ed]||[],function(){ admin(isAdm) });
+        if(dl&&byId[dl]){ var mm0=byId[dl]; if(!confirm('「'+(mm0.nickname||'이름 없음')+'」 회원을 강제 탈퇴시킬까요?\n가입 정보·자녀 정보·대화가 모두 지워지고 되돌릴 수 없습니다.')) return; if(!confirm('정말 지울까요? 이 계정으로 다시 쓰려면 처음부터 가입해야 합니다.')) return;
+          e.target.disabled=true; sb.rpc('admin_delete_member',{p_target:dl}).then(function(res){ if(res.error){ e.target.disabled=false; alert('지우지 못했습니다: '+res.error.message); return } admin(isAdm) }); return }
         if(ok){ e.target.disabled=true; sb.rpc('approve_member',{target:ok}).then(function(res){ if(res.error){ e.target.disabled=false; alert('승인하지 못했습니다. 다시 눌러 주세요.'); return } admin(isAdm) }) }
         if(no&&confirm('반려할까요?')){ sb.rpc('reject_member',{target:no}).then(function(){ admin(isAdm) }) }
       };
