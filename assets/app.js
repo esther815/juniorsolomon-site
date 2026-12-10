@@ -55,22 +55,22 @@ var SHOW_SPECIAL=false; // 방학 특강 타일: 지금은 숨김(원장 지시 
 function tilesFor(role){ var T0=tilesFor0(role); if(SHOW_SPECIAL&&specials().length&&role!=='teacher') T0=T0.concat([['special','방학 특강','지금 모집 중',I.star||I.cal]]); return T0 }
 function tilesFor0(role){
  var T={
-  parent:[['today','오늘 우리 아이','출결·다음 수업',I.home],['fb','수업 피드백','선생님이 보낸 수업 이야기',I.note],['asg','과제','선생님이 보낸 학습지',I.book],['notice','공지','학원 소식',I.bell],['time','시간표','수업 요일·예약',I.cal],
+  parent:[['today','오늘 우리 아이','출결·다음 수업',I.home],['fb','수업 피드백','선생님이 보낸 수업 이야기',I.note],['asg','과제','선생님이 보낸 학습지',I.book],['notice','공지','학원 소식',I.bell],['talk','소통',tkDesc(),I.chat],['time','시간표','수업 요일·예약',I.cal],
           ['req','보강·상담','결석 알림·상담 신청',I.chat],['att','출결 기록','달력으로 한눈에',I.check],['mine','내 정보','자녀 추가·로그아웃',I.me]],
-  teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
+  teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['talk','소통',tkDesc(),I.chat],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
   desk:[['approve','가입 승인','학부모 가입 확인',I.check],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
         ['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
   manager:[['over','한눈에 현황','우리 지점',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
            ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
   admin:[['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['approve','가입 승인','학부모·직원 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['note','강사 메시지','직원이 원장님께 보낸 글',I.chat],
          ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
-         ['me','반별·출석부','정원·자료 올리기',I.users],['notice','공지','올리기·보기',I.send],['set','직원·설정','초대·알림·테스터',I.gear]]
+         ['me','반별·출석부','정원·자료 올리기',I.users],['talk','소통',tkDesc(),I.chat],['notice','공지','올리기·보기',I.send],['set','직원·설정','초대·알림·테스터',I.gear]]
  };
  if(role==='parent'){ var acc=pAccess(); var pk=function(ks){ return T.parent.filter(function(t){return ks.indexOf(t[0])>=0}) }; if(acc==='paused') return pk(['notice','mine']); if(acc==='closed') return pk(['mine']) }
  return T[role]||[];
 }
 var LABEL={parent:'For Parents',teacher:'Teacher',desk:'Office',manager:'Branch',admin:'Director'};
-var TITLE={ops:'운영 숫자',stu:'학생 정보',asg:'과제',special:'방학 특강',today:'오늘 우리 아이',notice:'공지',time:'시간표',req:'보강·상담',att:'출결 기록',mine:'내 정보',tboard:'내 반 출결',sreq:'상담·요청',
+var TITLE={talk:'소통',ops:'운영 숫자',stu:'학생 정보',asg:'과제',special:'방학 특강',today:'오늘 우리 아이',notice:'공지',time:'시간표',req:'보강·상담',att:'출결 기록',mine:'내 정보',tboard:'내 반 출결',sreq:'상담·요청',
            approve:'가입 승인',board:'반별 정원',over:'한눈에 현황',me:'반별·출석부',set:'직원·설정',mk:'보강',wait:'대기 명단',stat:'숫자 기록',fb:'수업 피드백',fbw:'피드백 현황',feed:'알림 이력',note:'원장님께 전하기'};
 function pAccess(){ var k=S.kids||[]; if(!k.length) return 'open'; if(k.some(function(x){return !x.access||x.access==='open'})) return 'open'; if(k.some(function(x){return x.access==='paused'})) return 'paused'; return 'closed' }
 
@@ -1304,7 +1304,59 @@ function vFeed(){
   '</button>';
  }).join('');
 }
-var VIEWS={note:vNote,special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
+/* ===== 소통: 학부모↔강사, 강사↔원장 (글만, 500자). 원장은 학부모–강사 대화를 읽기만 할 수 있음 ===== */
+function tkDesc(){ var n=S&&S.tkUnread; return n?'새 메시지 '+n+'개':'대화로 주고받기' }
+function tkT(t){ var k=new Date(new Date(t).getTime()+9*3600e3).toISOString(); return k.slice(5,10).replace('-','/')+' '+k.slice(11,16) }
+function tkErr(er){ return (er&&er.message||'').replace(/^.*?: /,'')||'처리하지 못했습니다' }
+function tkNote(){ return C.role==='parent'?'선생님께 글로 물어볼 수 있어요. 급한 일은 학원으로 전화해 주세요. 원장님도 대화를 확인할 수 있어요.':C.role==='teacher'?'학부모님·원장님과 글로 주고받습니다. 원장님도 학부모님과의 대화를 확인할 수 있어요.':'강사와는 주고받고, 학부모–강사 대화는 읽기만 할 수 있어요.' }
+function tkBubbles(T){ return (T.msgs||[]).map(function(m){ var who=T.watch?(m.who==='parent'?'학부모':m.who==='teacher'?'강사':'원장님')+' · ':'';
+  return '<div style="display:flex;justify-content:'+(m.mine?'flex-end':'flex-start')+';margin:7px 0"><div style="max-width:84%">'+
+   '<div style="background:'+(m.mine?'#5F3D66;color:#fff':'#F1ECF4;color:#2B1233')+';border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word">'+esc(m.body)+'</div>'+
+   '<div class="sub" style="font-size:11px;margin-top:2px;text-align:'+(m.mine?'right':'left')+'">'+who+tkT(m.at)+'</div></div></div>' }).join('') || '<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>' }
+function vTalk(){
+ var h='<h2>소통</h2>';
+ if(C.pv) return h+'<div class="card"><p class="sub">미리보기에서는 소통을 열지 않습니다.</p></div>';
+ var T=S.tk||(S.tk={view:'list'});
+ if(T.view==='thread'){
+  return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><div class="card" style="padding:12px 14px 6px"><div class="row"><h3 style="margin:0">'+esc(T.name||'')+'</h3>'+(T.watch?'<span class="sub">읽기만 가능</span>':'')+'</div>'+
+   '<div id="tkMsgs" style="max-height:52vh;overflow:auto;margin-top:6px">'+tkBubbles(T)+'</div></div>'+
+   (T.watch?'<p class="sub" style="margin:10px 2px">학부모와 강사의 대화입니다. 원장님은 읽기만 할 수 있어요.</p>':
+    '<div style="margin-top:10px"><textarea id="tkBody" rows="3" maxlength="500" placeholder="글을 적어 주세요 (500자까지)" style="width:100%;box-sizing:border-box;border:1.5px solid #EFEAF1;border-radius:14px;padding:12px;font:inherit;font-size:15px">'+esc(T.draft||'')+'</textarea>'+
+    '<div style="margin-top:8px"><button type="button" class="btn" data-tksend="1">보내기</button></div></div>');
+ }
+ if(T.view==='new'){
+  var CT=S.tkContacts, rows=[];
+  if(C.role==='parent') (CT||[]).forEach(function(x){ rows.push([x.name+' 선생님',x.sub,x.id]) });
+  else if(C.role==='teacher'&&CT){ rows.push(['원장님','강사–원장 대화','admin']); (CT.parents||[]).forEach(function(x){ rows.push([x.name,x.sub,x.id]) }) }
+  else if(C.role==='admin'&&CT) (CT.teachers||[]).forEach(function(x){ rows.push([x.name+' 선생님',x.sub,x.id]) });
+  return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><p class="sub" style="margin:0 0 10px">누구에게 보낼까요?</p>'+
+   (CT==null?'<div class="card"><p class="sub">불러오는 중…</p></div>':rows.length?rows.map(function(r){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-tkopen="'+esc(r[2])+'"><b>'+esc(r[0])+'</b><div class="sub" style="margin-top:3px">'+esc(r[1])+'</div></button>' }).join(''):'<div class="card"><p class="sub">'+(C.role==='parent'?'지금 대화할 수 있는 선생님이 없습니다. 자녀가 재원 중이고 승인된 경우에 열립니다.':'대화할 수 있는 상대가 없습니다.')+'</p></div>');
+ }
+ var L=S.tkList;
+ h+='<p class="sub" style="margin:-6px 0 12px">'+tkNote()+'</p><button type="button" class="btn" data-tk="new">'+(C.role==='admin'?'강사에게 보내기':C.role==='teacher'?'새 대화 시작':'선생님께 글 남기기')+'</button><h3 style="margin:20px 0 8px">대화</h3>';
+ if(!L) return h+'<div class="card"><p class="sub">불러오는 중…</p></div>';
+ if(!L.length) return h+'<div class="card"><p class="sub">아직 주고받은 대화가 없습니다.</p></div>';
+ return h+L.map(function(t){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-tkthread="'+t.id+'">'+
+   '<div class="row"><b>'+esc(t.name||'')+(t.child?' · '+esc(t.child):'')+'</b><span class="sub" style="flex:none">'+ago(t.at)+'</span></div>'+
+   '<div class="row" style="margin-top:4px"><span class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.last||'')+'</span>'+(t.unread>0?'<span style="background:#D14B4B;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;flex:none">'+t.unread+'</span>':t.watch?'<span class="sub" style="flex:none">읽기만</span>':'')+'</div></button>' }).join('');
+}
+function tkLoad(){
+ rpc('chat_list').then(function(d){ S.tkList=d||[]; if(S.tab==='talk') render() }).catch(function(){ S.tkList=[]; if(S.tab==='talk') render() });
+ rpc('chat_contacts').then(function(d){ S.tkContacts=d; if(S.tab==='talk'&&S.tk&&S.tk.view==='new') render() }).catch(function(){ S.tkContacts=C.role==='parent'?[]:{} });
+ rpc('chat_unread').then(function(n){ S.tkUnread=n||0 }).catch(function(){});
+}
+function tkScroll(){ var e=$('#tkMsgs'); if(e) e.scrollTop=e.scrollHeight }
+function tkEnter(id){
+ var T=S.tk={view:'thread',id:id,msgs:[],last:0,name:'',watch:false,draft:''};
+ rpc('chat_read',{p_thread:id,p_after:0}).then(function(d){ T.name=d.name; T.watch=!!d.watch; T.msgs=d.messages||[]; T.last=T.msgs.length?T.msgs[T.msgs.length-1].id:0; render(); tkScroll();
+   rpc('chat_unread').then(function(n){ S.tkUnread=n||0 }).catch(function(){}) }).catch(function(er){ S.tk={view:'list'}; toast(tkErr(er)); render() });
+}
+function tkPoll(){
+ var T=S.tk; if(S.tab!=='talk'||!T||T.view!=='thread'||T.busy) return Promise.resolve();
+ T.busy=1; return rpc('chat_read',{p_thread:T.id,p_after:T.last}).then(function(d){ T.busy=0; if(S.tk!==T||S.tab!=='talk') return; var m=d.messages||[]; if(!m.length) return;
+   T.msgs=T.msgs.concat(m); T.last=m[m.length-1].id; var e=$('#tkMsgs'); if(e){ e.innerHTML=tkBubbles(T); tkScroll() } }).catch(function(){ T.busy=0 });
+}
+var VIEWS={note:vNote,talk:vTalk,special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
  tboard:function(){return '<h2>내 반 출결</h2><div class="legacy"><div id="tboard"></div></div>'+tip('학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.')},
  approve:function(){return '<h2>가입 승인</h2><div id="bulkSlot"></div><div class="legacy"><div id="admin"></div></div>'},
  board:function(){return '<h2>반별 정원</h2><div class="legacy"><div id="board"></div></div>'},
@@ -1341,6 +1393,8 @@ function after(){
  if(t==='stu'&&S.stuId&&(!S.stuC||S.stuC.id!==S.stuId)&&S.stuLoad!==S.stuId){ S.stuLoad=S.stuId; rpc('student_card',{p_id:S.stuId}).then(function(x){ S.stuC=x; S.stuLoad=null; if(S.tab==='stu') render() }).catch(function(er){ S.stuLoad=null; S.stuC={id:S.stuId,err:(er&&er.message||'').replace(/^.*?: /,'')||'불러오지 못했습니다'}; if(S.tab==='stu') render() }) }
  if(t==='stu'&&S.stuId&&C.role!=='parent'&&S.stuMonthlyId!==S.stuId){ S.stuMonthlyId=S.stuId; S.stuMonthly=null; rpc('admin_student_monthly_report',{p_student_id:S.stuId}).then(function(x){ S.stuMonthly=x; if(S.tab==='stu') render() }).catch(function(er){ S.stuMonthly={err:(er&&er.message||'').replace(/^.*?: /,'')||'불러오지 못했습니다'}; if(S.tab==='stu') render() }) }
  if(t==='wait'&&!S.wlFresh){ S.wlFresh=1; rpc('waitlist_board').then(function(d){ S.wl=d; if(S.tab==='wait') render() }).catch(function(){ toast('대기 명단을 불러오지 못했습니다') }) }
+ if(t==='talk'&&!C.pv){ if(!S.tkFresh){ S.tkFresh=1; tkLoad() } if(!window.__tkPoll) window.__tkPoll=setInterval(tkPoll,10000) }
+ else if(window.__tkPoll){ clearInterval(window.__tkPoll); window.__tkPoll=null }
  if(t==='feed'&&!S.feedFresh){ S.feedFresh=1; rpc('recent_activity').then(function(d){ S.feed=d||[]; if(S.tab==='feed') render() }).catch(function(){ S.feed=[]; if(S.tab==='feed') render() }) }
  if(t==='set'){ L.inviteBtn('tinv','tinvm','new_teacher_invite','t','강사'); L.inviteBtn('dinv','dinvm','new_desk_invite','d','관리자'); L.kakaoSetup(); L.betaList(); L.usage();
    $('#pv').onclick=function(){ L.openForm(null,true) } }
@@ -1352,7 +1406,7 @@ function after(){
 }
 function bindLogout(){ C.L.bindLogout() }
 function loadMb(){ if(C.pv) { S.mb={staff:C.role!=='teacher',slots:[],tickets:[],students:[],classes:[]}; return Promise.resolve() } return rpc('makeup_board').then(function(d){ S.mb=d }).catch(function(){ S.mb=S.mb||null }) }
-function go(t){ S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
+function go(t){ S.tkFresh=0; if(t==='talk') S.tk=null; S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
  if(C.role==='teacher'&&!C.pv){ if(t==='tboard') ckMark('classes'); if(t==='mk') ckMark('makeup') }
  history.pushState({jsTab:t},'',''); render(); window.scrollTo(0,0) }
 
@@ -1369,6 +1423,7 @@ function load(){
  if(r==='parent'&&!pv) jobs.push(rpc('my_feedback',{p_limit:40}).then(function(d){S.myfb=d||[]}).catch(function(){S.myfb=[]}));
  if(r==='parent'&&pv) S.myfb=[];
  if((r==='teacher'||r==='admin')&&!pv) jobs.push(loadFbw(0));
+ if((r==='parent'||r==='teacher'||r==='admin')&&!pv) jobs.push(rpc('chat_unread').then(function(n){S.tkUnread=n||0}).catch(function(){S.tkUnread=0}));
  if((r==='parent'||r==='teacher'||r==='admin')&&!pv) jobs.push(loadAsg()); else S.asg=S.asg||[];
  if(r!=='parent') jobs.push(loadMb());
  if(r==='admin'&&!pv) jobs.push(rpc('admin_enroll_breakdown').then(function(x){S.eb=x}).catch(function(){}));
@@ -1379,7 +1434,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-tk],[data-tkopen],[data-tkthread],[data-tksend],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -1389,6 +1444,11 @@ function onClick(e){
    } else { setTimeout(go2,350) }
    return }
  var d=el.dataset;
+ if(d.tk){ var T0=S.tk||(S.tk={view:'list'}); if(d.tk==='list'){ S.tk={view:'list'}; tkLoad() } else T0.view=d.tk; render(); return }
+ if(d.tkthread){ tkEnter(+d.tkthread); return }
+ if(d.tkopen){ el.disabled=true; rpc('chat_open',{p_other:d.tkopen==='admin'?null:d.tkopen}).then(function(id){ tkEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
+ if(d.tksend){ var T1=S.tk, tb=$('#tkBody'), body=tb?tb.value.trim():''; if(!T1||!body){ toast('글을 적어 주세요'); if(tb) tb.focus(); return } el.disabled=true;
+   rpc('chat_send',{p_thread:T1.id,p_body:body}).then(function(){ T1.draft=''; if(tb) tb.value=''; el.disabled=false; return tkPoll() }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  if(d.nk){ var nb=document.getElementById('noteBody'); if(nb) S.nbody=nb.value; S.nk=d.nk; render(); return }
  if(d.nsend){ if(C.pv){ toast('미리보기에서는 보내지 않습니다'); return } var nb2=document.getElementById('noteBody'), nv=nb2?nb2.value.trim():''; if(!nv){ toast('내용을 적어 주세요'); if(nb2) nb2.focus(); return } el.disabled=true;
    rpc('send_staff_note',{p_kind:S.nk||'수업 이야기',p_body:nv}).then(function(){ S.nbody=''; return rpc('staff_notes_list') }).then(function(x){ S.notes=x||[]; render(); toast('원장님께 보냈습니다') }).catch(function(){ el.disabled=false; toast('보내지 못했습니다. 다시 눌러 주세요.') }); return }
@@ -1499,6 +1559,7 @@ window.JSApp={mount:function(ctx){
  root.addEventListener('click',onClick); root.addEventListener('submit',onSubmit);
  root.addEventListener('change',function(e){ if(e.target.id!=='stuSl') return; if(C.pv){ toast('미리보기에서는 저장하지 않습니다'); return } var v=e.target.value; rpc('student_level_set',{p_id:S.stuId,p_sl:v?+v:null}).then(function(){ if(S.stuC) S.stuC.sl=v?+v:null; toast(v?'SL'+v+'로 저장했습니다':'SL을 비웠습니다') }).catch(function(er){ toast(er&&er.message?er.message.replace(/^.*?: /,''):'저장하지 못했습니다') }) });
  root.addEventListener('input',function(e){ if(e.target.classList&&e.target.classList.contains('ssq')) ssRun(e.target) });
+ root.addEventListener('input',function(e){ if(e.target.id==='tkBody'&&S.tk) S.tk.draft=e.target.value });
  root.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ssq')){ e.preventDefault(); var f=e.target.closest('.ss').nextElementSibling.querySelector('[data-stu],[data-go]'); if(f) f.click() } });
  history.replaceState({jsTab:null},'','');
  window.onpopstate=function(e){ if(!document.getElementById('app')) return; S.asgOpen=null; S.tab=(e.state&&e.state.jsTab)||null; render() };
