@@ -293,3 +293,9 @@ body.app-on main.wrap{display:none}
 #app .tile>div:not(.ti){max-width:100%}
 #app .tile span.s{font-size:12.5px;line-height:1.3;display:block}
 @media (min-width:900px){ #app .tiles{grid-template-columns:repeat(3,1fr);gap:12px} #app .tiles>.tile:last-child:nth-child(odd){grid-column:auto} }
+/* 디자인 정리(원장 위임): 칸 높이 균일 · 아이콘 원래 위치(왼쪽 위) · 설명은 한 줄 */
+#app .tile,#app .tiles>.tile:last-child:nth-child(odd){min-height:104px!important;padding:12px 14px!important}
+#app .tile .ti{width:40px!important;height:40px!important}
+#app .tile .ti svg{width:23px!important;height:23px!important}
+#app .tile span.s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .tile>div:not(.ti){min-width:0;max-width:100%}
