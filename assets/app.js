@@ -58,7 +58,7 @@ function tilesFor0(role){
   parent:[['today','오늘 우리 아이','출결·다음 수업',I.home],['fb','수업 피드백','선생님이 보낸 수업 이야기',I.note],['talk','소통',tkDesc(),I.chat],['asg','과제','선생님이 보낸 학습지',I.book],['notice','공지','학원 소식',I.bell],['time','시간표','수업 요일·예약',I.cal],
           ['req','보강·상담','결석 알림·상담 신청',I.chat],['att','출결 기록','달력으로 한눈에',I.check],['mine','내 정보','자녀 추가·로그아웃',I.me]],
   teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['talk','소통',tkDesc(),I.chat],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
-  desk:[['approve','가입 승인','학부모 가입 확인',I.check],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
+  desk:[['approve','가입 승인','학부모 가입 확인',I.check],['talk','소통',tkDesc(),I.chat],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
         ['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
   manager:[['over','한눈에 현황','우리 지점',I.chart],['feed','알림 이력','무슨 알림이 왔는지 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
            ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
@@ -1221,7 +1221,8 @@ function qOpen(){
   S.qPick={set:x.id,kind:f.kind,pages:Math.min(f.pages,30),title:x.grade+' No.'+x.no+' '+x.title,label:f.label}; ov.remove(); qShow();
   var t=document.querySelector('#fAsg [name=title]'); if(t&&!t.value) t.value=x.title; });
 }
-document.addEventListener('click',function(e){ var hs=e.target.closest&&e.target.closest('[data-tkhsave]'); if(hs){ var v=($('#tkHrsIn')||{}).value||''; hs.disabled=true; rpc('chat_hours_set',{p_text:v}).then(function(){ hs.disabled=false; (S.tkHrs=S.tkHrs||{}).mine=v.trim()||null; toast(v.trim()?'소통 가능 시간을 저장했어요':'소통 시간을 지웠어요') }).catch(function(er){ hs.disabled=false; toast(tkErr(er)) }); return }
+document.addEventListener('click',function(e){ var hd=e.target.closest&&e.target.closest('[data-hd]'); if(hd&&S.tab==='talk'){ var h0=S.tkHr||(S.tkHr=tkHrsParse((S.tkHrs||{}).mine)), v0=hd.dataset.hd; var fe=$('#tkHf'), ee=$('#tkHe'); if(fe) h0.f=fe.value; if(ee) h0.e=ee.value; if(v0==='wk') h0.d=[1,2,3,4,5]; else { var n0=+v0, i0=h0.d.indexOf(n0); if(i0>=0) h0.d.splice(i0,1); else h0.d.push(n0) } render(); return }
+ var hs=e.target.closest&&e.target.closest('[data-tkhsave]'); if(hs){ var h1=S.tkHr||tkHrsParse((S.tkHrs||{}).mine), fe1=$('#tkHf'), ee1=$('#tkHe'); if(fe1) h1.f=fe1.value; if(ee1) h1.e=ee1.value; var clr=hs.dataset.tkhsave==='clear', v=clr?'':tkHrsText(h1); if(!clr&&!v){ toast('요일을 하나 이상 골라 주세요'); return } if(!clr&&h1.f>=h1.e){ toast('끝나는 시간이 시작보다 늦어야 해요'); return } hs.disabled=true; rpc('chat_hours_set',{p_text:v}).then(function(){ (S.tkHrs=S.tkHrs||{}).mine=v||null; if(clr) S.tkHr=null; toast(v?'소통 가능 시간을 저장했어요':'소통 시간을 지웠어요'); render() }).catch(function(er){ hs.disabled=false; toast(tkErr(er)) }); return }
  var nw=e.target.closest&&e.target.closest('[data-qnew]'); if(nw){ var a=nw.dataset.qnew.split('|'), x=(S.qList||[]).filter(function(y){return y.id===a[0]})[0], f=x&&x.files.filter(function(y){return y.kind===a[1]})[0]; if(f){ S.qPick={set:x.id,kind:f.kind,pages:Math.min(f.pages,30),title:x.grade+' No.'+x.no+' '+x.title,label:f.label,t:x.title}; S.asgNew=1; render(); var t=document.querySelector('#fAsg [name=title]'); if(t&&!t.value) t.value=x.title; window.scrollTo(0,0) } return }
  var el=e.target.closest&&e.target.closest('[data-qpick],[data-qclear]'); if(!el) return; if(el.dataset.qclear){ S.qPick=null; qShow(); return } if(C&&C.pv){ toast('미리보기에서는 쓰지 않습니다'); return } qOpen() });
 function asgSend(f){
@@ -1339,14 +1340,30 @@ function vFeed(){
 function tkDesc(){ var n=S&&S.tkUnread; return n?'새 메시지 '+n+'개':'대화로 주고받기' }
 function tkT(t){ var k=new Date(new Date(t).getTime()+9*3600e3).toISOString(); return k.slice(5,10).replace('-','/')+' '+k.slice(11,16) }
 function tkErr(er){ return (er&&er.message||'').replace(/^.*?: /,'')||'처리하지 못했습니다' }
-function tkNote(){ return C.role==='parent'?'선생님께 글로 물어볼 수 있어요. 급한 일은 학원으로 전화해 주세요. 원장님도 대화를 확인할 수 있어요.':C.role==='teacher'?'학부모님·원장님과 글로 주고받습니다. 원장님도 학부모님과의 대화를 확인할 수 있어요.':'강사와는 주고받고, 학부모–강사 대화는 읽기만 할 수 있어요.' }
+function tkNote(){ if(C.role==='desk') return '학부모님이 보낸 글에 답장하고, 원장님께도 글을 보낼 수 있어요. 데스크 선생님들이 함께 보는 받은함입니다.'; return C.role==='parent'?'선생님께 글로 물어볼 수 있어요. 급한 일은 학원으로 전화해 주세요. 원장님도 대화를 확인할 수 있어요.':C.role==='teacher'?'학부모님·원장님과 글로 주고받습니다. 원장님도 학부모님과의 대화를 확인할 수 있어요.':'강사와는 주고받고, 학부모–강사 대화는 읽기만 할 수 있어요.' }
 function tkBubbles(T){ return (T.msgs||[]).map(function(m){ var who=T.watch?(m.who==='parent'?'학부모':m.who==='teacher'?'강사':'원장님')+' · ':'';
   return '<div style="display:flex;justify-content:'+(m.mine?'flex-end':'flex-start')+';margin:7px 0"><div style="max-width:84%">'+
    '<div style="background:'+(m.mine?'#5F3D66;color:#fff':'#F1ECF4;color:#2B1233')+';border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word">'+esc(m.body)+'</div>'+
    '<div class="sub" style="font-size:11px;margin-top:2px;text-align:'+(m.mine?'right':'left')+'">'+who+tkT(m.at)+(m.mine&&!T.watch?' · '+(T.oread!=null&&m.id<=T.oread?'<b style="color:#2E7D52;font-weight:600">읽음</b>':'안 읽음'):'')+'</div></div></div>' }).join('') || '<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>' }
+function tkBtns(){ var A='style="flex:1;margin:0;background:#5F3D66;color:#fff"', B='style="flex:1;margin:0;background:#B8892B;color:#fff"';
+ if(C.role==='parent') return '<div style="display:flex;gap:8px"><button type="button" class="btn" data-tk="new" '+A+'>👩‍🏫 강사에게 보내기</button><button type="button" class="btn" data-tkopen="deskpd" '+B+'>🏢 데스크선생님께 보내기</button></div>';
+ if(C.role==='admin') return '<div style="display:flex;gap:8px"><button type="button" class="btn" data-tk="newt" '+A+'>강사에게 보내기</button><button type="button" class="btn" data-tk="newd" '+B+'>데스크선생님께 보내기</button></div>';
+ if(C.role==='desk') return '<button type="button" class="btn" data-tkopen="admin" '+A+'>원장님께 보내기</button>';
+ return '<button type="button" class="btn" data-tk="new">새 대화 시작</button>' }
 function tkHrsOf(name){ var H=S.tkHrs||{}; if(C.role==='parent') return (H.hours||{})[name]||''; if(C.role==='teacher'&&name==='원장님') return H.admin||''; return '' }
+var HD=['월','화','수','목','금','토','일'];
+function tkHrsParse(t){ var d=[1,2,3,4,5], f='14:00', e='18:00', m=String(t||'').match(/^(평일|매일|[월화수목금토일·]+) (\d\d:\d\d)~(\d\d:\d\d)$/);
+ if(m){ f=m[2]; e=m[3]; d=m[1]==='평일'?[1,2,3,4,5]:m[1]==='매일'?[1,2,3,4,5,6,7]:m[1].split('·').map(function(x){return HD.indexOf(x)+1}).filter(Boolean) }
+ return {d:d,f:f,e:e} }
+function tkHrsText(h){ if(!h.d.length) return ''; var k=h.d.slice().sort().join(''); return (k==='12345'?'평일':k==='1234567'?'매일':h.d.slice().sort().map(function(i){return HD[i-1]}).join('·'))+' '+h.f+'~'+h.e }
+function tkTimes(sel){ var o=''; for(var m=8*60;m<=22*60;m+=30){ var t=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2); o+='<option'+(t===sel?' selected':'')+'>'+t+'</option>' } return o }
 function tkHrsCard(){ var H=S.tkHrs||{};
- if(C.role==='teacher'||C.role==='admin') return '<div class="card" style="margin:0 0 12px"><b>🕒 내 소통 가능 시간</b><p class="sub" style="margin:4px 0 8px">'+(C.role==='admin'?'강사님들이':'학부모님이')+' 소통 화면에서 볼 수 있어요. 시간 밖에는 글이 와도 답장이 늦을 수 있어요.</p><input id="tkHrsIn" maxlength="80" placeholder="예: 평일 14:00~18:00 · 답장은 이 시간 안에 드려요" value="'+esc(H.mine||'')+'" style="width:100%;box-sizing:border-box;min-height:44px;border:1.5px solid #CFC8D4;border-radius:10px;padding:0 12px;font-size:16px"><div style="margin-top:8px"><button type="button" class="btn" data-tkhsave="1">저장</button></div></div>';
+ if(C.role==='teacher'||C.role==='admin'){ var h=S.tkHr||(S.tkHr=tkHrsParse(H.mine)), cur=H.mine;
+  return '<div class="card" style="margin:0 0 12px"><b>🕒 내 소통 가능 시간</b><p class="sub" style="margin:4px 0 10px">'+(C.role==='admin'?'강사님들이':'학부모님이')+' 볼 수 있어요. 요일을 누르고 시간을 고르세요.</p>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap">'+HD.map(function(n,i){ var on=h.d.indexOf(i+1)>=0; return '<button type="button" data-hd="'+(i+1)+'" style="width:42px;height:42px;border-radius:50%;border:1.5px solid '+(on?'#5F3D66':'#CFC8D4')+';background:'+(on?'#5F3D66':'#fff')+';color:'+(on?'#fff':'#5E5866')+';font:inherit;font-weight:700;cursor:pointer">'+n+'</button>' }).join('')+'<button type="button" data-hd="wk" class="sm" style="margin-left:4px">평일만</button></div>'+
+   '<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><select id="tkHf" style="flex:1;min-height:44px;border:1.5px solid #CFC8D4;border-radius:10px;padding:0 10px;font-size:16px">'+tkTimes(h.f)+'</select><span>부터</span><select id="tkHe" style="flex:1;min-height:44px;border:1.5px solid #CFC8D4;border-radius:10px;padding:0 10px;font-size:16px">'+tkTimes(h.e)+'</select><span>까지</span></div>'+
+   '<p class="sub" style="margin:10px 0 0">학부모님께 보이는 모습: <b>'+esc(tkHrsText(h)||'(없음)')+'</b>'+(cur&&cur!==tkHrsText(h)?' · 지금 저장된 것: '+esc(cur):'')+'</p>'+
+   '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-tkhsave="1" style="flex:1;margin:0">저장</button>'+(cur?'<button type="button" class="sm" data-tkhsave="clear">지우기</button>':'')+'</div></div>' }
  if(C.role==='parent'){ var hs=H.hours||{}, ks=Object.keys(hs); if(!ks.length) return ''; return '<div class="card hl" style="margin:0 0 12px"><b>🕒 담임 선생님 소통 시간</b>'+ks.map(function(k){ return '<div style="margin-top:6px"><b>'+esc(k)+' 선생님</b> <span class="sub">'+esc(hs[k])+'</span></div>' }).join('')+'<p class="sub" style="margin:8px 0 0">이 시간 안에 보내 주시면 답장이 빨라요.</p></div>' }
  return '' }
 function vTalk(){
@@ -1364,13 +1381,13 @@ function vTalk(){
   var CT=S.tkContacts, rows=[];
   if(C.role==='parent') (CT||[]).forEach(function(x){ var hh=tkHrsOf(x.name); rows.push([x.name+' 선생님',x.sub+(hh?' · 🕒 '+hh:''),x.id]) });
   else if(C.role==='teacher'&&CT){ rows.push(['원장님','강사–원장 대화','admin']); (CT.parents||[]).forEach(function(x){ rows.push([x.name,x.sub,x.id]) }) }
-  else if(C.role==='admin'&&CT) (CT.teachers||[]).forEach(function(x){ rows.push([x.name+' 선생님',x.sub,x.id]) });
+  else if(C.role==='admin'&&CT){ if(T.pick==='desk') (CT.desks||[]).forEach(function(x){ rows.push([x.name+' 데스크선생님',x.sub,x.id]) }); else (CT.teachers||[]).forEach(function(x){ rows.push([x.name+' 선생님',x.sub,x.id]) }) }
   return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><p class="sub" style="margin:0 0 10px">누구에게 보낼까요?</p>'+
    (CT==null?'<div class="card"><p class="sub">불러오는 중…</p></div>':rows.length?rows.map(function(r){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-tkopen="'+esc(r[2])+'"><b>'+esc(r[0])+'</b><div class="sub" style="margin-top:3px">'+esc(r[1])+'</div></button>' }).join(''):'<div class="card"><p class="sub">'+(C.role==='parent'?'지금 대화할 수 있는 선생님이 없습니다. 자녀가 재원 중이고 승인된 경우에 열립니다.':'대화할 수 있는 상대가 없습니다.')+'</p></div>');
  }
  var L=S.tkList;
  h+=tkHrsCard();
- h+='<p class="sub" style="margin:-6px 0 12px">'+tkNote()+'</p><button type="button" class="btn" data-tk="new">'+(C.role==='admin'?'강사에게 보내기':C.role==='teacher'?'새 대화 시작':'선생님께 글 남기기')+'</button><h3 style="margin:20px 0 8px">대화</h3>';
+ h+='<p class="sub" style="margin:-6px 0 12px">'+tkNote()+'</p>'+tkBtns()+'<h3 style="margin:20px 0 8px">대화</h3>';
  if(!L) return h+'<div class="card"><p class="sub">불러오는 중…</p></div>';
  if(!L.length) return h+'<div class="card"><p class="sub">아직 주고받은 대화가 없습니다.</p></div>';
  return h+L.map(function(t){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-tkthread="'+t.id+'">'+
@@ -1461,7 +1478,7 @@ function load(){
  if(r==='parent'&&!pv) jobs.push(rpc('my_feedback',{p_limit:40}).then(function(d){S.myfb=d||[]}).catch(function(){S.myfb=[]}));
  if(r==='parent'&&pv) S.myfb=[];
  if((r==='teacher'||r==='admin')&&!pv) jobs.push(loadFbw(0));
- if((r==='parent'||r==='teacher'||r==='admin')&&!pv) jobs.push(rpc('chat_unread').then(function(n){S.tkUnread=n||0}).catch(function(){S.tkUnread=0}));
+ if((r==='parent'||r==='teacher'||r==='admin'||r==='desk')&&!pv) jobs.push(rpc('chat_unread').then(function(n){S.tkUnread=n||0}).catch(function(){S.tkUnread=0}));
  if((r==='parent'||r==='teacher'||r==='admin')&&!pv) jobs.push(loadAsg()); else S.asg=S.asg||[];
  if(r!=='parent') jobs.push(loadMb());
  if(r==='admin'&&!pv) jobs.push(rpc('admin_enroll_breakdown').then(function(x){S.eb=x}).catch(function(){}));
@@ -1482,9 +1499,9 @@ function onClick(e){
    } else { setTimeout(go2,350) }
    return }
  var d=el.dataset;
- if(d.tk){ var T0=S.tk||(S.tk={view:'list'}); if(d.tk==='list'){ S.tk={view:'list'}; tkLoad() } else T0.view=d.tk; render(); return }
+ if(d.tk){ var T0=S.tk||(S.tk={view:'list'}); if(d.tk==='list'){ S.tk={view:'list'}; tkLoad() } else { T0.view=(d.tk==='newt'||d.tk==='newd')?'new':d.tk; if(d.tk==='newd') T0.pick='desk'; else if(d.tk==='newt') T0.pick='teacher' } render(); return }
  if(d.tkthread){ tkEnter(+d.tkthread); return }
- if(d.tkopen){ el.disabled=true; rpc('chat_open',{p_other:d.tkopen==='admin'?null:d.tkopen}).then(function(id){ tkEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
+ if(d.tkopen){ el.disabled=true; rpc('chat_open',{p_other:d.tkopen==='admin'?null:d.tkopen==='deskpd'?'00000000-0000-0000-0000-000000000000':d.tkopen}).then(function(id){ tkEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  if(d.tksend){ var T1=S.tk, tb=$('#tkBody'), body=tb?tb.value.trim():''; if(!T1||!body){ toast('글을 적어 주세요'); if(tb) tb.focus(); return } el.disabled=true;
    rpc('chat_send',{p_thread:T1.id,p_body:body}).then(function(){ T1.draft=''; if(tb) tb.value=''; el.disabled=false; return tkPoll() }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  if(d.nk){ var nb=document.getElementById('noteBody'); if(nb) S.nbody=nb.value; S.nk=d.nk; render(); return }
