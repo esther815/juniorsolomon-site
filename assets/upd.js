@@ -1,26 +1,36 @@
-/* 새 소식(업데이트) 알림: 보라 하트가 뜨고, 누르면 폭죽이 터진 뒤 새로 고침됩니다.
+/* 새 소식(업데이트) 알림: 금색 왕관이 반짝이며 떠 있고, 위 말풍선에 무엇이 바뀌었는지 설명이 나옵니다. 누르면 폭죽이 터진 뒤 새로 고침됩니다.
    원장님이 앱을 고칠 때마다 /version.json 의 v 값이 바뀌고, 그러면 모두의 앱에 하트가 뜹니다. */
 (function(){
  var KEY='js_ver_seen', cur=null, busy=false;
  function get(){ try{return localStorage.getItem(KEY)}catch(e){return null} }
  function set(v){ try{localStorage.setItem(KEY,v)}catch(e){} }
  function css(){ if(document.getElementById('updCss')) return; var s=document.createElement('style'); s.id='updCss';
-  s.textContent='@keyframes updBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.09)}}'+
-  '#updHeart{position:fixed;z-index:9998;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border:0;border-radius:999px;background:#5F3D66;color:#fff;font:700 14px/1.2 system-ui,"Noto Sans KR",sans-serif;box-shadow:0 6px 20px rgba(95,61,102,.45);cursor:pointer}'+
-  '#updHeart .h{font-size:22px;animation:updBeat 1.4s infinite}#updHeart small{display:block;font-weight:400;font-size:12px;opacity:.85}'+
-  '#updFx{position:fixed;inset:0;z-index:9999;background:rgba(40,22,48,.72);display:grid;place-items:center;text-align:center;color:#fff;font-family:system-ui,"Noto Sans KR",sans-serif}'+
+  s.textContent='@keyframes updBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes updPop{0%{opacity:0;transform:translateY(-18px) scale(.6)}70%{transform:translateY(3px) scale(1.04)}100%{opacity:1;transform:none}}@keyframes updTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}@keyframes updGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(227,196,116,.7))}50%{filter:drop-shadow(0 0 14px rgba(255,226,140,1))}}'+
+  '#updCrown{position:fixed;z-index:9998;top:max(10px,env(safe-area-inset-top));left:50%;margin-left:-60px;width:120px;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;cursor:pointer;animation:updPop .6s ease-out both;-webkit-tap-highlight-color:transparent}'+
+  '#updCrown .bub{position:relative;width:max-content;max-width:min(300px,86vw);margin:0 0 12px;padding:11px 15px;border-radius:16px;background:#fffaf0;color:#3b2f12;border:1.5px solid #C9A24C;box-shadow:0 8px 22px rgba(120,90,20,.28);font:600 13.5px/1.5 system-ui,"Noto Sans KR",sans-serif;text-align:center;transition:opacity .5s,transform .5s}'+
+  '#updCrown .bub:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;width:12px;height:12px;background:#fffaf0;border-right:1.5px solid #C9A24C;border-bottom:1.5px solid #C9A24C;transform:rotate(45deg)}'+
+  '#updCrown .bub b{display:block;font-size:15px;color:#8a6a1f;margin-bottom:3px}#updCrown .bub small{display:block;margin-top:5px;font-weight:400;font-size:11.5px;color:#8a7a52}'+
+  '#updCrown.q .bub{opacity:0;transform:translateY(6px);pointer-events:none}'+
+  '#updCrown .cw{position:relative;width:76px;animation:updBob 1.8s ease-in-out infinite}#updCrown .cw img{display:block;width:100%;animation:updGlow 1.6s ease-in-out infinite}'+
+  '#updCrown .sp{position:absolute;color:#F6D774;font-size:16px;line-height:1;animation:updTw 1.5s ease-in-out infinite;text-shadow:0 0 6px #fff3b0}'+
+  '#updFx{position:fixed;inset:0;z-index:9999;background:rgba(40,30,10,.72);display:grid;place-items:center;text-align:center;color:#fff;font-family:system-ui,"Noto Sans KR",sans-serif}'+
   '#updFx canvas{position:absolute;inset:0;width:100%;height:100%}#updFx .t{position:relative;padding:0 28px}#updFx b{display:block;font-size:30px;margin:6px 0 8px}#updFx span{font-size:15px;opacity:.9}';
   document.head.appendChild(s) }
- function show(note){ if(document.getElementById('updHeart')) return; css(); var b=document.createElement('button'); b.id='updHeart'; b.type='button';
-  b.innerHTML='<span class="h">💜</span><span>새 소식이 도착했어요<small>눌러서 새로 고침</small></span>'; b.onclick=boom; document.body.appendChild(b) }
- function boom(){ if(busy) return; busy=true; var h=document.getElementById('updHeart'); if(h) h.remove(); css();
-  var o=document.createElement('div'); o.id='updFx'; o.innerHTML='<canvas></canvas><div class="t"><div style="font-size:64px">💜</div><b>업데이트 되었어요!</b><span>새 기능으로 바꾸는 중입니다</span></div>'; document.body.appendChild(o);
-  var cv=o.querySelector('canvas'), W=cv.width=innerWidth*devicePixelRatio, H=cv.height=innerHeight*devicePixelRatio, x=cv.getContext('2d'), P=[], cols=['#D5C1DE','#B58BC4','#F6E765','#E8CF98','#fff','#8E5FA0'];
+ function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
+ function show(note){ if(document.getElementById('updCrown')) return; css(); var b=document.createElement('button'); b.id='updCrown'; b.type='button'; b.setAttribute('aria-label','업데이트 되었어요. 눌러서 새로 고침');
+  b.innerHTML='<div class="bub"><b>👑 업데이트 되었어요!</b>'+esc(note||'새 기능이 추가되었어요')+'<small>왕관을 누르면 새로 고침돼요</small></div>'+
+   '<div class="cw"><img src="/assets/crown_gold.svg" alt="">'+
+   '<span class="sp" style="left:-8px;top:2px">✦</span><span class="sp" style="right:-6px;top:-4px;animation-delay:.5s">✧</span><span class="sp" style="left:30px;top:-12px;animation-delay:1s">✦</span><span class="sp" style="right:8px;bottom:-4px;animation-delay:.25s">✧</span><span class="sp" style="left:6px;bottom:0;animation-delay:.8s">✦</span></div>';
+  b.onclick=boom; document.body.appendChild(b);
+  setTimeout(function(){ b.classList.add('q') },12000) }
+ function boom(){ if(busy) return; busy=true; var h=document.getElementById('updCrown'); if(h) h.remove(); css();
+  var o=document.createElement('div'); o.id='updFx'; o.innerHTML='<canvas></canvas><div class="t"><div style="width:110px;margin:0 auto"><img src="/assets/crown_gold.svg" alt="" style="width:100%"></div><b>업데이트 되었어요!</b><span>새 기능으로 바꾸는 중입니다</span></div>'; document.body.appendChild(o);
+  var cv=o.querySelector('canvas'), W=cv.width=innerWidth*devicePixelRatio, H=cv.height=innerHeight*devicePixelRatio, x=cv.getContext('2d'), P=[], cols=['#F6D774','#E3C474','#C9A24C','#FFF3B0','#fff','#A9802F'];
   function burst(cx,cy){ for(var i=0;i<90;i++){ var a=Math.random()*6.283, s=(4+Math.random()*9)*devicePixelRatio; P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3*devicePixelRatio,r:(3+Math.random()*5)*devicePixelRatio,c:cols[i%cols.length],l:1,rot:Math.random()*6,heart:Math.random()<.2}) } }
   var n=0, bt=setInterval(function(){ burst(W*(.2+Math.random()*.6),H*(.2+Math.random()*.35)); if(++n>=5) clearInterval(bt) },380); burst(W/2,H*.4);
   var t0=Date.now();
   (function f(){ x.clearRect(0,0,W,H); P.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=.18*devicePixelRatio; p.vx*=.992; p.l-=.008; p.rot+=.15; x.globalAlpha=Math.max(p.l,0); x.fillStyle=p.c;
-    if(p.heart){ x.font=(p.r*4)+'px serif'; x.fillText('💜',p.x,p.y) } else { x.save(); x.translate(p.x,p.y); x.rotate(p.rot); x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6); x.restore() } });
+    if(p.heart){ x.font=(p.r*4)+'px serif'; x.fillText('✦',p.x,p.y) } else { x.save(); x.translate(p.x,p.y); x.rotate(p.rot); x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6); x.restore() } });
    P=P.filter(function(p){return p.l>0}); if(Date.now()-t0<3300) requestAnimationFrame(f) })();
   if(cur) set(cur);
   setTimeout(function(){ location.replace(location.pathname+'?r='+Date.now()) },3400) }
