@@ -13,7 +13,7 @@ WD = '월화수목금토일'
 KAKAO_JS_KEY = '97039e0f33da59ce7c6fb9efb383b59f'
 # 카카오 개발자 콘솔에 사이트 도메인 등록이 끝나면 True 로 바꾼다(그 전에는 오류 4019 가 나므로 시스템 공유창/링크 복사를 쓴다)
 KAKAO_READY = True
-OG_IMAGE = 'https://juniorsolomon.com/assets/og-share-v9.jpg'
+OG_IMAGE = 'https://juniorsolomon.com/assets/og-journal-v1.jpg'
 # 공유: 기사 아래 작은 아이콘 한 줄 — 누르면 바로 해당 서비스로(중간 창 없음). 원장 원칙: 지적 큐레이션과 단순화.
 SHARE_BTNS = ''.join(f'<button type="button" data-k="{k}" aria-label="{n}" title="{n}" style="background:{bg};color:{fg}">{t}</button>' for k, n, bg, fg, t in [
     ('kakao', '카카오톡으로 보내기', '#FEE500', '#191919', 'K'), ('naver', '네이버 블로그에 공유', '#03C75A', '#fff', 'N'),
