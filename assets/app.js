@@ -1321,7 +1321,7 @@ function vTalk(){
   return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><div class="card" style="padding:12px 14px 6px"><div class="row"><h3 style="margin:0">'+esc(T.name||'')+'</h3>'+(T.watch?'<span class="sub">읽기만 가능</span>':'')+'</div>'+
    '<div id="tkMsgs" style="max-height:52vh;overflow:auto;margin-top:6px">'+tkBubbles(T)+'</div></div>'+
    (T.watch?'<p class="sub" style="margin:10px 2px">학부모와 강사의 대화입니다. 원장님은 읽기만 할 수 있어요.</p>':
-    '<div style="margin-top:10px"><textarea id="tkBody" rows="3" maxlength="500" placeholder="글을 적어 주세요 (500자까지)" style="width:100%;box-sizing:border-box;border:1.5px solid #EFEAF1;border-radius:14px;padding:12px;font:inherit;font-size:15px">'+esc(T.draft||'')+'</textarea>'+
+    '<div style="margin-top:10px"><textarea id="tkBody" rows="3" maxlength="500" placeholder="글을 적어 주세요 (500자까지)" style="width:100%;box-sizing:border-box;border:2px solid #8E5FA0;background:#E6DCEC;color:#241A2A;border-radius:14px;padding:12px;font:inherit;font-size:16px">'+esc(T.draft||'')+'</textarea>'+
     '<div style="margin-top:8px"><button type="button" class="btn" data-tksend="1">보내기</button></div></div>');
  }
  if(T.view==='new'){
