@@ -101,6 +101,7 @@ function home(){
  if(r==='parent'&&!C.pv&&pAccess()==='open'){ var pk=(S.kids||[]).filter(function(x){return x.access==='open'&&x.has_sphone!==true}); var done=false; try{ done=localStorage.getItem('js_sphone_ok')==='1' }catch(e){} if(pk.length&&!done) h=h.replace('<div id="ckSlot"></div>','<div id="ckSlot"></div><div class="card hl" id="spCard"><b style="font-size:16px">자녀 휴대폰 번호를 알려 주세요</b><p class="sub" style="margin:6px 0 10px">학원 공지, 담임 선생님 안내, 지각·결석 때 자녀에게 바로 연락하기 위해 필요합니다. 번호가 없으면 비워 두셔도 됩니다.</p><a class="btn" href="/member.html" style="display:block;text-align:center;padding:12px;border-radius:12px;background:#5F3D66;color:#fff;font-weight:700;text-decoration:none">번호 입력하러 가기</a><p class="sub" style="margin:8px 0 0;font-size:13px">들어간 뒤 「자녀 추가 · 정보 고치기」를 누르시면 됩니다.</p><button type="button" id="spOk" style="margin-top:10px;background:none;border:0;color:#8A8290;text-decoration:underline;font-size:13px;padding:6px 0">이미 알려 드렸어요 (이 카드 숨기기)</button></div>') }
  if(!C.pv&&C.real==='admin') h=h.replace('<div id="pushSlot"></div>','<div id="pushSlot"></div>'+pvCard());
  if(r==='teacher'||r==='admin'){ var fm=fbMissing(); if(fm.length) h+='<button class="card fbwarn" data-go="'+(r==='admin'?'fbw':'fb')+'"><b>⚠️ 피드백이 안 나간 수업 '+fm.length+'개</b><span>'+fm.slice(0,3).map(function(x){return esc(cname(x.class))+' '+md(x.day)}).join(' · ')+(fm.length>3?' 외':'')+'</span></button>' }
+ if(r==='desk'){ var DT=tilesFor('desk'), big=['board','note']; h+='<div style="display:grid;gap:10px;margin-top:4px">'+DT.filter(function(t){return big.indexOf(t[0])>=0}).map(function(t){ return '<button type="button" class="card" data-go="'+t[0]+'" style="text-align:left;margin:0;font:inherit;cursor:pointer"><b style="font-size:17px">'+(t[0]==='board'?'빈자리·대기':t[1])+'</b><span class="sub" style="display:block">'+(t[0]==='board'?'학년을 고르면 바로 답할 수 있어요':t[2])+'</span></button>' }).join('')+'</div><details style="margin-top:14px"><summary style="text-align:center;color:var(--mute);font-size:14px;cursor:pointer;list-style:none">더보기 ▾</summary><div class="tiles" style="margin-top:12px">'+DT.filter(function(t){return big.indexOf(t[0])<0&&t[0]!=='approve'}).map(function(t,i){ return '<button class="tile t'+i+'" data-go="'+t[0]+'">'+nb(badge(t[0]))+'<div class="ti">'+t[3]+'</div><div><b>'+t[1]+'</b><span class="s">'+t[2]+'</span></div></button>' }).join('')+'</div></details>'; } else
  h+='<div class="tiles"'+(r==='teacher'&&!C.pv?' id="tTiles" hidden':'')+'>'+tilesFor(r).map(function(t,i){ return '<button class="tile t'+i+'" data-go="'+t[0]+'">'+nb(badge(t[0]))+'<div class="ti">'+t[3]+'</div><div><b>'+t[1]+'</b><span class="s">'+t[2]+'</span></div></button>' }).join('')+'</div>';
  if(r!=='parent') h+='<div style="margin-top:18px">'+C.L.installBox()+'</div>';
  h+=foot(r!=='parent');
@@ -128,6 +129,7 @@ function summary(){
  }
  // 원장·지점장·관리자
  var br=S.over||[], h='';
+ if(r==='desk') return deskToday();
  if(r==='admin'&&br.length>1) h+='<div class="seg">'+['all'].concat(br.map(function(b){return b.id})).map(function(id){ var b=br.filter(function(x){return x.id===id})[0]; return '<button class="sm'+(S.branch===id?' on':'')+'" data-br="'+esc(id)+'">'+(id==='all'?'전체 지점':esc(b.name))+'</button>' }).join('')+'</div>';
  var stu=sum('students'), att=attRate(), pend=sum('pending'), open=(S.sreq||[]).filter(function(x){return x.status==='접수'}).length+sum('consults');
  if(r!=='desk'){
@@ -146,21 +148,28 @@ function summary(){
    (r==='desk'?'<button class="kpi" data-hk="att"><b>'+(att==null?'—':att+'%')+(att==null?'':S.hk==='att'?' ▴':' ▾')+'</b><span>이번 주 출석률</span></button>':'<button class="kpi" data-go="over"><b>'+(att==null?'—':att+'%')+'</b><span>이번 주 출석률</span></button>')+
    '<button class="kpi" data-go="approve"><b>'+pend+'건</b><span>가입 승인 대기</span></button>'+
    (r==='desk'?'<button class="kpi" data-hk="req"><b>'+open+'건'+(open?S.hk==='req'?' ▴':' ▾':'')+'</b><span>처리 전 상담·요청</span></button>':'<button class="kpi" data-go="sreq"><b>'+open+'건</b><span>처리 전 상담·요청</span></button>')+
-   (r!=='desk'?'<button class="kpi" data-go="over"><b>'+sum('paused')+'명</b><span>휴원</span></button>':'')+'</div>'+(r==='desk'?deskPanel(br):'');
+   (r!=='desk'?'<button class="kpi" data-go="over"><b>'+sum('paused')+'명</b><span>휴원</span></button>':'')+'</div>';
  return h;
 }
-function deskPanel(br){
- var pn='background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin:-4px 0 14px', row='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:15px';
- if(S.hk==='att'){ var tot=0,pre=0; br.forEach(function(b){ var a=b.att_week||{}; pre+=a.present||0; tot+=a.total||0 });
-  var id=(br[0]||{}).id, rows=(S.absData||{})[id];
-  return '<div style="'+pn+'"><div style="padding:9px 0;font-size:15px"><b>출석 '+pre+' / 결석·기타 '+Math.max(0,tot-pre)+' / 전체 '+tot+'회</b><br><span class="sub">최근 7일 기준 · 보강으로 대체 출석한 학생도 원래 수업일에는 결석으로 잡힙니다</span></div>'+
-   (!rows?'<div style="'+row+'"><span class="sub">불러오는 중…</span></div>':!rows.length?'<div style="'+row+'"><span class="sub">출석·지각이 아닌 기록이 없습니다.</span></div>':rows.map(function(x){
-    return '<div style="'+row+'"><span><b>'+esc(x.student)+'</b>'+(x.grade?' <span class="sub">('+esc(x.grade)+')</span>':'')+'<br><span class="sub">'+esc(x.class||'')+(x.teacher?' · '+esc(x.teacher):'')+'</span></span><span style="text-align:right;white-space:nowrap"><span class="tag warn">'+esc(ABSL[x.status]||x.status)+'</span><br><span class="sub">'+esc(md(String(x.day).slice(0,10)))+'</span></span></div>' }).join(''))+'</div>' }
- if(S.hk==='req'){ var L=(S.sreq||[]).filter(function(x){return x.status==='접수'}), cn=sum('consults');
-  return '<div style="'+pn+'">'+(L.length?L.map(function(x){ var ph=String(x.phone||'').replace(/[^0-9]/g,'');
-    return '<div style="'+row+'"><span><b>'+esc(x.kind)+' · '+esc(x.child)+'</b>'+(x.grade?' <span class="sub">('+esc(x.grade)+')</span>':'')+'<br><span class="sub">'+esc(x.parent||'학부모')+(x.phone?' · '+phone(x.phone):' · 번호 없음')+' · '+ago(x.created_at)+'</span></span>'+(ph?'<a class="sm on" href="tel:'+ph+'">전화</a>':'')+'</div>' }).join(''):'<div style="padding:9px 0"><span class="sub">앱으로 접수된 요청은 없습니다.</span></div>')+
-   (cn?'<div style="'+row+'"><span class="sub">홈페이지 상담·대기 '+cn+'건은 「상담·요청」 화면에서 확인합니다</span><button type="button" class="sm" data-go="sreq">열기 ›</button></div>':'<div style="'+row+'"><button type="button" class="sm" data-go="sreq" style="margin-left:auto">상담·요청 화면 ›</button></div>')+'</div>' }
- return '' }
+function deskToday(){
+ var d=S.dt, n=function(v){ return (v||0).toLocaleString('ko-KR') }, K=S.hk;
+ var row='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:16px;width:100%;box-sizing:border-box';
+ var ap=(S.sreq||[]).filter(function(x){return x.status==='접수'}), cn=sum('consults'), pend=sum('pending');
+ var ab=d&&d.absent||[], up=d&&d.unpaid||[], nreq=ap.length+cn;
+ function line(key,label,cnt,go){ var z=!cnt; return '<button type="button" '+(go?'data-go="'+go+'"':'data-hk="'+key+'"')+' style="all:unset;cursor:pointer;'+row+(z?';opacity:.45':'')+'"><span>'+label+'</span><b style="font-family:\'Noto Serif KR\',serif;font-size:22px;color:#5F3D66">'+cnt+(cnt?(K===key?' ▴':' ›'):'')+'</b></button>' }
+ function who(x,sub){ var ph=String(x.phone||'').replace(/[^0-9]/g,''); return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)"><span style="font-size:15px"><b>'+esc(x.name||x.child)+'</b>'+(x.grade?' <span class="sub">'+esc(x.grade)+'</span>':'')+'<br><span class="sub">'+sub+'</span></span>'+(ph?'<a class="sm on" href="tel:'+ph+'" style="white-space:nowrap">전화</a>':'<span class="sub">번호 없음</span>')+'</div>' }
+ var pn='';
+ if(K==='abs') pn=ab.map(function(x){ return who(x,esc(x.class||'')+(x.starts?' · '+esc(String(x.starts).slice(0,5)):'')) }).join('');
+ if(K==='req') pn=ap.map(function(x){ return who({name:x.kind+' · '+x.child,grade:x.grade,phone:x.phone},esc(x.parent||'학부모')+(x.phone?' · '+phone(x.phone):'')+' · '+ago(x.created_at)) }).join('')+(cn?'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><span class="sub">홈페이지 상담·대기 '+cn+'건</span><button type="button" class="sm" data-go="sreq">열기 ›</button></div>':'')+(!ap.length&&!cn?'<p class="sub" style="margin:8px 0">없습니다.</p>':'');
+ if(K==='unp'){ var ld=String(d&&d.loaded||'').slice(0,10), td=String(d&&d.today||'').slice(0,10), st=null; if(ld&&td) st=Math.round((Date.UTC(+td.slice(0,4),+td.slice(5,7)-1,+td.slice(8,10))-Date.UTC(+ld.slice(0,4),+ld.slice(5,7)-1,+ld.slice(8,10)))/86400000);
+  pn=up.map(function(x){ return who(x,esc(x.months||'')+' · <b style="color:#b3261e">'+n(x.total)+'원</b>'+(x.status&&x.status!=='재원'?' · '+esc(x.status):'')) }).join('')+'<p class="sub" style="margin:8px 0 2px'+(st!=null&&st>=3?';color:#8E1F1F;font-weight:700':'')+'">자료 기준일 '+esc(ld.slice(5).replace('-','/'))+(st!=null?' · '+st+'일 전':'')+(st!=null&&st>=3?' · 최신이 아닐 수 있습니다':'')+'</p>' }
+ var tot=up.reduce(function(a,x){return a+(x.total||0)},0);
+ return '<div class="card" style="padding:6px 18px 10px"><h3 style="margin:12px 0 2px">오늘 처리할 것</h3>'+
+  (!d?'<p class="sub" style="margin:10px 0">불러오는 중…</p>':d.err?'<p class="sub" style="margin:10px 0">결석·미납을 불러오지 못했습니다. 아래로 당겨 새로고침해 주세요.</p>':'')+
+  line('abs','오늘 결석',ab.length)+(K==='abs'?pn:'')+
+  line('req','상담·요청',nreq)+(K==='req'?pn:'')+
+  line('apv','가입 승인',pend,pend?'approve':'')+
+  line('unp','미납 '+(up.length?'<span class="sub" style="font-size:13px">'+n(tot)+'원</span>':''),up.length)+(K==='unp'?pn:'')+'</div>' }
 function attRate(){ var p=0,t=0; (S.over||[]).forEach(function(b){ if(S.branch!=='all'&&b.id!==S.branch) return; p+=(b.att_week&&b.att_week.present)||0; t+=(b.att_week&&b.att_week.total)||0 }); return t?Math.round(p/t*100):null }
 function chips(){ var k=S.kids||[]; if(k.length<2) return ''; return '<div class="seg">'+k.map(function(x,i){return '<button class="sm'+(i===S.kid?' on':'')+'" data-kid="'+i+'">'+esc(x.name)+'</button>'}).join('')+'</div>' }
 
@@ -1363,6 +1372,7 @@ function load(){
  if((r==='parent'||r==='teacher'||r==='admin')&&!pv) jobs.push(loadAsg()); else S.asg=S.asg||[];
  if(r!=='parent') jobs.push(loadMb());
  if(r==='admin'&&!pv) jobs.push(rpc('admin_enroll_breakdown').then(function(x){S.eb=x}).catch(function(){}));
+ if(r==='desk') jobs.push(rpc('desk_today').then(function(x){S.dt=x||{}}).catch(function(){S.dt={err:1}}));
  if(r==='admin'||r==='manager'||r==='desk') jobs.push(rpc('branch_overview').then(function(d){S.over=d||[]}).catch(function(){S.over=[]}));
  return Promise.all(jobs);
 }
@@ -1398,7 +1408,7 @@ function onClick(e){
    if(!S.pausedData) S.pausedData={}; if(!S.pausedData[pid]){ rpc('branch_paused_students',{p_branch:pid}).then(function(x){ S.pausedData[pid]=x||[]; render() }).catch(function(){ toast('불러오지 못했습니다'); S.pausedOpen=null; render() }) }
    return }
  if(d.eball){ S.ebAll=!S.ebAll; render(); return }
- if(d.hk){ S.hk=S.hk===d.hk?null:d.hk; render(); if(S.hk==='att'){ var hid=((S.over||[])[0]||{}).id; if(hid){ if(!S.absData) S.absData={}; if(!S.absData[hid]) rpc('branch_week_absences',{p_branch:hid}).then(function(x){ S.absData[hid]=x||[]; render() }).catch(function(){ S.absData[hid]=[]; render() }) } } return }
+ if(d.hk){ S.hk=S.hk===d.hk?null:d.hk; render(); return }
   if(d.egrp){ S.egOpen=S.egOpen===d.egrp?null:d.egrp; render(); return }
  if(d.grp){ var gk=d.grp; if(S.grpOpen===gk){ S.grpOpen=null; render(); return } S.grpOpen=gk; render();
    if(!S.grpData) S.grpData={}; if(!S.grpData[gk]){ rpc('admin_ops_group',{p_kind:gk}).then(function(x){ S.grpData[gk]=x||[]; render() }).catch(function(){ toast('불러오지 못했습니다'); S.grpOpen=null; render() }) }
