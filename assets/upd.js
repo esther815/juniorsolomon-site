@@ -1,7 +1,7 @@
 /* 새 소식(업데이트) 알림: 금색 왕관이 반짝이며 떠 있고, 위 말풍선에 무엇이 바뀌었는지 설명이 나옵니다. 누르면 폭죽이 터진 뒤 새로 고침됩니다.
    원장님이 앱을 고칠 때마다 /version.json 의 v 값이 바뀌고, 그러면 모두의 앱에 하트가 뜹니다. */
 (function(){
- var KEY='js_ver_seen', cur=null, busy=false;
+ var KEY='js_ver_seen', cur=null, busy=false, role=null, pend=null;
  function get(){ try{return localStorage.getItem(KEY)}catch(e){return null} }
  function set(v){ try{localStorage.setItem(KEY,v)}catch(e){} }
  function css(){ if(document.getElementById('updCss')) return; var s=document.createElement('style'); s.id='updCss';
@@ -34,7 +34,24 @@
    P=P.filter(function(p){return p.l>0}); if(Date.now()-t0<3300) requestAnimationFrame(f) })();
   if(cur) set(cur);
   setTimeout(function(){ location.replace(location.pathname+'?r='+Date.now()) },3400) }
- function check(){ fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){ if(!j||!j.v) return; cur=j.v; var s=get(); if(!s){ set(cur); return } if(s!==cur) show(j.note) }).catch(function(){}) }
+ function check(){ fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){ if(!j||!j.v) return; cur=j.v; var s=get(); if(!s){ set(cur); return } if(s!==cur){ pend=j; tryShow() } }).catch(function(){}) }
+
+ /* 업데이트 안내 창: 강사·지점장·원장에게만 띄운다. 학부모에게는 보내지 않는다(조용히 최신 화면으로만 열린다). */
+ function tryShow(){ if(!pend||role===null) return; var j=pend;
+  if(['teacher','manager','admin'].indexOf(role)<0){ pend=null; if(cur) set(cur); return }
+  if(document.getElementById('updModal')) return; pend=null;
+  var d=new Date(Date.now()+9*3600e3), md=(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일';
+  var it=(j.items&&j.items.length?j.items:[]).map(function(x){ return '<li>'+esc(x)+'</li>' }).join('');
+  var o=document.createElement('div'); o.id='updModal'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
+  o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(24,12,28,.55);display:grid;place-items:center;padding:24px';
+  o.innerHTML='<div style="width:100%;max-width:380px;background:#FBF8F2;border:1px solid #E6D6B0;border-radius:14px;padding:24px 22px 20px;box-shadow:0 24px 60px rgba(40,20,48,.4);font-family:\'Noto Sans KR\',system-ui,sans-serif;color:#231A26">'+
+   '<div style="font:600 21px/1.4 \'Noto Serif KR\',serif;letter-spacing:-.4px">업데이트되었습니다</div>'+
+   '<div style="font-size:13px;color:#8A7F8E;margin-top:6px">'+md+' · '+esc(j.note||'앱이 새로워졌습니다')+'</div>'+
+   (it?'<ul style="margin:16px 0 0;padding-left:18px;font-size:14.5px;line-height:1.75">'+it+'</ul>':'')+
+   '<button type="button" id="updOk" style="margin-top:20px;min-height:44px;padding:0 28px;border:0;border-radius:999px;background:#3E2843;color:#fff;font:700 15px inherit">확인</button></div>';
+  document.body.appendChild(o);
+  o.querySelector('#updOk').onclick=function(){ if(cur) set(cur); o.remove(); location.replace(location.pathname+'?r='+Date.now()) } }
+ window.__updRole=function(r){ role=r||null; tryShow() };
  window.__updBoom=boom;
  check(); document.addEventListener('visibilitychange',function(){ if(!document.hidden) check() }); setInterval(check,300000);
 })();

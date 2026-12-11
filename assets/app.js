@@ -1501,6 +1501,7 @@ var VIEWS={note:vNote,talk:vTalk,special:vSpecial,today:vToday,notice:vNotice,ti
  me:function(){return '<h2>반별·출석부</h2>'+stuSearch()+'<div class="legacy"><div id="me"></div></div>'}};
 
 function render(){
+ try{ if(window.__updRole&&C&&C.real) window.__updRole(C.real) }catch(e){}
  var v=$('#aView'), back=$('#aBack');
  if(C.role==='parent'&&S.tab&&S.tab!=='special'&&tilesFor0('parent').map(function(t){return t[0]}).indexOf(S.tab)<0) S.tab=null;
  $('#aRole').textContent=S.tab?TITLE[S.tab]:LABEL[C.role]; $('#aRole').className=S.tab?'ko':'';
