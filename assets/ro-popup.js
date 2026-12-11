@@ -1,5 +1,6 @@
 /* 리딩오션 동부이촌점 팝업 — 첫 화면, 2027-02-26까지. 시안 v1(2026-11-25 원장 컨펌) */
 (function(){
+ if(window.JS_HOME_ONLY)return; /* 홈페이지 팝업 하나만 띄우는 기간에는 쉼 (assets/site-data.js homePopup) */
  var END=new Date('2027-02-26T23:59:59+09:00');if(new Date()>END)return;
  var KEY='ro_pop_hide_'+new Date().toISOString().slice(0,10);
  try{if(localStorage.getItem(KEY))return}catch(e){}
