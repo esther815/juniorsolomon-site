@@ -348,3 +348,13 @@ body.ptab-on #app .app{padding-bottom:100px}
 #app .pcls b{font-weight:600}#app .pcls small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 #app .pst{margin-left:auto;font-size:12px;padding:5px 11px;border-radius:99px;font-weight:500;background:#F1EFF2;color:#7C7480;white-space:nowrap}
 #app .pst.o{background:#EAF4EE;color:var(--ok)}#app .pst.w{background:#FAEDE7;color:var(--warn)}
+
+#app .pnews a{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:16px;border-top:1px solid var(--line);font-size:15px;cursor:pointer;min-height:54px}
+#app .pnews a b{font-weight:600}#app .pnews a span{margin-left:auto;color:var(--mute);font-size:13px;text-align:right}#app .pnews a em{font-style:normal;color:var(--mute)}
+#app .pdot.off{background:#E7E1EA}
+
+#app .pq button{position:relative}
+#app .pq .qd{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#E8C443;border:2px solid #fff}
+
+#app .palt{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:14px 0 0;padding:14px 18px;border-radius:20px;background:var(--lav-l);border:1px solid #E6DAEC;color:var(--purple);cursor:pointer}
+#app .palt b{font-size:15px;font-weight:700;white-space:nowrap}#app .palt span{font-size:12.5px;color:var(--mute);text-align:right}
