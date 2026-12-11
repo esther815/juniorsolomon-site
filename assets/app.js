@@ -1495,7 +1495,7 @@ function render(){
  $('#aRole').textContent=S.tab?TITLE[S.tab]:LABEL[C.role]; $('#aRole').className=S.tab?'ko':'';
  back.hidden=!S.tab;
  v.innerHTML=pvBanner()+(S.tab?(VIEWS[S.tab]||home)():home());
- var pt=(C.role==='parent'&&pAccess()==='open')||C.role!=='parent'; document.body.classList.toggle('ptab-on',pt); if(pt) v.insertAdjacentHTML('beforeend',parentTabs());
+ var pt=(C.role==='parent'&&pAccess()==='open')||C.role!=='parent'; document.body.classList.toggle('ptab-on',pt); document.body.classList.toggle('aes',['admin','desk','manager'].indexOf(C.role)>=0&&!S.tab); if(pt) v.insertAdjacentHTML('beforeend',parentTabs());
  after();
 }
 function after(){
