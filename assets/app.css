@@ -384,3 +384,26 @@ body.aes #app .pnews{border-radius:6px;border:1px solid #E6D6B0;box-shadow:none}
 body.aes #app .pnews button,body.aes #app .pnews a{border-top-color:#EFE7DC}
 body.aes #app .palt{border-radius:6px;background:#fff;border-color:#E6D6B0}
 body.aes #app .ptab{background:rgba(251,248,242,.96);border-top:1px solid #E6D6B0}
+
+/* 공지 이미지 썸네일 — A4 세로 포스터가 잘리지 않게 전체를 보임 */
+#app .ncard.hasimg{display:flex;gap:14px;align-items:flex-start}
+#app .ncard .nmain{flex:1;min-width:0}
+#app .ncard .nthumb{all:unset;box-sizing:border-box;flex:none;width:74px;aspect-ratio:210/297;border-radius:6px;overflow:hidden;border:1px solid #E6D6B0;background:#fff;box-shadow:0 4px 12px rgba(62,40,67,.14);cursor:pointer}
+#app .ncard .nthumb img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+#app .ncard.hasimg .nb2{font-size:14px;line-height:1.7}
+
+/* 안쪽 화면(눌러서 들어간 페이지) — 첫 화면과 같은 종이·금 헤어라인 판, 2026-12-11 */
+body.sub{background:#FBF8F2}
+body.sub::before{content:"";position:fixed;inset:8px;border:1px solid #E6D6B0;pointer-events:none;z-index:1}
+body.sub #app .app{background:#FBF8F2}
+body.sub #app h2{font-size:24px;padding-bottom:10px;border-bottom:1px solid #E6D6B0;margin-bottom:18px}
+body.sub #app .card,body.sub #app .ncard{background:#fff;border:1px solid #E6D6B0;border-radius:6px;box-shadow:none}
+body.sub #app .ncard.new{background:linear-gradient(135deg,#FFFBEA,#fff 60%);border-color:#E6D6B0}
+body.sub #app .card.hl{background:linear-gradient(160deg,#4B2F54,#3E2843 60%,#2F1C34);border:0;color:#fff;box-shadow:0 14px 30px -16px rgba(62,40,67,.6)}
+body.sub #app .card.hl .sub{color:#E6D6B0}
+body.sub #app .card h3{font-family:"Noto Serif KR",serif;font-weight:600}
+body.sub #app .list>div{border-color:#EFE7DC}
+body.sub #app .btn{border-radius:6px}
+body.sub #app .seg .sm,body.sub #app .sm{border-radius:6px}
+body.sub #app .ptab{background:rgba(251,248,242,.96);border-top:1px solid #E6D6B0}
+body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;border-color:#E6D6B0;box-shadow:none}

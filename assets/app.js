@@ -202,13 +202,13 @@ function summary(){
  var stu=sum('students'), att=attRate(), pend=sum('pending'), open=(S.sreq||[]).filter(function(x){return x.status==='접수'}).length+sum('consults');
  if(r!=='desk'){
   var goal=S.branch==='all'?br.reduce(function(a,b){return a+(GOAL[b.id]||0)},0):(GOAL[S.branch]||0);
-  var EB=(r==='admin'&&S.eb&&S.eb.groups)?S.eb:null;
+  var EB=((r==='admin'||r==='manager')&&S.eb&&S.eb.groups)?S.eb:null;
   if(EB&&goal){ var nonreg=EB.all-EB.regular-EB.none.length;
    var SH=!!S.ebAll, big=function(v){ return SH?v:'•••' };
    h+='<div class="card hl"><p class="sub">정규 재원생 · 2027년 10월 목표 대비</p>'+
      '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+big(EB.regular)+'명</b><span class="sub">목표 '+(SH?goal:'•••')+'명</span></div>'+(SH?'<div class="bar"><i style="width:'+Math.min(100,Math.round(EB.regular/goal*100))+'%"></i></div>':'')+
      (SH?'<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px">'+[['정규 재원',EB.regular+'명',1],['특강·리딩오션·PL',nonreg+'명'],['반 배정 없음',EB.none.length+'명'],['메이크에듀 재원 전체',EB.all+'명',1]].map(function(x){ return '<div class="row" style="padding:5px 0;font-size:16px'+(x[2]?';font-weight:700':'')+'"><span>'+x[0]+'</span><span>'+x[1]+'</span></div>' }).join('')+'</div>':'')+
-     '<div class="acts2" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="sm" data-go="ops" style="flex:1">반별 명단 보기 ›</button><button type="button" class="sm" data-eball="1" style="flex:1">'+(SH?'숫자 가리기':'숫자 보기')+'</button></div></div>'; }
+     '<div class="acts2" style="display:flex;gap:8px;margin-top:12px">'+(r==='admin'?'<button type="button" class="sm" data-go="ops" style="flex:1">반별 명단 보기 ›</button>':'')+'<button type="button" class="sm" data-eball="1" style="flex:1">'+(SH?'숫자 가리기':'숫자 보기')+'</button></div></div>'; }
   else h+='<div class="card hl"><p class="sub">재원생'+(S.branch==='all'?(br.length>1?' · 전체 '+br.length+'개 지점':''):' · '+esc((br.filter(function(b){return b.id===S.branch})[0]||{}).name))+(goal?' · 2027년 10월 목표 대비':'')+'</p>'+
      '<div class="row" style="margin-top:4px"><b class="big" style="font-size:30px">'+(MHID()?'•••':stu)+'명</b>'+(goal?'<span class="sub">목표 '+(MHID()?'•••':goal)+'명</span>':'')+'</div>'+(goal&&!MHID()?'<div class="bar"><i style="width:'+Math.min(100,Math.round(stu/goal*100))+'%"></i></div>':'')+
      (r==='manager'?'<div class="acts2" style="margin-top:12px"><button type="button" class="sm" data-eball="1" style="width:100%">'+(S.ebAll?'숫자 가리기':'숫자 보기')+'</button></div>':'')+'</div>';
@@ -475,14 +475,14 @@ function vNotice(){
    (C.role==='admin'&&br.length>1?'<label class="l">지점</label><select name="br"><option value="">전 지점</option>'+br.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>'}).join('')+'</select>':'')+
    '<label class="l">제목</label><input name="t" maxlength="80" required>'+
    '<label class="l">내용</label><textarea name="b" maxlength="3000" style="min-height:140px"></textarea>'+
-   '<label class="chk2"><input type="checkbox" name="pin"> 맨 위에 고정</label>'+
+   '<label class="l">이미지 (선택 · 포스터는 세로 A4 권장)</label><input type="file" name="img" accept="image/*">'+'<label class="chk2"><input type="checkbox" name="pin"> 맨 위에 고정</label>'+
    '<div style="margin-top:16px"><button class="btn">올리기</button></div></form></div>';
  }
  h+=evCards(); var L=S.notices||[];
  if(!L.length) return h+'<div class="card"><p class="sub">아직 공지가 없습니다.</p></div>';
  var AUD={parents:'학부모',staff:'강사·직원',all:'모두'};
- h+=L.map(function(n){ return '<div class="ncard'+(n.read?'':' new')+'"><div class="nt"><b>'+(n.read?'':'<span class="ndot"></span>')+(n.pinned?'📌 ':'')+esc(n.title)+'</b><span class="sub" style="flex:none">'+ago(n.created_at)+'</span></div>'+
-   (n.body?'<div class="nb2">'+esc(n.body)+'</div>':'')+
+ h+=L.map(function(n){ var im=n.image?nImgUrl(n.image):''; return '<div class="ncard'+(n.read?'':' new')+(im?' hasimg':'')+'">'+(im?'<button type="button" class="nthumb" data-nimg="'+esc(n.image)+'" aria-label="이미지 크게 보기"><img src="'+esc(im)+'" alt="" loading="lazy"></button><div class="nmain">':'')+'<div class="nt"><b>'+(n.read?'':'<span class="ndot"></span>')+(n.pinned?'📌 ':'')+esc(n.title)+'</b><span class="sub" style="flex:none">'+ago(n.created_at)+'</span></div>'+
+   (n.body?'<div class="nb2">'+esc(n.body)+'</div>':'')+(im?'</div>':'')+
    (staff?'<div class="row" style="margin-top:12px"><span class="sub">'+esc(AUD[n.audience]||'')+' · '+esc(n.branch)+' · '+esc(n.author||'')+'</span><button class="sm" data-delnotice="'+n.id+'">지우기</button></div>':'')+'</div>' }).join('');
  return h;
 }
@@ -1146,6 +1146,17 @@ function evCards(){
  return '<p class="hello" style="margin:4px 0 10px">Events</p>'+E.map(function(e){ return '<a class="card evc" role="button" tabindex="0" data-ev="'+esc(e.id)+'" style="cursor:pointer"><img src="/'+esc(e.img)+'" alt="'+esc(e.alt)+'" loading="lazy"><span class="sub">~ '+md(e.until)+'까지 · 포스터 보기 ›</span></a>' }).join('')+'<p class="hello" style="margin:18px 0 10px">Notices</p>';
 }
 /* 공지 이벤트 포스터를 앱 안에서 바로 열기 (홈페이지로 나가지 않음) */
+function nImgUrl(path){ try{ return C.sb.storage.from('notice-img').getPublicUrl(path).data.publicUrl }catch(e){ return '' } }
+function openNImg(path){
+ var el=document.createElement('div');
+ el.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(24,12,28,.93);overflow:auto;-webkit-overflow-scrolling:touch;padding:56px 12px 28px';
+ el.innerHTML='<button type="button" class="evx" aria-label="닫기" style="position:fixed;top:12px;right:12px;z-index:1;min-height:44px;padding:0 16px;border:none;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700">닫기 ✕</button><div style="max-width:560px;margin:0 auto"><img src="'+esc(nImgUrl(path))+'" alt="" style="display:block;width:100%;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)"></div>';
+ function close(){ el.remove(); document.removeEventListener('keydown',onKey) }
+ function onKey(ev){ if(ev.key==='Escape') close() }
+ el.addEventListener('click',function(ev){ if(ev.target===el||ev.target.closest('.evx')) close() });
+ document.addEventListener('keydown',onKey);
+ (document.getElementById('app')||document.body).appendChild(el);
+}
 function openEvent(id){
  var E=events(), e=null; for(var i=0;i<E.length;i++){ if(E[i].id===id){ e=E[i]; break } } if(!e) return;
  var imgs=(e.imgs&&e.imgs.length)?e.imgs:[e.img];
@@ -1495,7 +1506,7 @@ function render(){
  $('#aRole').textContent=S.tab?TITLE[S.tab]:LABEL[C.role]; $('#aRole').className=S.tab?'ko':'';
  back.hidden=!S.tab;
  v.innerHTML=pvBanner()+(S.tab?(VIEWS[S.tab]||home)():home());
- var pt=(C.role==='parent'&&pAccess()==='open')||C.role!=='parent'; document.body.classList.toggle('ptab-on',pt); document.body.classList.toggle('aes',['admin','desk','manager'].indexOf(C.role)>=0&&!S.tab); if(pt) v.insertAdjacentHTML('beforeend',parentTabs());
+ var pt=(C.role==='parent'&&pAccess()==='open')||C.role!=='parent'; document.body.classList.toggle('ptab-on',pt); document.body.classList.toggle('aes',['admin','desk','manager'].indexOf(C.role)>=0&&!S.tab); document.body.classList.toggle('sub',!!S.tab); if(pt) v.insertAdjacentHTML('beforeend',parentTabs());
  after();
 }
 function after(){
@@ -1554,7 +1565,7 @@ function load(){
  if((r==='parent'||r==='teacher'||r==='admin'||r==='desk')&&!pv) jobs.push(rpc('chat_unread').then(function(n){S.tkUnread=n||0}).catch(function(){S.tkUnread=0}));
  if((r==='parent'||r==='teacher'||r==='admin')&&!pv) jobs.push(loadAsg()); else S.asg=S.asg||[];
  if(r!=='parent') jobs.push(loadMb());
- if(r==='admin'&&!pv) jobs.push(rpc('admin_enroll_breakdown').then(function(x){S.eb=x}).catch(function(){}));
+ if((r==='admin'||r==='manager')&&!pv) jobs.push(rpc('admin_enroll_breakdown').then(function(x){S.eb=x}).catch(function(){}));
  if(r==='desk'||r==='admin'||r==='manager') jobs.push(rpc('desk_today').then(function(x){S.dt=x||{}}).catch(function(){S.dt={err:1}}));
  if(r==='admin'||r==='manager'||r==='desk') jobs.push(rpc('branch_overview').then(function(d){S.over=d||[]}).catch(function(){S.over=[]}));
  return Promise.all(jobs);
@@ -1562,7 +1573,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-tk],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-tk],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -1583,6 +1594,7 @@ function onClick(e){
    rpc('send_staff_note',{p_kind:S.nk||'수업 이야기',p_body:nv}).then(function(){ S.nbody=''; return rpc('staff_notes_list') }).then(function(x){ S.notes=x||[]; render(); toast('원장님께 보냈습니다') }).catch(function(){ el.disabled=false; toast('보내지 못했습니다. 다시 눌러 주세요.') }); return }
  if(d.nread){ el.disabled=true; rpc('staff_note_read',{p_id:+d.nread}).then(function(){ return rpc('staff_notes_list') }).then(function(x){ S.notes=x||[]; render() }).catch(function(){ el.disabled=false; toast('처리하지 못했습니다') }); return }
  if(d.go){ go(d.go); return }
+ if(d.nimg){ openNImg(d.nimg); return }
  if(d.ev){ openEvent(d.ev); return }
  if(d.asgo){ var q=d.asgo.split('|'); history.pushState({jsTab:'asg',asg:1},'',''); asgOpen({mode:'do',id:+q[0],student:q[1]}); return }
  if(d.asgr){ var q2=d.asgr.split('|'); history.pushState({jsTab:'asg',asg:1},'',''); asgOpen({mode:'review',id:+q2[0],sub:+q2[1]}); return }
@@ -1670,7 +1682,9 @@ function onSubmit(e){
  } else {
   var t=f.t.value.trim(); if(!t) return toast('제목을 적어 주세요.');
   b.disabled=true;
-  rpc('post_notice',{p_title:t,p_body:f.b.value,p_audience:f.aud.value,p_branch:f.br&&f.br.value?f.br.value:null,p_pinned:f.pin.checked})
+  var up=Promise.resolve(null);
+  if(f.img&&f.img.files.length){ up=fileToBlobs([f.img.files[0]],function(){}).then(function(bl){ var path='n/'+Date.now()+'.jpg'; return C.sb.storage.from('notice-img').upload(path,bl[0],{contentType:'image/jpeg',upsert:true}).then(function(r){ if(r.error) throw r.error; return path }) }) }
+  up.then(function(path){ return rpc('post_notice',{p_title:t,p_body:f.b.value,p_audience:f.aud.value,p_branch:f.br&&f.br.value?f.br.value:null,p_pinned:f.pin.checked,p_image:path}) })
    .then(function(){ return rpc('my_notices') }).then(function(x){ S.notices=x||[]; render(); toast('공지를 올렸습니다') })
    .catch(function(){ b.disabled=false; toast('올리지 못했습니다. 다시 눌러 주세요.') });
  }
