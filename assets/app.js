@@ -101,15 +101,40 @@ function home(){
     '<div style="display:flex;align-items:center;gap:8px">'+'<a class="homebtn" href="/?app=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+(r==='parent'&&pAccess()==='closed'?'':'<button class="bell" data-go="'+(r==='parent'?'notice':'feed')+'" aria-label="'+(r==='parent'?'공지 ':'알림 이력 ')+un+'건">'+I.bell+nb(un,true)+'</button>')+'</div></div>';
  if(r==='parent'&&pAccess()==='open'||r==='teacher') h+=dayMsg(r);
  if(r==='admin'||r==='desk'||r==='manager') h+='<div style="margin-top:14px">'+stuSearch()+'</div>';
- h+='<div id="pushSlot"></div><div id="ckSlot"></div>'+(r==='parent'&&pAccess()!=='open'?accCard():summary());
+ h+='<div id="pushSlot"></div><div id="ckSlot"></div>'+(r==='parent'?(pAccess()!=='open'?accCard():parentHome()):summary());
  if(r==='parent'&&!C.pv&&pAccess()==='open'){ var pk=(S.kids||[]).filter(function(x){return x.access==='open'&&x.has_sphone!==true}); var done=false; try{ done=localStorage.getItem('js_sphone_ok')==='1' }catch(e){} if(pk.length&&!done) h=h.replace('<div id="ckSlot"></div>','<div id="ckSlot"></div><div class="card hl" id="spCard"><b style="font-size:16px">자녀 휴대폰 번호를 알려 주세요</b><p class="sub" style="margin:6px 0 10px">학원 공지, 담임 선생님 안내, 지각·결석 때 자녀에게 바로 연락하기 위해 필요합니다. 번호가 없으면 비워 두셔도 됩니다.</p><a class="btn" href="/member.html" style="display:block;text-align:center;padding:12px;border-radius:12px;background:#5F3D66;color:#fff;font-weight:700;text-decoration:none">번호 입력하러 가기</a><p class="sub" style="margin:8px 0 0;font-size:13px">들어간 뒤 「자녀 추가 · 정보 고치기」를 누르시면 됩니다.</p><button type="button" id="spOk" style="margin-top:10px;background:none;border:0;color:#8A8290;text-decoration:underline;font-size:13px;padding:6px 0">이미 알려 드렸어요 (이 카드 숨기기)</button></div>') }
   if(r==='teacher'||r==='admin'){ var fm=fbMissing(); if(fm.length) h+='<button class="card fbwarn" data-go="'+(r==='admin'?'fbw':'fb')+'"><b>⚠️ 피드백이 안 나간 수업 '+fm.length+'개</b><span>'+fm.slice(0,3).map(function(x){return esc(cname(x.class))+' '+md(x.day)}).join(' · ')+(fm.length>3?' 외':'')+'</span></button>' }
  if(r==='desk'){ var DT=tilesFor('desk'), big=['board','note']; h+='<div style="display:grid;gap:10px;margin-top:4px">'+DT.filter(function(t){return big.indexOf(t[0])>=0}).map(function(t){ return '<button type="button" class="card" data-go="'+t[0]+'" style="text-align:left;margin:0;font:inherit;cursor:pointer"><b style="font-size:17px">'+(t[0]==='board'?'빈자리·대기':t[1])+'</b><span class="sub" style="display:block">'+(t[0]==='board'?'학년을 고르면 바로 답할 수 있어요':t[2])+'</span></button>' }).join('')+'</div><details style="margin-top:14px"><summary style="text-align:center;color:var(--mute);font-size:14px;cursor:pointer;list-style:none">더보기 ▾</summary><div class="tiles" style="margin-top:12px">'+DT.filter(function(t){return big.indexOf(t[0])<0&&t[0]!=='approve'}).map(function(t,i){ return '<button class="tile t'+i+'" data-go="'+t[0]+'">'+nb(badge(t[0]))+'<div class="ti">'+t[3]+'</div><div><b>'+t[1]+'</b><span class="s">'+t[2]+'</span></div></button>' }).join('')+'</div></details>'; } else
- h+='<div class="tiles"'+(r==='teacher'&&!C.pv?' id="tTiles" hidden':'')+'>'+tilesFor(r).map(function(t,i){ return '<button class="tile t'+i+'" data-go="'+t[0]+'">'+nb(badge(t[0]))+'<div class="ti">'+t[3]+'</div><div><b>'+t[1]+'</b><span class="s">'+t[2]+'</span></div></button>' }).join('')+'</div>';
+ if(!(r==='parent'&&pAccess()==='open')) h+='<div class="tiles"'+(r==='teacher'&&!C.pv?' id="tTiles" hidden':'')+'>'+tilesFor(r).map(function(t,i){ return '<button class="tile t'+i+'" data-go="'+t[0]+'">'+nb(badge(t[0]))+'<div class="ti">'+t[3]+'</div><div><b>'+t[1]+'</b><span class="s">'+t[2]+'</span></div></button>' }).join('')+'</div>';
  if(r!=='parent') h+='<div style="margin-top:18px">'+C.L.installBox()+'</div>';
  if(!C.pv&&C.real==='admin') h+=pvCard();
  h+=foot(r!=='parent');
  return h;
+}
+
+/* ── 학부모 첫 화면(2026-12-11 개편): 오늘 수업 → 새 소식 → 자주 쓰는 것 → 이번 주 ── */
+function parentHome(){
+ var kids=S.kids||[]; if(!kids.length) return '<div class="card hl"><p class="sub">우리 아이</p><h3 style="font-size:19px;margin:4px 0 0">수업 정보를 준비하고 있습니다</h3></div>';
+ var k=kids[S.kid]||kids[0], st=kidState(k), h=chips();
+ var cl=(k.classes&&k.classes[0])?cname(k.classes[0].name):'';
+ h+='<div class="phero" data-go="today" role="button" tabindex="0"><small>'+esc(k.name)+(k.grade?' · '+esc(k.grade):'')+(cl?' · '+esc(cl):'')+'</small><h3>'+st.head+'</h3>'+(st.sub?'<p>'+st.sub+'</p>':'')+
+   (k.linked&&k.access==='open'?'<span class="ppill" data-go="req">결석·지각 알리기 ›</span>':'')+'</div>';
+ var news=[['fb','수업 피드백','새 이야기',badge('fb')],['asg','과제','새 학습지',badge('asg')],['notice','공지','학원 소식',badge('notice')]].filter(function(x){return x[3]>0});
+ h+='<div class="psec">새로 온 소식<small>'+(news.length?'눌러서 바로 보기':'')+'</small></div>';
+ h+=news.length?'<div class="pnews">'+news.map(function(x){ return '<button type="button" data-go="'+x[0]+'"><i class="pdot"></i><b>'+x[1]+'</b><span>'+x[2]+' '+x[3]+'건</span><em>›</em></button>' }).join('')+'</div>'
+  :'<div class="pnews"><div class="pnone">새로 온 소식이 없습니다</div></div>';
+ h+='<div class="psec">자주 쓰는 것</div><div class="pq">'+[['talk','소통',I.chat],['asg','과제',I.book],['time','시간표',I.cal],['req','보강·상담',I.send],['att','출결 기록',I.check],['today','오늘 우리 아이',I.home]].map(function(x,i){ return '<button type="button" class="q'+i+'" data-go="'+x[0]+'"><i>'+x[2]+'</i>'+x[1]+'</button>' }).join('')+'</div>';
+ // 이번 주(월~토) 출결
+ var t=kst(), w=wd(t.day), mon=addDays(t.day,w===0?-6:1-w), at={}; (k.attendance||[]).forEach(function(a){ at[a.day]=a.status });
+ var sch={}; (k.classes||[]).forEach(function(c){ if(c.weekday!=null) sch[c.weekday]=1 });
+ h+='<div class="psec">이번 주<small data-go="att" style="cursor:pointer">출결 기록 ›</small></div><div class="pweek">';
+ for(var i=0;i<6;i++){ var d=addDays(mon,i), dw=wd(d), ss=at[d], cls=ss?'s-'+stCls(ss):(sch[dw]?'sch':'');
+  h+='<div><span>'+DAYS[dw]+'</span><em class="'+cls+(d===t.day?' today':'')+'">'+(+d.slice(8))+'</em></div>' }
+ return h+'</div>';
+}
+function parentTabs(){
+ var T=[['home','홈',I.home,!S.tab],['fb','피드백',I.note,S.tab==='fb'],['notice','공지',I.bell,S.tab==='notice'],['mine','내 정보',I.me,S.tab==='mine']];
+ return '<nav class="ptab" aria-label="주 메뉴">'+T.map(function(x){ var n=(x[0]==='fb'||x[0]==='notice')?badge(x[0]):0; return '<button type="button" data-go="'+x[0]+'" class="'+(x[3]?'on':'')+'"><i>'+x[2]+(n>0?'<u></u>':'')+'</i>'+x[1]+'</button>' }).join('')+'</nav>';
 }
 function accCard(){
  if(pAccess()==='closed') return '<div class="card hl"><p class="sub">학부모 화면</p><h3 style="font-size:19px;margin:6px 0 4px">퇴원 처리되어 화면을 닫았습니다</h3><p class="sub">다시 등록하시면 이 화면이 바로 다시 열립니다.<br>문의 학원 대표번호 <a class="link" href="tel:01032128123">010-3212-8123</a></p></div>';
@@ -1427,6 +1452,7 @@ function render(){
  $('#aRole').textContent=S.tab?TITLE[S.tab]:LABEL[C.role]; $('#aRole').className=S.tab?'ko':'';
  back.hidden=!S.tab;
  v.innerHTML=pvBanner()+(S.tab?(VIEWS[S.tab]||home)():home());
+ var pt=C.role==='parent'&&pAccess()==='open'; document.body.classList.toggle('ptab-on',pt); if(pt) v.insertAdjacentHTML('beforeend',parentTabs());
  after();
 }
 function after(){
@@ -1465,7 +1491,7 @@ function after(){
 }
 function bindLogout(){ C.L.bindLogout() }
 function loadMb(){ if(C.pv) { S.mb={staff:C.role!=='teacher',slots:[],tickets:[],students:[],classes:[]}; return Promise.resolve() } return rpc('makeup_board').then(function(d){ S.mb=d }).catch(function(){ S.mb=S.mb||null }) }
-function go(t){ S.tkFresh=0; if(t==='talk') S.tk=null; S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
+function go(t){ if(t==='home') t=null; S.tkFresh=0; if(t==='talk') S.tk=null; S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
  if(C.role==='teacher'&&!C.pv){ if(t==='tboard') ckMark('classes'); if(t==='mk') ckMark('makeup') }
  history.pushState({jsTab:t},'',''); render(); window.scrollTo(0,0) }
 
