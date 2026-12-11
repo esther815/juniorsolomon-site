@@ -340,3 +340,11 @@ body.ptab-on #app .app{padding-bottom:100px}
 #app .ptab .on{color:var(--plum);font-weight:700}#app .ptab .on i{opacity:1}
 #app .ptab u{position:absolute;top:-1px;right:-3px;width:9px;height:9px;border-radius:50%;background:#E8C443;border:2px solid #fff}
 @media (min-width:900px){#app .ptab{width:900px}#app .pq{grid-template-columns:repeat(6,1fr)}}
+
+#app .pcls{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+#app .pcls button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}
+#app .pcls button:first-child{border-top:0}
+#app .pcls time{font-family:"Noto Serif KR",serif;font-weight:600;font-size:14px;width:62px;color:var(--purple)}
+#app .pcls b{font-weight:600}#app .pcls small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+#app .pst{margin-left:auto;font-size:12px;padding:5px 11px;border-radius:99px;font-weight:500;background:#F1EFF2;color:#7C7480;white-space:nowrap}
+#app .pst.o{background:#EAF4EE;color:var(--ok)}#app .pst.w{background:#FAEDE7;color:var(--warn)}
