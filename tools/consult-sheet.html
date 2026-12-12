@@ -460,9 +460,10 @@ function showView(v){
   if(v==='free'){const L=sortC(C.filter(c=>(c.cap||0)>(c.n||0)));const tot=L.reduce((a,c)=>a+(c.cap-c.n),0);
     h=`<div class="vh"><h2>빈자리</h2><span>${L.length}개 반 · ${tot}석</span></div>`;
     ['유아','초등 저학년','초등 중학년','초등 고학년','중·고등'].forEach(bn=>{const G=L.filter(c=>c.g.length&&BAND(Math.min(...c.g))===bn);if(G.length)h+=`<div class="grp2"><h3>${bn}</h3>${G.map(rowHTML).join('')}</div>`;});
+    {const SPF=(DATA.sp||[]).map((c,i)=>[c,i]).filter(([c])=>!c.cap||(c.cap>(c.n||0)));if(SPF.length)h+=`<div class="grp2"><h3>방학특강·리딩오션 <small style="font-weight:400;color:#8a8392">정규와 별도 · 임시</small></h3>${SPF.map(([c,i])=>spRow(c,i)).join('')}</div>`;}
     const sp=DATA.spots.filter(o=>!(o.until&&kst.toISOString().slice(0,10)>o.until));
     if(sp.length)h+=`<div class="grp2"><h3>새로 열 수 있는 자리</h3>${sp.map(o=>{const gg=o.hg?o.g:o.g.map(x=>x-(2027-DATA.year));return `<div class="rw" style="cursor:default"><div class="t">${o.d} ${o.s}</div><div class="m">${o.hg?'바른 한글 쓰기':esc(gg.map(lab).join('·'))} · ${esc(tn(o.t))}<small>${o.hg?'7세~초2':'신규 모집'}</small></div><div class="c">0/${o.cap||8}<b class="lf">신규${o.wait?' · 대기 '+o.wait:''}</b></div></div>`;}).join('')}</div>`;
-    if(!L.length)h+='<div class="empty">지금 자리가 남은 반이 없습니다.</div>';}
+    if(!L.length&&!(DATA.sp||[]).some(c=>!c.cap||c.cap>(c.n||0)))h+='<div class="empty">지금 자리가 남은 반이 없습니다.</div>';}
   if(v==='day'){const td=DW[kst.getUTCDay()];if(!dayPick)dayPick=td;
     h=`<div class="vh"><h2>요일별 수업</h2><span>오늘 ${td}요일</span></div><div class="days">${DS.map(d=>`<button data-d="${d}" class="${d===dayPick?'on':''}">${d}</button>`).join('')}</div>`;
     const L=sortC(C.filter(c=>c.d===dayPick));const st=L.reduce((a,c)=>a+(c.n||0),0),cp=L.reduce((a,c)=>a+(c.cap||0),0);
