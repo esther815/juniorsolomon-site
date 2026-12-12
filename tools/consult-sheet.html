@@ -366,8 +366,10 @@ async function load(){
   const WL=((wlb&&wlb.data&&wlb.data.items)||[]).filter(w=>w.status==='대기'||w.status==='연락함');const WLN={};WL.forEach(w=>{if(w.class_id)WLN[w.class_id]=(WLN[w.class_id]||0)+1;});
   if(b.error||!b.data)throw new Error('auth');
   const meta={};(mc.data||[]).forEach(x=>meta[x.me_id]=x);
-  const classes=[],plClasses=[];
+  const classes=[],plClasses=[],spc=[];
+  const rosOf=id=>{const L=[];ENR.filter(e=>e.class_id===id).forEach(e=>{const si=SI[e.student_id];if(si)L.push({id:si.me_id,n:si.name,sc:si.school,g:si.grade,st:si.status});});L.sort((a,b)=>String(a.n).localeCompare(String(b.n),'ko'));return L;};
   b.data.forEach(x=>{if(PLRE.test(x.name)){plClasses.push({name:x.name,t:x.teacher,n:x.n||0,cap:x.cap||0});return;}
+    if(/특강|리딩오션/.test(x.name)&&!/^\[내신\]/.test(x.name)){spc.push({name:x.name,t:x.teacher,n:x.n||0,cap:x.cap||0,wait:WLN[x.name]||0,ros:rosOf(x.me_id)});return;}
     if(SKIP.some(r=>r.test(x.name)))return;const mt=meta[x.me_id];if(!mt||mt.weekday==null||!mt.starts)return;
     let g=null;OVR.forEach(([r,v])=>{if(r.test(x.name))g=v;});
     if(!g)g=nameG(x.name);if(!g){const r=rng(mt.target);g=r.length===2&&r[0]!=null?Array.from({length:r[1]-r[0]+1},(_,i)=>r[0]+i):[];}
@@ -381,7 +383,7 @@ async function load(){
   if(pre)notes[2]=['월·수 17:00 반은 2027년 3월부터 담임이 새 강사로 바뀝니다(미정). 신규생에게 안내할지 판단하세요.'];
   const n=kst;const asof=`${n.getUTCFullYear()}년 ${n.getUTCMonth()+1}월 ${n.getUTCDate()}일`;
   plClasses.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
-  DATA={year:ay,asof,label:`${ay}학년도 기준`,classes,spots,notes,pl:plClasses,waits:WL.map(w=>({child:w.child||'',grade:w.grade||'',cls:w.class_name||w.class_label||'',src:w.source||'',st:w.status,at:(w.created_at||'').slice(0,10),memo:w.memo||''})),wcap:(wlb&&wlb.data&&wlb.data.cap)||3};
+  DATA={year:ay,asof,label:`${ay}학년도 기준`,classes,spots,notes,pl:plClasses,sp:spc.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')),waits:WL.map(w=>({child:w.child||'',grade:w.grade||'',cls:w.class_name||w.class_label||'',src:w.source||'',st:w.status,at:(w.created_at||'').slice(0,10),memo:w.memo||''})),wcap:(wlb&&wlb.data&&wlb.data.cap)||3};
   let last='';try{const u=await SB.from('me_students').select('updated_at').order('updated_at',{ascending:false}).limit(1);if(u.data&&u.data[0]){const t=new Date(new Date(u.data[0].updated_at).getTime()+9*3600e3);last=` · 메이크에듀 마지막 변경 ${t.getUTCMonth()+1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2,'0')}:${String(t.getUTCMinutes()).padStart(2,'0')}`;}}catch(e){}
   document.getElementById('data').textContent='반 현황: 열 때마다 새로 불러옴 ('+asof+' '+String(n.getUTCHours()).padStart(2,'0')+':'+String(n.getUTCMinutes()).padStart(2,'0')+')'+last;
 }
@@ -442,8 +444,10 @@ const tn=t=>!t?'미정':t==='장화연'?'원장':t;
 const DS=['월','화','수','목','금','토','일'];
 function rowHTML(c){const left=Math.max(0,(c.cap||0)-(c.n||0));const hy=(c.ros||[]).filter(p=>p.st==='휴원').length;
   return `<div class="rw" data-k="${c.d}|${c.s}|${esc(c.name||'')}"><div class="t">${c.d} ${c.s}</div><div class="m">${esc(gl(c))} · ${tl(c.t)}<small>${esc(c.name||'')}</small></div><div class="c">${c.n}/${c.cap||'?'}${hy?` <small>(휴원 ${hy})</small>`:''}<b class="${left?'lf':'fl'}">${left?left+'석 남음':'마감'}${c.wait?' · 대기 '+c.wait:''}</b></div></div>`;}
+const spRow=(c,i)=>{const left=Math.max(0,(c.cap||0)-(c.n||0));const hy=(c.ros||[]).filter(p=>p.st==='휴원').length;
+  return `<div class="rw" data-sp="${i}"><div class="m" style="flex:1">${esc(String(c.name).replace('[2027 겨울방학 특강] ','').replace('[2027 겨울 방학 특강] ',''))}<small>${tl(c.t)}</small></div><div class="c">${c.n}/${c.cap||'?'}${hy?` <small>(휴원 ${hy})</small>`:''}<b class="${left?'lf':'fl'}">${c.cap?(left?left+'석 남음':'마감'):'정원 미입력'}${c.wait?' · 대기 '+c.wait:''}</b></div></div>`;};
 function bindRows(el){el.querySelectorAll('.rw').forEach(r=>r.onclick=()=>{const nx=r.nextElementSibling;if(nx&&nx.classList.contains('rl')){nx.remove();return;}
-  const c=DATA.classes.find(x=>`${x.d}|${x.s}|${esc(x.name||'')}`===r.dataset.k);const L=(c&&c.ros)||[];const d=document.createElement('div');d.className='rl';
+  const c=r.dataset.sp!=null?(DATA.sp||[])[+r.dataset.sp]:DATA.classes.find(x=>`${x.d}|${x.s}|${esc(x.name||'')}`===r.dataset.k);const L=(c&&c.ros)||[];const d=document.createElement('div');d.className='rl';
   d.innerHTML=L.length?L.map((p,i)=>`${i+1}. <b>${sl(p)}</b> · ${esc(p.sc||'학교 미입력')} · ${esc(String(p.g||'').replace('유치원',''))}${p.st==='휴원'?'<em>휴원</em>':''}`).join('<br>'):'등록된 학생이 없습니다.';r.after(d);});}
 const sortC=a=>a.slice().sort((x,y)=>DS.indexOf(x.d)-DS.indexOf(y.d)||x.s.localeCompare(y.s));
 let dayPick=null;
@@ -479,6 +483,7 @@ function showView(v){
   if(v==='all'){const L=sortC(C);const st=L.reduce((a,c)=>a+(c.n||0),0);
     h=`<div class="vh"><h2>전체 반</h2><span>${L.length}개 반${ADM?' · '+st+'명(정규)':''}</span></div>`;
     DS.forEach(d=>{const G=L.filter(c=>c.d===d);if(G.length)h+=`<div class="grp2"><h3>${d}요일${ADM?' · '+G.reduce((a,c)=>a+(c.n||0),0)+'명':''}</h3>${G.map(rowHTML).join('')}</div>`;});
+    {const SP=DATA.sp||[];if(SP.length)h+=`<div class="grp2"><h3>방학특강·리딩오션${ADM?' · '+SP.reduce((a,c)=>a+(c.n||0),0)+'명(중복 포함)':''} <small style="font-weight:500;color:var(--grey)">(정규 집계에 포함하지 않음)</small></h3>${SP.map(spRow).join('')}</div>`;}
     const PL=DATA.pl||[];if(PL.length){const plN=PL.reduce((a,c)=>a+(c.n||0),0);
       h+=`<div class="grp2"><h3>PL반${ADM?' · '+plN+'명':''} <small style="font-weight:500;color:var(--grey)">(정규 집계에 포함하지 않음)</small></h3>${PL.map(c=>`<div class="rw" style="cursor:default"><div class="t">${esc(c.name||'')}</div><div class="m">${esc(tn(c.t))}</div><div class="c">${c.n}/${c.cap||'?'}</div></div>`).join('')}</div>`;}}
   h+=`<p style="font-size:12px;color:var(--grey);margin:14px 4px">반을 누르면 학생 명단이 열립니다. ${esc(stamp)}</p>`;
