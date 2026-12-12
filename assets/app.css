@@ -412,3 +412,11 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 #app s.newb{display:inline-block;text-decoration:none;margin-left:4px;padding:2px 5px;border-radius:999px;background:#D7483E;color:#fff;font-size:9.5px;font-weight:800;line-height:1.1;letter-spacing:.03em;vertical-align:1px;animation:newblink 1s steps(2,start) infinite}
 @keyframes newblink{to{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#app s.newb{animation:none}}
+
+#app a.bell.tel{text-decoration:none}
+#app a.bell.tel svg{width:22px;height:22px;stroke-width:1.8}
+#app .bw{display:flex;flex-direction:column;align-items:center;gap:3px}#app .bw small{font-size:11px;font-weight:600;white-space:nowrap}
+#app .bw small{font-size:11px;color:#6b5a70;font-weight:600}
+#app a.bell.tel{background:linear-gradient(145deg,#7a5185,#4b2f55);border:2px solid #d9b95a;box-shadow:0 4px 12px rgba(95,61,102,.35)}
+#app a.bell.tel svg{fill:#fff;stroke:none;width:22px;height:22px}
+#app .bw:has(.tel) small{color:var(--purple);font-weight:700}

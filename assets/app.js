@@ -5,6 +5,7 @@
 'use strict';
 var I={
  home:'<svg viewBox="0 0 24 24"><path class="w" d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path class="a" d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5z"/></svg>',
+ tel:'<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
  bell:'<svg viewBox="0 0 24 24"><path class="w" d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.7h-15z"/><circle class="a" cx="12" cy="20.6" r="1.6"/><circle class="g" cx="17.8" cy="5.6" r="2.4"/></svg>',
  list:'<svg viewBox="0 0 24 24"><rect class="w" x="4" y="4.5" width="16" height="15" rx="2.6"/><path d="M8 9.5h8M8 12.5h8M8 15.5h5"/><circle class="g" cx="17.6" cy="5.2" r="2.2"/></svg>',
  cal:'<svg viewBox="0 0 24 24"><rect class="w" x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path class="a" d="M3.5 7.6A2.6 2.6 0 0 1 6.1 5h11.8a2.6 2.6 0 0 1 2.6 2.6V10h-17z"/><path d="M8 3v4M16 3v4"/><circle class="g" cx="12" cy="15.2" r="1.9"/></svg>',
@@ -100,7 +101,7 @@ function home(){
  var hi={parent:'안녕하세요, 학부모님',teacher:(name?name+' 선생님, ':'')+'오늘도 수고 많으십니다',desk:'오늘도 수고 많으십니다',manager:'지점장님, 오늘 현황입니다',admin:'원장님, 오늘 현황입니다'}[r];
  var un=badge('notice');
  h+='<div class="row" style="align-items:flex-start"><div><p class="hello">'+LABEL[r]+'</p><div class="hello-b">'+hi+'</div></div>'+
-    '<div style="display:flex;align-items:center;gap:8px">'+'<a class="homebtn" href="/?app=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+(r==='parent'&&pAccess()==='closed'?'':'<button class="bell" data-go="'+(r==='parent'?'notice':'feed')+'" aria-label="'+(r==='parent'?'공지 ':'알림 이력 ')+un+'건">'+I.bell+nb(un,true)+'</button>')+'</div></div>';
+    '<div style="display:flex;align-items:center;gap:8px">'+'<a class="homebtn" href="/?app=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+'<span class="bw"><a class="bell tel" href="tel:01032128123" aria-label="학원 대표번호로 전화 010-3212-8123">'+I.tel+'</a><small>학원 전화</small></span>'+(r==='parent'&&pAccess()==='closed'?'':'<span class="bw"><button class="bell" data-go="'+(r==='parent'?'notice':'feed')+'" aria-label="'+(r==='parent'?'공지 ':'알림 이력 ')+un+'건">'+I.bell+nb(un,true)+'</button><small>알림</small></span>')+'</div></div>';
  if(r==='parent'&&pAccess()==='open'||r==='teacher') h+=dayMsg(r);
  if(r==='admin'||r==='desk'||r==='manager') h+='<div style="margin-top:14px">'+stuSearch()+'</div>';
  h+='<div id="pushSlot"></div><div id="ckSlot"></div>'+(r==='parent'?(pAccess()!=='open'?accCard():parentHome()):r==='teacher'?'':summary());
@@ -351,6 +352,7 @@ function vMine(){
     '<div style="margin-top:14px"><button class="btn ghost" type="button" id="editKids">자녀 추가 · 정보 고치기</button></div></div>';
  if(C.role==='parent'&&!C.pv&&pAccess()==='open') h+='<div id="nsSlot"></div>';
  h+=sndCard()+C.L.installBox();
+ if(C.role==='parent'&&!C.pv) h+='<div style="margin-top:14px"><button class="btn ghost" type="button" id="tourAgain">사용법 다시 보기</button></div>';
  h+='<div style="margin-top:14px"><button class="btn ghost" type="button" id="logout">로그아웃</button></div>'+
     '<p style="text-align:center;margin-top:14px"><button type="button" id="delacct" style="border:0;background:none;color:#8A7F8E;font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit">회원 탈퇴</button></p>';
  return h+tip('개인정보는 학원 수업 안내와 연락에만 씁니다. <a class="link" href="privacy.html">개인정보 처리방침</a>');

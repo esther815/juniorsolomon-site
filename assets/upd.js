@@ -36,10 +36,14 @@
   setTimeout(function(){ location.replace(location.pathname+'?r='+Date.now()) },3400) }
  function check(){ fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){ if(!j||!j.v) return; cur=j.v; var s=get(); if(!s){ set(cur); return } if(s!==cur){ pend=j; tryShow() } }).catch(function(){}) }
 
- /* 업데이트 안내 창: 강사·지점장·원장에게만 띄운다. 학부모에게는 보내지 않는다(조용히 최신 화면으로만 열린다). */
+ /* 업데이트 안내 창: 강사·지점장·원장에게만, 기기마다 하루(한국 날짜) 한 번만 띄운다. 학부모에게는 보내지 않는다(조용히 최신 화면으로만 열린다). */
  function tryShow(){ if(!pend||role===null) return; var j=pend;
   if(['teacher','manager','admin'].indexOf(role)<0){ pend=null; if(cur) set(cur); return }
-  if(document.getElementById('updModal')) return; pend=null;
+  if(document.getElementById('updModal')) return;
+  var kd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), DK='js_upd_day', last=null; try{ last=localStorage.getItem(DK) }catch(e){}
+  if(last===kd){ pend=null; if(cur) set(cur); return }
+  try{ localStorage.setItem(DK,kd) }catch(e){}
+  pend=null;
   var d=new Date(Date.now()+9*3600e3), md=(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일';
   var it=(j.items&&j.items.length?j.items:[]).map(function(x){ return '<li>'+esc(x)+'</li>' }).join('');
   var o=document.createElement('div'); o.id='updModal'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
