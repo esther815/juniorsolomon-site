@@ -543,7 +543,7 @@ badgeColor: open ? '#FFFFFF' : '#3A3440'
   var HP=window.JS_DATA&&window.JS_DATA.homePopup;
   var EV0=(window.JS_DATA&&window.JS_DATA.events)||[];
   var AFTER=[]; ((window.JS_DATA&&window.JS_DATA.homeAfter)||[]).forEach(function(id){ var e=EV0.filter(function(x){return x.id===id})[0]; if(!e||today()>e.until) return;
-    (e.imgs&&e.imgs.length?e.imgs:[e.img]).forEach(function(im,n){ AFTER.push({id:e.id+'-'+n,img:im,alt:e.alt,href:e.href,until:e.until}) }) });
+    (e.imgs&&e.imgs.length?e.imgs.slice(0,1):[e.img]).forEach(function(im,n){ AFTER.push({id:e.id+'-'+n,img:im,alt:e.alt,href:e.href,until:e.until}) }) });
   var HPON=!!(HP&&today()<=HP.until);
   var ONLY=HPON||AFTER.length>0;   // 홈페이지 팝업을 homePopup → homeAfter 순서로만 띄우는 기간
   window.JS_HOME_ONLY=ONLY;
