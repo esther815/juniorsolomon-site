@@ -61,11 +61,11 @@ function tilesFor0(role){
   parent:[['today','오늘 우리 아이','출결·다음 수업',I.home],['fb','수업 피드백','받은 수업 이야기',I.note],['talk','소통',tkDesc(),I.chat],['notice','공지','학원 소식',I.bell],['asg','과제','받은 학습지',I.book],
           ['req','보강·상담','결석·상담 신청',I.chat],['att','출결 기록','달력으로 한눈에',I.check],['time','시간표','수업 요일·예약',I.cal],['mine','내 정보','자녀 추가·로그아웃',I.me]],
   teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['talk','소통',tkDesc(),I.chat],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','알림 모아보기',I.list],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
-  desk:[['approve','가입 승인','학부모 가입 확인',I.check],['talk','소통',tkDesc(),I.chat],['feed','알림 이력','알림 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
+  desk:[['approve','가입 승인','학부모 가입 확인',I.check],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['talk','소통',tkDesc(),I.chat],['feed','알림 이력','알림 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
         ['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
-  manager:[['over','한눈에 현황','우리 지점',I.chart],['feed','알림 이력','알림 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
+  manager:[['over','한눈에 현황','우리 지점',I.chart],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['feed','알림 이력','알림 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
            ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
-  admin:[['approve','가입 승인','학부모·직원 확인',I.check],['talk','소통',tkDesc(),I.chat],['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','알림 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['note','강사 메시지','직원이 원장님께 보낸 글',I.chat],
+  admin:[['approve','가입 승인','학부모·직원 확인',I.check],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['talk','소통',tkDesc(),I.chat],['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','알림 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['note','강사 메시지','직원이 원장님께 보낸 글',I.chat],
          ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
          ['me','반별·출석부','정원·자료 올리기',I.users],['notice','공지','올리기·보기',I.send],['set','직원·설정','초대·알림·테스터',I.gear]]
  };
@@ -73,7 +73,7 @@ function tilesFor0(role){
  return T[role]||[];
 }
 var LABEL={parent:'For Parents',teacher:'Teacher',desk:'Office',manager:'Branch',admin:'Director'};
-var TITLE={talk:'소통',ops:'운영 숫자',stu:'학생 정보',asg:'과제',special:'방학 특강',today:'오늘 우리 아이',notice:'공지',time:'시간표',req:'보강·상담',att:'출결 기록',mine:'내 정보',tboard:'내 반 출결',sreq:'상담·요청',
+var TITLE={csheet:'상담 시간표',talk:'소통',ops:'운영 숫자',stu:'학생 정보',asg:'과제',special:'방학 특강',today:'오늘 우리 아이',notice:'공지',time:'시간표',req:'보강·상담',att:'출결 기록',mine:'내 정보',tboard:'내 반 출결',sreq:'상담·요청',
            approve:'가입 승인',board:'반별 정원',over:'한눈에 현황',me:'반별·출석부',set:'직원·설정',mk:'보강',wait:'대기 명단',stat:'숫자 기록',fb:'수업 피드백',fbw:'피드백 현황',feed:'알림 이력',note:'원장님께 전하기'};
 function pAccess(){ var k=S.kids||[]; if(!k.length) return 'open'; if(k.some(function(x){return !x.access||x.access==='open'})) return 'open'; if(k.some(function(x){return x.access==='paused'})) return 'paused'; return 'closed' }
 
@@ -1494,7 +1494,7 @@ function tkPoll(){
  T.busy=1; return rpc('chat_read',{p_thread:T.id,p_after:T.last}).then(function(d){ T.busy=0; if(S.tk!==T||S.tab!=='talk') return; var m=d.messages||[], ch=(d.oread!==T.oread); T.oread=d.oread; if(!m.length&&!ch) return;
    if(m.length){ T.msgs=T.msgs.concat(m); T.last=m[m.length-1].id } var e=$('#tkMsgs'); if(e){ e.innerHTML=tkBubbles(T); if(m.length) tkScroll() } }).catch(function(){ T.busy=0 });
 }
-var VIEWS={note:vNote,talk:vTalk,special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
+var VIEWS={csheet:function(){return '<h2>상담 시간표</h2><div class="card"><p class="sub" style="margin-bottom:12px">학생 이름과 학년을 넣으면 학부모님께 드릴 시간표 PDF가 만들어집니다. 방학특강은 별도 한 장으로 함께 나갑니다.</p><a class="btn" href="/tools/consult-sheet.html">상담 시간표 열기</a></div>'+tip('학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.')},note:vNote,talk:vTalk,special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
  tboard:function(){return '<h2>내 반 출결</h2><div class="legacy"><div id="tboard"></div></div>'+tip('학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.')},
  approve:function(){return '<h2>가입 승인</h2><div id="bulkSlot"></div><div class="legacy"><div id="admin"></div></div>'},
  board:function(){return '<h2>반별 정원</h2><div class="legacy"><div id="board"></div></div>'},
