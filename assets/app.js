@@ -38,6 +38,8 @@ function phone(t){ return esc(String(t||'').replace(/(\d{3})(\d{3,4})(\d{4})/,'$
 function toast(t){ var e=$('#aToast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){e.classList.remove('show')},2200) }
 function rpc(n,a){ return C.sb.rpc(n,a||{}).then(function(r){ if(r.error) throw r.error; return r.data }) }
 function tip(t){ return '<div class="tip">'+I.info+'<span>'+t+'</span></div>' }
+/* 새 공지(안 읽은 공지·새 이벤트)가 있으면 「공지」 옆에 빨간 NEW 깜빡임 — 2026-12-12 원장님 지시 */
+function nw(){ return badge('notice')>0?'<s class="newb">NEW</s>':'' }
 function nb(n,big){ if(!(n>0)) return ''; var t=n>99?'99+':String(n);
  if(big){ var P='M50 9 L61 36.4 L90.4 38.6 L67.8 57.6 L75 86.6 L50 71 L25 86.6 L32.2 57.6 L9.6 38.6 L39 36.4 Z';
   return '<span class="nbstar'+(t.length>2?' w':t.length>1?' d':'')+'" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><radialGradient id="nbsg" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".55" stop-color="#EBCB7E"/><stop offset="1" stop-color="#B8975A"/></radialGradient></defs><path d="'+P+'" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="'+P+'" fill="url(#nbsg)" stroke="url(#nbsg)" stroke-width="5" stroke-linejoin="round"/></svg><b>'+t+'</b></span>' }
@@ -122,7 +124,7 @@ function parentHome(){
  var news=[['fb','수업 피드백','새 이야기',badge('fb')],['asg','과제','새 학습지',badge('asg')]].filter(function(x){return x[3]>0});
  var rows=news.map(function(x){ return '<button type="button" data-go="'+x[0]+'"><i class="pdot"></i><b>'+x[1]+'</b><span>'+x[2]+' '+x[3]+'건</span><em>›</em></button>' });
  var nn=badge('notice'), ln=(S.notices||[])[0];
- rows.push('<button type="button" data-go="notice">'+(nn>0?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>공지</b><span>'+(nn>0?'새 글 '+nn+'건':(ln?esc(String(ln.title).slice(0,16)):'학원 소식'))+'</span><em>›</em></button>');
+ rows.push('<button type="button" data-go="notice">'+(nn>0?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>공지'+nw()+'</b><span>'+(nn>0?'새 글 '+nn+'건':(ln?esc(String(ln.title).slice(0,16)):'학원 소식'))+'</span><em>›</em></button>');
  if(S.jr===undefined){ S.jr=null; try{ fetch('/data/journal.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(L){ S.jr=(L&&L[0])||false; if(!S.tab) render() }).catch(function(){ S.jr=false }) }catch(e){ S.jr=false } }
  if(S.jr){ var seen=''; try{ seen=localStorage.getItem('js_jr_seen')||'' }catch(e){} var nw=String(S.jr.date)>seen;
   rows.push('<a href="/journal.html#'+esc(S.jr.id)+'" onclick="try{localStorage.setItem(\'js_jr_seen\',\''+esc(S.jr.date)+'\')}catch(e){}">'+(nw?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>솔로몬 저널</b><span>'+(nw?'새 글 · ':'')+esc(String(S.jr.title).slice(0,14))+'…</span><em>›</em></a>') }
@@ -141,7 +143,7 @@ function parentTabs(){
  if(C.role==='teacher') T=[['home','홈',I.home,!S.tab],['fb','피드백',I.note,S.tab==='fb'],['talk','소통',I.chat,S.tab==='talk'],['notice','공지',I.bell,S.tab==='notice']];
  else if(C.role==='parent') T=[['home','홈',I.home,!S.tab],['fb','피드백',I.note,S.tab==='fb'],['notice','공지',I.bell,S.tab==='notice'],['mine','내 정보',I.me,S.tab==='mine']];
  else { var nm={talk:'소통',approve:'가입 승인',set:'설정',notice:'공지'}, ti={talk:I.chat,approve:I.check,set:I.gear,notice:I.bell}; T=[['home','홈',I.home,!S.tab]].concat(staffTabKeys(C.role).map(function(k){ return [k,nm[k],ti[k],S.tab===k] })) }
- return '<nav class="ptab" aria-label="주 메뉴">'+T.map(function(x){ var n=(x[0]==='notice'||x[0]==='approve'||(x[0]==='fb'&&C.role==='parent'))?badge(x[0]):0; return '<button type="button" data-go="'+x[0]+'" class="'+(x[3]?'on':'')+'"><i>'+x[2]+(n>0?'<u></u>':'')+'</i>'+x[1]+'</button>' }).join('')+'</nav>';
+ return '<nav class="ptab" aria-label="주 메뉴">'+T.map(function(x){ var n=(x[0]==='notice'||x[0]==='approve'||(x[0]==='fb'&&C.role==='parent'))?badge(x[0]):0; return '<button type="button" data-go="'+x[0]+'" class="'+(x[3]?'on':'')+'"><i>'+x[2]+(n>0&&x[0]!=='notice'?'<u></u>':'')+'</i>'+x[1]+(x[0]==='notice'?nw():'')+'</button>' }).join('')+'</nav>';
 }
 
 /* ── 강사 첫 화면(2026-12-11 개편): 급한 일 → 오늘 수업 → 처리할 것 → 자주 쓰는 것 ── */
@@ -169,7 +171,7 @@ function staffHome(r){
  var T=tilesFor(r), by={}; T.forEach(function(t){ by[t[0]]=t });
  var Q=STAFF_Q[r].filter(function(k){return by[k]}), skip=Q.concat(staffTabKeys(r));
  var ic={talk:I.chat,ops:I.chart,me:I.users,mk:I.cal,wait:I.note,notice:I.bell,approve:I.check,sreq:I.note,board:I.users,over:I.chart};
- var h='<div class="psec">자주 쓰는 것</div><div class="pq">'+Q.map(function(k,i){ var t=by[k]; return '<button type="button" class="q'+i+'" data-go="'+k+'"><i>'+(ic[k]||t[3])+'</i>'+esc(t[1])+(badge(k)>0?'<u class="qd"></u>':'')+'</button>' }).join('')+'</div>';
+ var h='<div class="psec">자주 쓰는 것</div><div class="pq">'+Q.map(function(k,i){ var t=by[k]; return '<button type="button" class="q'+i+'" data-go="'+k+'"><i>'+(ic[k]||t[3])+'</i>'+esc(t[1])+(k==='notice'?nw():badge(k)>0?'<u class="qd"></u>':'')+'</button>' }).join('')+'</div>';
  if(r==='manager'&&!C.pv) h='<button type="button" class="palt" data-alt="parent"><b>학부모 화면 보기</b><span>내 자녀 출결·피드백을 학부모 화면으로 봅니다 ›</span></button>'+h;
  var more=T.filter(function(t){return skip.indexOf(t[0])<0});
  if(more.length) h+='<div class="psec">더 보기</div><div class="pnews">'+more.map(function(t){ return '<button type="button" data-go="'+t[0]+'">'+(badge(t[0])>0?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span><em>›</em></button>' }).join('')+'</div>';

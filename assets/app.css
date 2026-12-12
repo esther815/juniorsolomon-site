@@ -407,3 +407,8 @@ body.sub #app .btn{border-radius:6px}
 body.sub #app .seg .sm,body.sub #app .sm{border-radius:6px}
 body.sub #app .ptab{background:rgba(251,248,242,.96);border-top:1px solid #E6D6B0}
 body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;border-color:#E6D6B0;box-shadow:none}
+
+/* 공지 옆 NEW: 빨간색 깜빡임 */
+#app s.newb{display:inline-block;text-decoration:none;margin-left:4px;padding:2px 5px;border-radius:999px;background:#D7483E;color:#fff;font-size:9.5px;font-weight:800;line-height:1.1;letter-spacing:.03em;vertical-align:1px;animation:newblink 1s steps(2,start) infinite}
+@keyframes newblink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#app s.newb{animation:none}}
