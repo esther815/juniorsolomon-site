@@ -1145,7 +1145,7 @@ function evUnseen(){ try{ var seen=JSON.parse(localStorage.getItem('js_ev_seen')
 function evMarkSeen(){ try{ localStorage.setItem('js_ev_seen',JSON.stringify(events().map(function(e){return e.id}))) }catch(e){} }
 function evCards(){
  var E=events(); if(!E.length) return '';
- return '<p class="hello" style="margin:4px 0 10px">Events</p>'+E.map(function(e){ return '<a class="card evc" role="button" tabindex="0" data-ev="'+esc(e.id)+'" style="cursor:pointer"><img src="/'+esc(e.img)+'" alt="'+esc(e.alt)+'" loading="lazy"><span class="sub">~ '+md(e.until)+'까지 · 포스터 보기 ›</span></a>' }).join('')+'<p class="hello" style="margin:18px 0 10px">Notices</p>';
+ return '<p class="hello" style="margin:4px 0 10px">Events</p>'+E.map(function(e){ return '<a class="card evc" role="button" tabindex="0" data-ev="'+esc(e.id)+'" style="cursor:pointer"><img src="/'+esc(e.img)+'" alt="'+esc(e.alt)+'" loading="lazy">'+(e.title?'<b style="display:block;margin:10px 0 2px">'+esc(e.title)+'</b>':'')+'<span class="sub">~ '+md(e.until)+'까지 · '+(e.body?'글·포스터 보기':'포스터 보기')+' ›</span></a>' }).join('')+'<p class="hello" style="margin:18px 0 10px">Notices</p>';
 }
 /* 공지 이벤트 포스터를 앱 안에서 바로 열기 (홈페이지로 나가지 않음) */
 function nImgUrl(path){ try{ return C.sb.storage.from('notice-img').getPublicUrl(path).data.publicUrl }catch(e){ return '' } }
@@ -1165,7 +1165,7 @@ function openEvent(id){
  var el=document.createElement('div');
  el.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(24,12,28,.93);overflow:auto;-webkit-overflow-scrolling:touch;padding:56px 12px 28px';
  el.innerHTML='<button type="button" class="evx" aria-label="닫기" style="position:fixed;top:12px;right:12px;z-index:1;min-height:44px;padding:0 16px;border:none;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700">닫기 ✕</button>'+
-  '<div style="max-width:560px;margin:0 auto">'+imgs.map(function(s){ return '<img src="/'+esc(s)+'" alt="'+esc(e.alt||'')+'" style="display:block;width:100%;margin:0 auto 12px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)">' }).join('')+'</div>';
+  '<div style="max-width:560px;margin:0 auto">'+(e.body?'<article style="background:#fff;color:#1E1A22;border-radius:14px;padding:22px 20px;margin:0 0 12px;font-size:15px;line-height:1.75;white-space:pre-line;word-break:keep-all">'+(e.title?'<h3 style="margin:0 0 14px;font-size:17px;color:#5F3D66">'+esc(e.title)+'</h3>':'')+esc(e.body)+'</article>':'')+imgs.map(function(s){ return '<img src="/'+esc(s)+'" alt="'+esc(e.alt||'')+'" style="display:block;width:100%;margin:0 auto 12px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)">' }).join('')+'</div>';
  function close(){ el.remove(); document.removeEventListener('keydown',onKey) }
  function onKey(ev){ if(ev.key==='Escape') close() }
  el.addEventListener('click',function(ev){ if(ev.target===el||ev.target.closest('.evx')) close() });
