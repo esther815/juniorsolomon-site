@@ -2,7 +2,9 @@
 // 강사가 「맞춤법 확인」을 누르면 '오늘 수업' 글을 받아 맞춤법/띄어쓰기/주술 호응/어색한 문장을 찾아 돌려준다.
 // 키는 Edge Function Secret OPENAI_API_KEY 에서 읽는다(브라우저에 노출되지 않음).
 
-const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
+const OPENAI_API_KEY = (Deno.env.get("OPENAI_API_KEY") || "").trim();
+// 키 값이 영문·숫자·_·- 외의 글자를 품고 있으면(잘못 붙여 넣은 경우) 쓰지 않고 오류 코드만 돌려준다. 키는 어떤 응답에도 싣지 않는다.
+const KEY_OK = /^sk-[A-Za-z0-9_-]{20,}$/.test(OPENAI_API_KEY);
 
 const SYS = [
   "너는 한국어 교정 도우미다. 학원 교사가 학부모에게 보내는 '수업 피드백' 글을 검사한다.",
@@ -31,6 +33,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     if (!OPENAI_API_KEY) return json({ error: "no_key" }, 500);
+    if (!KEY_OK) return json({ error: "bad_key_format" }, 500);
     const { text } = await req.json().catch(() => ({ text: "" }));
     if (!text || typeof text !== "string") return json({ error: "bad_input" }, 400);
     if (text.length > 4000) return json({ error: "too_long" }, 400);
@@ -51,7 +54,7 @@ Deno.serve(async (req) => {
         ],
       }),
     });
-    if (!r.ok) return json({ error: "openai", detail: (await r.text()).slice(0, 500) }, 502);
+    if (!r.ok) return json({ error: "openai", status: r.status }, 502);
     const d = await r.json();
     let out: { issues: unknown[] } = { issues: [] };
     try {
@@ -62,6 +65,7 @@ Deno.serve(async (req) => {
     if (!Array.isArray(out.issues)) out.issues = [];
     return json(out, 200);
   } catch (e) {
-    return json({ error: String(e) }, 500);
+    console.error("spellcheck", e instanceof Error ? e.name : "error");
+    return json({ error: "server_error" }, 500);
   }
 });
