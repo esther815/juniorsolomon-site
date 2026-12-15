@@ -423,3 +423,5 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 
 #app a.fbgo{display:inline-block;padding:7px 0;color:#7A2E1E;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #app .fbh{display:block;margin:14px 0 2px;font-size:13px;font-weight:700;color:var(--purple)}
+
+#app .fbmbox{background:#F7F3FA;border:1px solid #D5C1DE;border-radius:12px;padding:12px;margin:12px 0 0}#app .fbmh{display:block;font-size:14px;color:var(--purple);margin-bottom:6px}#app .fbms{background:#fff;border:1px solid #D5C1DE;border-radius:12px;padding:12px;margin:10px 0}#app .fbms .row{display:flex;justify-content:space-between;align-items:center}#app .fbmine{background:#F7F3FA;border:1px solid #D5C1DE;border-radius:12px;padding:12px;margin:14px 0 0}#app .fbmine .fbt b{color:var(--purple);margin-right:4px}
