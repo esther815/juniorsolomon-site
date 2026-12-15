@@ -422,3 +422,4 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 #app .bw:has(.tel) small{color:var(--purple);font-weight:700}
 
 #app a.fbgo{display:inline-block;padding:7px 0;color:#7A2E1E;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#app .fbh{display:block;margin:14px 0 2px;font-size:13px;font-weight:700;color:var(--purple)}

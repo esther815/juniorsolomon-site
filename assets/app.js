@@ -562,20 +562,21 @@ function fbSeen(){ var L=S.myfb||[]; if(!L.length) return; var mx=L.reduce(funct
 function confirmSoft(el){ if(el.dataset.ok) return true; el.dataset.ok='1'; el.textContent='한 번 더 누르면 휴강으로 표시'; setTimeout(function(){ if(el){ delete el.dataset.ok; el.textContent='이 날 휴강으로 표시' } },4000); return false }
 var WD=['일','월','화','수','목','금','토'];
 function fbState(st,x){ var c={'완료':'ok','안 나감':'warn','휴강':'g','예정':'','도입 전':'g'}[st]; if(st==='완료'&&x&&x.class_id) return '<a class="tag ok" role="button" data-fbpv="'+esc(x.class_id)+'|'+esc(x.day)+'" style="cursor:pointer;text-decoration:none">보냄 ›</a>'; return '<span class="tag '+(c||'')+'">'+(st==='완료'?'보냄':st)+'</span>' }
-function fbBody(t){ return esc(t||'').replace(/\n/g,'<br>') }
+var FB_HD={'책 제목':1,'책 소개':1,'수업 진행':1,'문해력 진도':1,'준비물':1,'전달사항':1,'정리':1};
+function fbBody(t){ return String(t||'').split('\n').map(function(l){ var m=/^\[([^\]]{1,8})\]\s*$/.exec(l.trim()); return (m&&FB_HD[m[1]])?'<b class="fbh">'+esc(m[1])+'</b>':esc(l) }).join('<br>').replace(/(<\/b>)<br>/g,'$1') }
 /* ── 수업 피드백 틀: 인사·마무리는 준비된 문장이 돌아가며 자동, 가운데만 강사가 메모 ── */
 var FB_IN=['{반} {날짜} 수업 이야기를 전해 드립니다.','오늘 {반} 수업에서 아이들과 나눈 이야기입니다.','{날짜} {반} 수업, 이렇게 함께했습니다.','{반}의 {날짜} 수업을 정리해 보내 드립니다.'];
 var FB_OUT=['다음 시간에는 오늘의 흐름을 이어 가겠습니다. 집에서 "오늘 어떤 질문이 재미있었어?" 하고 물어봐 주세요.','아이가 오늘 꺼낸 생각을 집에서도 한 번 더 들어 주시면 훨씬 단단해집니다.','다음 수업도 오늘처럼 이어 가겠습니다. 읽은 책 이야기를 가볍게 물어봐 주세요.','오늘 나눈 이야기를 저녁 식탁에서 한 번 더 꺼내 보셔도 좋겠습니다.'];
 function fbHash(s){ var h=0,i; s=String(s||''); for(i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0 } return h }
 function fbIntro(cls,day){ var nm=cname(cls)||'오늘', d=day?md(day):''; return FB_IN[fbHash((cls||'')+(day||''))%FB_IN.length].replace('{반}',nm).replace('{날짜}',d).replace(/\s+/g,' ').trim() }
 function fbOutro(cls,day){ return FB_OUT[fbHash((day||'')+(cls||'')+'o')%FB_OUT.length] }
-function fbParts(f){ function t(v){return (v||'').trim()} var a=[t(f.intro.value),t(f.mid.value)]; if(f.prep&&t(f.prep.value)) a.push('[준비물]\n'+t(f.prep.value)); if(f.notice&&t(f.notice.value)) a.push('[전달사항]\n'+t(f.notice.value)); a.push(t(f.outro.value)); return a.filter(Boolean).join('\n\n') }
+function fbParts(f){ function t(v){return (v||'').trim()} function g(k,h){ var v=f[k]?t(f[k].value):''; return v?'['+h+']\n'+v:'' } var a=[t(f.intro.value),g('ttl','책 제목'),g('book','책 소개'),g('mid','수업 진행'),g('lit','문해력 진도'),g('prep','준비물'),g('notice','전달사항')]; var o=t(f.outro.value); if(o) a.push('[정리]\n'+o); return a.filter(Boolean).join('\n\n') }
 function fbLen(){ var f=document.getElementById('fFb'); if(!f) return 0; return fbParts(f).length }
 function fbCountHtml(n){ var ok=n>=150&&n<=5000; return '전체 <b style="color:'+(ok?'#2B8A3E':'var(--warn)')+'">'+n+'</b>자 / 150~5,000자 · '+(n<150?'조금 더 써 주세요':(n>5000?'조금 줄여 주세요':'좋아요')) }
 function fbCountUpd(){ var el=document.getElementById('fbCount'); if(el) el.innerHTML=fbCountHtml(fbLen()) }
 function fbReIntro(){ var f=document.getElementById('fFb'); if(!f) return; var o=f.cls.options[f.cls.selectedIndex]; if(o&&o.getAttribute('data-day')) f.day.value=o.getAttribute('data-day'); f.intro.value=fbIntro(f.cls.value,f.day.value); fbCountUpd() }
 function fbCheck(btn){ var f=document.getElementById('fFb'), out=document.getElementById('fbChkOut'); if(!f||!out) return;
- var txt=[f.mid.value,f.prep&&f.prep.value,f.notice&&f.notice.value].map(function(v){return (v||'').trim()}).filter(Boolean).join('\n'); if(txt.length<10){ out.innerHTML='<p class="sub">「오늘 수업」을 먼저 적어 주세요.</p>'; return }
+ var txt=['ttl','book','mid','prep','notice','outro'].map(function(k){return f[k]&&f[k].value}).map(function(v){return (v||'').trim()}).filter(Boolean).join('\n'); if(txt.length<10){ out.innerHTML='<p class="sub">「수업 진행」을 먼저 적어 주세요.</p>'; return }
  btn.disabled=true; out.innerHTML='<p class="sub">맞춤법 확인 중…</p>';
  C.sb.functions.invoke('spellcheck',{body:{text:txt}}).then(function(r){ btn.disabled=false;
   var d=(r&&r.data)||{}; if((r&&r.error)||d.error){ out.innerHTML='<p class="sub">검사를 못 했습니다. 잠시 후 다시 눌러 주세요.</p>'; return }
@@ -584,10 +585,10 @@ function fbCheck(btn){ var f=document.getElementById('fFb'), out=document.getEle
   out.innerHTML='<p class="sub" style="margin:10px 0 4px">'+is.length+'곳이 눈에 띕니다. 눌러서 고치거나 그냥 두셔도 됩니다.</p><div class="list">'+is.map(function(x,i){
    return '<div id="fbci'+i+'" style="display:block;padding:9px 0;border-top:1px solid #eee"><span style="color:var(--warn);text-decoration:underline">'+esc(x.span)+'</span> → <b>'+esc(x.suggest||'')+'</b> <span class="sub">'+esc(x.type||'')+'</span><br><button type="button" class="sm" style="margin-top:5px" onclick="fbFix('+i+')">고치기</button></div>' }).join('')+'</div>';
  }).catch(function(){ btn.disabled=false; out.innerHTML='<p class="sub">검사를 못 했습니다. 잠시 후 다시 눌러 주세요.</p>' }) }
-function fbHas(f,sp){ return ['mid','prep','notice'].some(function(k){ return f[k]&&f[k].value.indexOf(sp)>=0 }) }
+function fbHas(f,sp){ return ['ttl','book','mid','prep','notice','outro'].some(function(k){ return f[k]&&f[k].value.indexOf(sp)>=0 }) }
 function fbFix(i){ var f=document.getElementById('fFb'), x=(window.__fbIssues||[])[i]; if(!f||!x) return;
  if(!fbHas(f,x.span)){ var el0=document.getElementById('fbci'+i); if(el0) el0.innerHTML='<span class="sub">이미 고쳐졌습니다</span>'; return }
- ['mid','prep','notice'].some(function(k){ if(f[k]&&f[k].value.indexOf(x.span)>=0){ f[k].value=f[k].value.replace(x.span,x.suggest||x.span); return true } }); fbCountUpd();
+ ['ttl','book','mid','prep','notice','outro'].some(function(k){ if(f[k]&&f[k].value.indexOf(x.span)>=0){ f[k].value=f[k].value.replace(x.span,x.suggest||x.span); return true } }); fbCountUpd();
  var el=document.getElementById('fbci'+i); if(el) el.innerHTML='<span class="sub" style="color:#2B8A3E">고쳤습니다 ✓</span>' }
 /* ── 피드백 보내기: 미리보기 확인 팝업 + 15초 되돌리기(그 안엔 실제로 안 나감) ── */
 function fbModal(p){ fbCloseModal();
@@ -673,14 +674,17 @@ function vFb(){
  var pick=(S.fbPick&&R.filter(function(x){return x.class_id===S.fbPick.class_id&&x.day===S.fbPick.day})[0])||miss[0]||R.filter(function(x){return x.day===td&&x.state!=='휴강'})[0]||R.filter(function(x){return x.state==='예정'})[0]||R.filter(function(x){return x.state!=='도입 전'&&x.state!=='휴강'})[0]||R[0];
  if(miss.length) h+='<div class="card fbwarn" style="cursor:default"><b>⚠️ 아직 안 나간 피드백 '+miss.length+'개</b><span>'+miss.map(function(x){return esc(cname(x['class']))+' '+md(x.day)}).join(' · ')+'</span></div>';
  var pc=pick?pick.class_id:'', pdd=pick?pick.day:td, iv=fbIntro(pc,pdd), ov=fbOutro(pc,pdd), n0=[iv,ov].filter(Boolean).join('\n\n').length;
- h+='<div class="card"><h3>오늘 수업 피드백 보내기</h3><p class="sub" style="margin:2px 0 10px">가운데 「오늘 수업」만 적으면 인사와 마무리는 자동으로 채워집니다. 고치고 싶은 곳만 다듬어 주세요.</p>'+(R.length?'<form id="fFb">'+
+ h+='<div class="card"><h3>오늘 수업 피드백 보내기</h3><p class="sub" style="margin:2px 0 10px">책 제목과 수업 진행만 적으면 인사와 정리는 자동으로 채워집니다. 나머지 칸은 비워도 됩니다. 고치고 싶은 곳만 다듬어 주세요.</p>'+(R.length?'<form id="fFb">'+
   '<label class="l">반</label><select name="cls" id="fbClass" onchange="fbReIntro()">'+R.map(function(x){ return '<option value="'+esc(x.class_id)+'" data-day="'+esc(x.day)+'"'+(pick&&x.class_id===pick.class_id&&x.day===pick.day?' selected':'')+'>'+WD[x.weekday]+' '+esc(String(x.starts||'').slice(0,5))+' · '+esc(cname(x['class']))+(C.role==='admin'&&x.teacher?' ('+esc(x.teacher)+')':'')+' — '+(x.state==='완료'?'보냄':x.state)+'</option>' }).join('')+'</select>'+
   '<label class="l">수업 날짜</label><input type="date" name="day" id="fbDay" value="'+esc(pdd)+'" max="'+td+'" onchange="fbReIntro()">'+
   '<label class="l">인사 <span class="sub">자동 · 고칠 수 있어요</span></label><textarea name="intro" rows="2" oninput="fbCountUpd()">'+esc(iv)+'</textarea>'+
-  '<label class="l">오늘 수업 <span class="sub">여기만 쓰면 됩니다</span></label><textarea name="mid" rows="6" oninput="fbCountUpd()" placeholder="오늘 읽은 책, 함께 나눈 질문, 아이들이 쓴 글, 집에서 이어 물어보면 좋을 점을 적어 주세요."></textarea>'+
+  '<label class="l">책 제목 <span class="sub">책·영화·주제 · 필수</span></label><input name="ttl" maxlength="120" oninput="fbCountUpd()" placeholder="예) 「나는 고양이야!」 · 글 ○○ / 그림 ○○">'+
+  '<label class="l">책 소개 <span class="sub">선택</span></label><textarea name="book" rows="3" oninput="fbCountUpd()" placeholder="어떤 이야기인지, 오늘 눈여겨본 점을 적어 주세요."></textarea>'+
+  '<label class="l">수업 진행 · 토론 <span class="sub">필수</span></label><textarea name="mid" rows="6" oninput="fbCountUpd()" placeholder="진행한 활동, 던진 질문, 아이들의 말과 생각을 적어 주세요."></textarea>'+
+  '<label class="l">문해력 진도 <span class="sub">선택</span></label><textarea name="lit" rows="2" oninput="fbCountUpd()" placeholder="예) ○○) 수능독해 18과"></textarea>'+
   '<label class="l">준비물 <span class="sub">없으면 비워 두세요</span></label><textarea name="prep" rows="2" oninput="fbCountUpd()" placeholder="예) 연필, 지우개를 챙겨 오도록 알려 주세요."></textarea>'+
   '<label class="l">전달사항 <span class="sub">없으면 비워 두세요</span></label><textarea name="notice" rows="3" oninput="fbCountUpd()" placeholder="예) 독서와 자기주도 수업 안내를 적어 주세요."></textarea>'+
-  '<label class="l">마무리 <span class="sub">자동 · 고칠 수 있어요</span></label><textarea name="outro" rows="3" oninput="fbCountUpd()">'+esc(ov)+'</textarea>'+
+  '<label class="l">정리 <span class="sub">자동 · 고칠 수 있어요</span></label><textarea name="outro" rows="3" oninput="fbCountUpd()">'+esc(ov)+'</textarea>'+
   '<button type="button" class="btn ghost" id="fbChkBtn" style="margin-top:10px" onclick="fbCheck(this)">맞춤법 확인</button><div id="fbChkOut"></div>'+
   '<p class="sub" id="fbCount" style="margin:8px 0 0">'+fbCountHtml(n0)+'</p>'+
   '<p class="sub" style="margin:4px 0 0">보내면 이 반 학부모님께 한 번에 알림이 갑니다. 원장님 기록에도 함께 쌓입니다.</p>'+
@@ -1681,7 +1685,8 @@ function onSubmit(e){
    return }
   if(f.id==='fAsg'){ e.preventDefault(); if(C.pv){ toast('미리보기에서는 보내지 않습니다'); return } asgSend(f); return }
  if(f.id==='fFb'){ e.preventDefault(); if(C.pv&&!C.pv.live){ toast('미리보기에서는 보내지 않습니다'); return }
-   var mid=(f.mid.value||'').trim(); if(mid.length<40){ toast('「오늘 수업」을 40자 이상 적어 주세요.'); f.mid.focus(); return }
+   if(!(f.ttl.value||'').trim()){ toast('「책 제목」을 적어 주세요.'); f.ttl.focus(); return }
+   var mid=(f.mid.value||'').trim(); if(mid.length<40){ toast('「수업 진행 · 토론」을 40자 이상 적어 주세요.'); f.mid.focus(); return }
    var body=fbParts(f);
    if(body.length<150){ toast('전체가 150자 이상이 되도록 조금 더 써 주세요.'); return }
    if(body.length>5000){ toast('전체 5,000자까지입니다. 조금 줄여 주세요.'); return }
