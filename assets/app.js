@@ -569,23 +569,25 @@ var FB_OUT=['다음 시간에는 오늘의 흐름을 이어 가겠습니다. 집
 function fbHash(s){ var h=0,i; s=String(s||''); for(i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0 } return h }
 function fbIntro(cls,day){ var nm=cname(cls)||'오늘', d=day?md(day):''; return FB_IN[fbHash((cls||'')+(day||''))%FB_IN.length].replace('{반}',nm).replace('{날짜}',d).replace(/\s+/g,' ').trim() }
 function fbOutro(cls,day){ return FB_OUT[fbHash((day||'')+(cls||'')+'o')%FB_OUT.length] }
-function fbLen(){ var f=document.getElementById('fFb'); if(!f) return 0; return [f.intro.value,f.mid.value,f.outro.value].map(function(s){return (s||'').trim()}).filter(Boolean).join('\n\n').length }
+function fbParts(f){ function t(v){return (v||'').trim()} var a=[t(f.intro.value),t(f.mid.value)]; if(f.prep&&t(f.prep.value)) a.push('[준비물]\n'+t(f.prep.value)); if(f.notice&&t(f.notice.value)) a.push('[전달사항]\n'+t(f.notice.value)); a.push(t(f.outro.value)); return a.filter(Boolean).join('\n\n') }
+function fbLen(){ var f=document.getElementById('fFb'); if(!f) return 0; return fbParts(f).length }
 function fbCountHtml(n){ var ok=n>=150&&n<=5000; return '전체 <b style="color:'+(ok?'#2B8A3E':'var(--warn)')+'">'+n+'</b>자 / 150~5,000자 · '+(n<150?'조금 더 써 주세요':(n>5000?'조금 줄여 주세요':'좋아요')) }
 function fbCountUpd(){ var el=document.getElementById('fbCount'); if(el) el.innerHTML=fbCountHtml(fbLen()) }
 function fbReIntro(){ var f=document.getElementById('fFb'); if(!f) return; var o=f.cls.options[f.cls.selectedIndex]; if(o&&o.getAttribute('data-day')) f.day.value=o.getAttribute('data-day'); f.intro.value=fbIntro(f.cls.value,f.day.value); fbCountUpd() }
 function fbCheck(btn){ var f=document.getElementById('fFb'), out=document.getElementById('fbChkOut'); if(!f||!out) return;
- var txt=(f.mid.value||'').trim(); if(txt.length<10){ out.innerHTML='<p class="sub">「오늘 수업」을 먼저 적어 주세요.</p>'; return }
+ var txt=[f.mid.value,f.prep&&f.prep.value,f.notice&&f.notice.value].map(function(v){return (v||'').trim()}).filter(Boolean).join('\n'); if(txt.length<10){ out.innerHTML='<p class="sub">「오늘 수업」을 먼저 적어 주세요.</p>'; return }
  btn.disabled=true; out.innerHTML='<p class="sub">맞춤법 확인 중…</p>';
  C.sb.functions.invoke('spellcheck',{body:{text:txt}}).then(function(r){ btn.disabled=false;
   var d=(r&&r.data)||{}; if((r&&r.error)||d.error){ out.innerHTML='<p class="sub">검사를 못 했습니다. 잠시 후 다시 눌러 주세요.</p>'; return }
-  var is=(d.issues||[]).filter(function(x){ return x&&x.span&&f.mid.value.indexOf(x.span)>=0 }); window.__fbIssues=is;
+  var is=(d.issues||[]).filter(function(x){ return x&&x.span&&fbHas(f,x.span) }); window.__fbIssues=is;
   if(!is.length){ out.innerHTML='<p class="sub" style="color:#2B8A3E">고칠 곳이 없어요. 깔끔합니다.</p>'; return }
   out.innerHTML='<p class="sub" style="margin:10px 0 4px">'+is.length+'곳이 눈에 띕니다. 눌러서 고치거나 그냥 두셔도 됩니다.</p><div class="list">'+is.map(function(x,i){
    return '<div id="fbci'+i+'" style="display:block;padding:9px 0;border-top:1px solid #eee"><span style="color:var(--warn);text-decoration:underline">'+esc(x.span)+'</span> → <b>'+esc(x.suggest||'')+'</b> <span class="sub">'+esc(x.type||'')+'</span><br><button type="button" class="sm" style="margin-top:5px" onclick="fbFix('+i+')">고치기</button></div>' }).join('')+'</div>';
  }).catch(function(){ btn.disabled=false; out.innerHTML='<p class="sub">검사를 못 했습니다. 잠시 후 다시 눌러 주세요.</p>' }) }
+function fbHas(f,sp){ return ['mid','prep','notice'].some(function(k){ return f[k]&&f[k].value.indexOf(sp)>=0 }) }
 function fbFix(i){ var f=document.getElementById('fFb'), x=(window.__fbIssues||[])[i]; if(!f||!x) return;
- if(f.mid.value.indexOf(x.span)<0){ var el0=document.getElementById('fbci'+i); if(el0) el0.innerHTML='<span class="sub">이미 고쳐졌습니다</span>'; return }
- f.mid.value=f.mid.value.replace(x.span,x.suggest||x.span); fbCountUpd();
+ if(!fbHas(f,x.span)){ var el0=document.getElementById('fbci'+i); if(el0) el0.innerHTML='<span class="sub">이미 고쳐졌습니다</span>'; return }
+ ['mid','prep','notice'].some(function(k){ if(f[k]&&f[k].value.indexOf(x.span)>=0){ f[k].value=f[k].value.replace(x.span,x.suggest||x.span); return true } }); fbCountUpd();
  var el=document.getElementById('fbci'+i); if(el) el.innerHTML='<span class="sub" style="color:#2B8A3E">고쳤습니다 ✓</span>' }
 /* ── 피드백 보내기: 미리보기 확인 팝업 + 15초 되돌리기(그 안엔 실제로 안 나감) ── */
 function fbModal(p){ fbCloseModal();
@@ -676,6 +678,8 @@ function vFb(){
   '<label class="l">수업 날짜</label><input type="date" name="day" id="fbDay" value="'+esc(pdd)+'" max="'+td+'" onchange="fbReIntro()">'+
   '<label class="l">인사 <span class="sub">자동 · 고칠 수 있어요</span></label><textarea name="intro" rows="2" oninput="fbCountUpd()">'+esc(iv)+'</textarea>'+
   '<label class="l">오늘 수업 <span class="sub">여기만 쓰면 됩니다</span></label><textarea name="mid" rows="6" oninput="fbCountUpd()" placeholder="오늘 읽은 책, 함께 나눈 질문, 아이들이 쓴 글, 집에서 이어 물어보면 좋을 점을 적어 주세요."></textarea>'+
+  '<label class="l">준비물 <span class="sub">없으면 비워 두세요</span></label><textarea name="prep" rows="2" oninput="fbCountUpd()" placeholder="예) 연필, 지우개를 챙겨 오도록 알려 주세요."></textarea>'+
+  '<label class="l">전달사항 <span class="sub">없으면 비워 두세요</span></label><textarea name="notice" rows="3" oninput="fbCountUpd()" placeholder="예) 독서와 자기주도 수업 안내를 적어 주세요."></textarea>'+
   '<label class="l">마무리 <span class="sub">자동 · 고칠 수 있어요</span></label><textarea name="outro" rows="3" oninput="fbCountUpd()">'+esc(ov)+'</textarea>'+
   '<button type="button" class="btn ghost" id="fbChkBtn" style="margin-top:10px" onclick="fbCheck(this)">맞춤법 확인</button><div id="fbChkOut"></div>'+
   '<p class="sub" id="fbCount" style="margin:8px 0 0">'+fbCountHtml(n0)+'</p>'+
@@ -1678,7 +1682,7 @@ function onSubmit(e){
   if(f.id==='fAsg'){ e.preventDefault(); if(C.pv){ toast('미리보기에서는 보내지 않습니다'); return } asgSend(f); return }
  if(f.id==='fFb'){ e.preventDefault(); if(C.pv&&!C.pv.live){ toast('미리보기에서는 보내지 않습니다'); return }
    var mid=(f.mid.value||'').trim(); if(mid.length<40){ toast('「오늘 수업」을 40자 이상 적어 주세요.'); f.mid.focus(); return }
-   var body=[f.intro.value,f.mid.value,f.outro.value].map(function(s){return (s||'').trim()}).filter(Boolean).join('\n\n');
+   var body=fbParts(f);
    if(body.length<150){ toast('전체가 150자 이상이 되도록 조금 더 써 주세요.'); return }
    if(body.length>5000){ toast('전체 5,000자까지입니다. 조금 줄여 주세요.'); return }
    fbModal({p_class:f.cls.value,p_day:f.day.value,p_body:body}); return }
@@ -1727,5 +1731,5 @@ window.JSApp={mount:function(ctx){
 },
  unmount:function(){ clearInterval(window.__jsPoll); var a=document.getElementById('app'); if(a) a.remove(); document.body.classList.remove('app-on') }
 };
-window.gradeRank=gradeRank; window.classRank=classRank; window.classCmp=classCmp;
+window.fbCheck=fbCheck; window.fbFix=fbFix; window.fbCountUpd=fbCountUpd; window.fbReIntro=fbReIntro; window.gradeRank=gradeRank; window.classRank=classRank; window.classCmp=classCmp;
 })();
