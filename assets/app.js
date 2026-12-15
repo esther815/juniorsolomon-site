@@ -1142,7 +1142,7 @@ function welcome(){
 
 /* ── 홈페이지와 한 세트: 이벤트·방학 특강 (assets/site-data.js 하나에서 읽음) ── */
 function todayK(){ return kst().day }
-function events(){ var D=window.JS_DATA||{}, L=(D.events||[]).slice(), H=D.homePopup; if(H&&H.img&&!L.some(function(e){return e.id===H.id})) L.unshift({id:H.id,img:H.img,alt:H.alt,until:H.until}); return L.filter(function(e){ return todayK()<=e.until }) }
+function events(){ var D=window.JS_DATA||{}, L=(D.events||[]).slice(), H=D.homePopup; if(H&&H.img&&!L.some(function(e){return e.id===H.id})) L.unshift({id:H.id,img:H.img,alt:H.alt,until:H.until}); return L.filter(function(e){ return !e.popupOnly&&todayK()<=e.until }) }
 function specials(){ var D=window.JS_DATA||{}; var t=todayK(); return (D.specials||[]).filter(function(x){ return t<=x.end }) }
 function evUnseen(){ try{ var seen=JSON.parse(localStorage.getItem('js_ev_seen')||'[]'); return events().filter(function(e){ return seen.indexOf(e.id)<0 }).length }catch(e){ return 0 } }
 function evMarkSeen(){ try{ localStorage.setItem('js_ev_seen',JSON.stringify(events().map(function(e){return e.id}))) }catch(e){} }
