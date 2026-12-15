@@ -1860,5 +1860,5 @@ window.JSApp={mount:function(ctx){
 },
  unmount:function(){ clearInterval(window.__jsPoll); var a=document.getElementById('app'); if(a) a.remove(); document.body.classList.remove('app-on') }
 };
-window.fbCheck=fbCheck; window.fbFix=fbFix; window.fbCountUpd=fbCountUpd; window.fbReIntro=fbReIntro; window.fbmPick=fbmPick; window.fbmBook=fbmBook; window.fbmComment=fbmComment; window.fbmCheck=fbmCheck; window.fbmFix=fbmFix; window.fbmAddStu=fbmAddStu; window.fbmDel=fbmDel; window.gradeRank=gradeRank; window.classRank=classRank; window.classCmp=classCmp;
+window.fbCheck=fbCheck; window.fbFix=fbFix; window.fbCountUpd=fbCountUpd; window.fbReIntro=fbReIntro; window.fbmPick=fbmPick; window.fbmBook=fbmBook; window.fbmComment=fbmComment; window.fbmCheck=fbmCheck; window.fbmFix=fbmFix; window.fbmAddStu=fbmAddStu; window.fbmDel=fbmDel; window.fbmParentHtml=fbmParentHtml; window.gradeRank=gradeRank; window.classRank=classRank; window.classCmp=classCmp;
 })();
