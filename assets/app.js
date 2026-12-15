@@ -1054,6 +1054,11 @@ function vOps(){
  h+='<div class="card'+(CP.length?' fbwarn':'')+'" style="cursor:default"><h3>학습지 캡처 시도 (최근 7일)</h3>'+(CP.length?'<div class="list">'+CP.map(function(x){
    return '<div><span><b>'+esc(x.who)+'</b> <span class="sub">'+esc(RL[x.role]||'')+' · '+x.n+'회 · 마지막 '+esc(md(String(x.last).slice(0,10)))+'</span><br><span class="sub">'+esc(x.what||'')+'</span></span>'+(x.blocked?'<button type="button" class="sm" data-cunb="'+esc(x.user)+'">🔒 잠금 풀기</button>':'')+'</div>' }).join('')+'</div>'
    :'<p class="sub">캡처·인쇄·저장 시도가 없습니다.</p>')+'<p class="sub" style="margin-top:8px">컴퓨터의 캡처 키·단축키, 인쇄, 길게 누르기(오른쪽 클릭)를 기록합니다. 7일 안에 3번이면 학습지가 잠기고 원장님께 알림이 갑니다. 휴대폰 화면 캡처는 정식 앱부터 잡힙니다.</p></div>';
+ // 강사별 월별 출석 학생 수
+ var TT=S.tmt; if(TT&&TT.months&&TT.months.length){ var MO=TT.months, lastM=MO[MO.length-1];
+  h+='<div class="card"><h3>강사별 월별 출석 학생 수</h3><p class="sub" style="margin:0 0 8px">그 달에 한 번이라도 출석한 학생 수입니다.</p><div class="stt" style="overflow-x:auto"><table><thead><tr><th>강사</th>'+MO.map(function(m){ return '<th>'+(+m.slice(5))+'월'+(m===lastM?'*':'')+'</th>' }).join('')+'</tr></thead><tbody>'+
+   (TT.teachers||[]).map(function(t){ return '<tr><td>'+esc(t.name)+'</td>'+MO.map(function(m){ var v=(t.by||{})[m]; return '<td>'+(v==null?'-':v)+'</td>' }).join('')+'</tr>' }).join('')+'</tbody></table></div>'+
+   '<p class="sub" style="margin-top:8px;color:#8E1F1F;font-weight:700">10월까지는 출석 기록이 일부만 들어와 있어 숫자가 작습니다. 11월부터 전체가 들어오므로 <b>11월 이후만 믿고 비교</b>해 주세요. * 표시는 이번 달 중간까지입니다.</p></div>' }
  return h;
 }
 function vStat(){
@@ -1679,7 +1684,7 @@ function after(){
  if(t==='fb'&&C.role!=='parent'){ var sel=$('#fbClass'); if(sel) sel.onchange=function(){ var o=sel.options[sel.selectedIndex]; if(o&&o.dataset.day) $('#fbDay').value=o.dataset.day } }
  if(t==='mk'&&!S.mbFresh){ S.mbFresh=1; loadMb().then(function(){ if(S.tab==='mk') render() }) }
  if(t==='asg'){ var ac2=$('#asgCls'); if(ac2) ac2.onchange=function(){ var c=(S.asgCls||[]).filter(function(x){return x.class_id===ac2.value})[0]; $('#asgStu').innerHTML=asgStu(c||{}) } }
- if(t==='ops'&&!S.opsFresh){ S.opsFresh=1; rpc('waitlist_board').then(function(x){ S.wl=x; if(S.tab==='ops') render() }).catch(function(){}); rpc('admin_enroll_breakdown').then(function(x){ S.eb=x; if(S.tab==='ops') render() }).catch(function(){}); rpc('admin_ops_stats').then(function(d){ S.ops=d; if(S.tab==='ops') render() }).catch(function(){ toast('숫자를 불러오지 못했습니다') }) }
+ if(t==='ops'&&!S.opsFresh){ S.opsFresh=1; rpc('waitlist_board').then(function(x){ S.wl=x; if(S.tab==='ops') render() }).catch(function(){}); rpc('admin_enroll_breakdown').then(function(x){ S.eb=x; if(S.tab==='ops') render() }).catch(function(){}); rpc('teacher_month_trend').then(function(x){ S.tmt=x; if(S.tab==='ops') render() }).catch(function(){}); rpc('admin_ops_stats').then(function(d){ S.ops=d; if(S.tab==='ops') render() }).catch(function(){ toast('숫자를 불러오지 못했습니다') }) }
  if(t==='stat'&&!S.stFresh){ S.stFresh=1; rpc('admin_daily_stats',{p_days:14}).then(function(d){ S.st=d; if(S.tab==='stat') render() }).catch(function(){ toast('숫자를 불러오지 못했습니다') }) }
  if(t==='stu'&&S.stuId&&(!S.stuC||S.stuC.id!==S.stuId)&&S.stuLoad!==S.stuId){ S.stuLoad=S.stuId; rpc('student_card',{p_id:S.stuId}).then(function(x){ S.stuC=x; S.stuLoad=null; if(S.tab==='stu') render() }).catch(function(er){ S.stuLoad=null; S.stuC={id:S.stuId,err:(er&&er.message||'').replace(/^.*?: /,'')||'불러오지 못했습니다'}; if(S.tab==='stu') render() }) }
  if(t==='stu'&&S.stuId&&C.role!=='parent'&&S.stuMonthlyId!==S.stuId){ S.stuMonthlyId=S.stuId; S.stuMonthly=null; rpc('admin_student_monthly_report',{p_student_id:S.stuId}).then(function(x){ S.stuMonthly=x; if(S.tab==='stu') render() }).catch(function(er){ S.stuMonthly={err:(er&&er.message||'').replace(/^.*?: /,'')||'불러오지 못했습니다'}; if(S.tab==='stu') render() }) }
