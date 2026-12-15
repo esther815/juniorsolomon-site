@@ -658,14 +658,15 @@ function vFb(){
     '<h3 style="margin:6px 0 10px">'+esc(cname(x['class']))+'</h3><p class="fbt">'+fbBody(x.body)+'</p><p class="sub" style="margin:12px 0 0">'+esc(x.teacher||'')+' 선생님'+(x.edited?' · 고쳐 씀':'')+'</p></div>' }).join('')+
    tip('피드백은 수업이 끝난 뒤 담임 선생님이 반 전체에 보내 드립니다. 지난 피드백도 여기에 계속 남아 있습니다.');
  }
- var W=S.fbw||{rows:[]}, R=W.rows||[];
+ var W=S.fbw||{rows:[]}, R=(W.rows||[]).slice();
+ if(S.fbPick&&!R.some(function(x){return x.class_id===S.fbPick.class_id&&x.day===S.fbPick.day})) R.push(S.fbPick);
  if(!S.fbw) return h+'<div class="card"><p class="sub">불러오는 중…</p></div>';
  var miss=R.filter(function(x){return x.state==='안 나감'}), td=kst().day;
- var pick=miss[0]||R.filter(function(x){return x.day===td&&x.state!=='휴강'})[0]||R.filter(function(x){return x.state==='예정'})[0]||R.filter(function(x){return x.state!=='도입 전'&&x.state!=='휴강'})[0]||R[0];
+ var pick=(S.fbPick&&R.filter(function(x){return x.class_id===S.fbPick.class_id&&x.day===S.fbPick.day})[0])||miss[0]||R.filter(function(x){return x.day===td&&x.state!=='휴강'})[0]||R.filter(function(x){return x.state==='예정'})[0]||R.filter(function(x){return x.state!=='도입 전'&&x.state!=='휴강'})[0]||R[0];
  if(miss.length) h+='<div class="card fbwarn" style="cursor:default"><b>⚠️ 아직 안 나간 피드백 '+miss.length+'개</b><span>'+miss.map(function(x){return esc(cname(x['class']))+' '+md(x.day)}).join(' · ')+'</span></div>';
  var pc=pick?pick.class_id:'', pdd=pick?pick.day:td, iv=fbIntro(pc,pdd), ov=fbOutro(pc,pdd), n0=[iv,ov].filter(Boolean).join('\n\n').length;
  h+='<div class="card"><h3>오늘 수업 피드백 보내기</h3><p class="sub" style="margin:2px 0 10px">가운데 「오늘 수업」만 적으면 인사와 마무리는 자동으로 채워집니다. 고치고 싶은 곳만 다듬어 주세요.</p>'+(R.length?'<form id="fFb">'+
-  '<label class="l">반</label><select name="cls" id="fbClass" onchange="fbReIntro()">'+R.map(function(x){ return '<option value="'+esc(x.class_id)+'" data-day="'+esc(x.day)+'"'+(pick&&x.class_id===pick.class_id?' selected':'')+'>'+WD[x.weekday]+' '+esc(String(x.starts||'').slice(0,5))+' · '+esc(cname(x['class']))+(C.role==='admin'&&x.teacher?' ('+esc(x.teacher)+')':'')+' — '+(x.state==='완료'?'보냄':x.state)+'</option>' }).join('')+'</select>'+
+  '<label class="l">반</label><select name="cls" id="fbClass" onchange="fbReIntro()">'+R.map(function(x){ return '<option value="'+esc(x.class_id)+'" data-day="'+esc(x.day)+'"'+(pick&&x.class_id===pick.class_id&&x.day===pick.day?' selected':'')+'>'+WD[x.weekday]+' '+esc(String(x.starts||'').slice(0,5))+' · '+esc(cname(x['class']))+(C.role==='admin'&&x.teacher?' ('+esc(x.teacher)+')':'')+' — '+(x.state==='완료'?'보냄':x.state)+'</option>' }).join('')+'</select>'+
   '<label class="l">수업 날짜</label><input type="date" name="day" id="fbDay" value="'+esc(pdd)+'" max="'+td+'" onchange="fbReIntro()">'+
   '<label class="l">인사 <span class="sub">자동 · 고칠 수 있어요</span></label><textarea name="intro" rows="2" oninput="fbCountUpd()">'+esc(iv)+'</textarea>'+
   '<label class="l">오늘 수업 <span class="sub">여기만 쓰면 됩니다</span></label><textarea name="mid" rows="6" oninput="fbCountUpd()" placeholder="오늘 읽은 책, 함께 나눈 질문, 아이들이 쓴 글, 집에서 이어 물어보면 좋을 점을 적어 주세요."></textarea>'+
@@ -689,7 +690,7 @@ function vFbw(){
  h+='<div class="grid2 k4"><div class="kpi"><b style="color:var(--warn)">'+c['안 나감']+'</b><span>안 나감</span></div><div class="kpi"><b>'+c['완료']+'</b><span>보냄</span></div><div class="kpi"><b>'+c['예정']+'</b><span>수업 전</span></div><div class="kpi"><b>'+c['휴강']+'</b><span>휴강</span></div></div>';
  var miss=R.filter(function(x){return x.state==='안 나감'});
  if(miss.length){ var T={}; miss.forEach(function(x){ var k=x.teacher||'담당 미정'; (T[k]=T[k]||[]).push(x) });
-  h+='<div class="card fbwarn" style="cursor:default"><b>⚠️ 피드백이 안 나간 반 '+miss.length+'개</b><div class="list" style="margin-top:8px">'+Object.keys(T).map(function(k){ return '<div><span><b>'+esc(k)+' 선생님</b><br><span class="sub">'+T[k].map(function(x){return WD[x.weekday]+' '+md(x.day)+' '+esc(cname(x['class']))}).join('<br>')+'</span></span><span class="tag warn">'+T[k].length+'</span></div>' }).join('')+'</div></div>' }
+  h+='<div class="card fbwarn" style="cursor:default"><b>⚠️ 피드백이 안 나간 반 '+miss.length+'개</b><div class="list" style="margin-top:8px">'+Object.keys(T).map(function(k){ return '<div><span><b>'+esc(k)+' 선생님</b><br><span class="sub">'+T[k].map(function(x){return '<a class="fbgo" role="button" data-fbgo="'+esc(x.class_id)+'|'+esc(x.day)+'">'+WD[x.weekday]+' '+md(x.day)+' '+esc(cname(x['class']))+' ›</a>'}).join('<br>')+'</span></span><span class="tag warn">'+T[k].length+'</span></div>' }).join('')+'</div></div>' }
  else if(R.length&&c['예정']<R.length) h+='<div class="card hl"><p class="sub">이번 주</p><h3 style="margin:4px 0 0">빠진 피드백이 없습니다</h3></div>';
  [1,2,3,4,5,6,0].forEach(function(wd){ var D=R.filter(function(x){return x.weekday===wd}); if(!D.length) return;
   h+='<div class="card"><h3>'+WD[wd]+'요일 · '+md(D[0].day)+'</h3><div class="list">'+D.map(function(x){ return '<div><span>'+esc(String(x.starts||'').slice(0,5))+' '+esc(cname(x['class']))+'<br><span class="sub">'+esc(x.teacher||'')+' · 재원 '+x.n+'명'+(x.at?' · '+ago(x.at)+' 보냄 · 학부모 '+(x.sent||0)+'분':'')+'</span></span>'+fbState(x.state)+'</div>' }).join('')+'</div></div>' });
@@ -1550,7 +1551,7 @@ function after(){
 }
 function bindLogout(){ C.L.bindLogout() }
 function loadMb(){ if(C.pv) { S.mb={staff:C.role!=='teacher',slots:[],tickets:[],students:[],classes:[]}; return Promise.resolve() } return rpc('makeup_board').then(function(d){ S.mb=d }).catch(function(){ S.mb=S.mb||null }) }
-function go(t){ if(t==='home') t=null; S.tkFresh=0; if(t==='talk') S.tk=null; S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
+function go(t){ if(t==='home') t=null; if(t!=='fb') S.fbPick=null; S.tkFresh=0; if(t==='talk') S.tk=null; S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
  if(C.role==='teacher'&&!C.pv){ if(t==='tboard') ckMark('classes'); if(t==='mk') ckMark('makeup') }
  history.pushState({jsTab:t},'',''); render(); window.scrollTo(0,0) }
 
@@ -1578,7 +1579,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-tk],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-tk],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbgo],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -1623,6 +1624,7 @@ function onClick(e){
  if(d.snote){ if(C.pv){ toast('미리보기에서는 저장하지 않습니다'); return } var mi=document.getElementById('stuMemo'), mv=mi?mi.value.trim():''; if(d.snote==='메모'&&!mv){ toast('메모를 적어 주세요'); if(mi) mi.focus(); return } el.disabled=true;
   rpc('student_note_add',{p_id:S.stuId,p_kind:d.snote,p_memo:mv}).then(function(){ S.stuC=null; S.opsFresh=0; toast(d.snote==='메모'?'메모를 남겼습니다':'「'+d.snote+'」 기록했습니다'); render() }).catch(function(er){ el.disabled=false; toast(er&&er.message?er.message.replace(/^.*?: /,''):'저장하지 못했습니다') }); return }
  if(d.cunb){ if(C.pv){ toast('미리보기에서는 바꾸지 않습니다'); return } el.disabled=true; rpc('capture_unblock',{p_user:d.cunb}).then(function(){ toast('잠금을 풀었습니다'); S.opsFresh=0; render() }).catch(function(x){ el.disabled=false; toast(x.message||'풀지 못했습니다') }); return }
+ if(d.fbgo){ var gp=d.fbgo.split('|'), gW=S.fbw2||S.fbw||{rows:[]}; var gr=(gW.rows||[]).filter(function(x){return x.class_id===gp[0]&&x.day===gp[1]})[0]; if(gr){ S.fbPick=gr; go('fb') } return }
  if(d.fbwk!=null){ S.fbwk=(+d.fbwk===0)?0:(S.fbwk||0)+(+d.fbwk); S.fbw2=null; loadFbw(S.fbwk).then(render); return }
  if(d.fbskip){ var ff=$('#fFb'); if(!ff) return; if(C.pv&&!C.pv.live){ toast('미리보기에서는 저장하지 않습니다'); return } if(!confirmSoft(el)) return; rpc('feedback_post',{p_class:ff.cls.value,p_day:ff.day.value,p_body:'',p_kind:'휴강'}).then(function(){ toast('휴강으로 표시했습니다'); S.fbFresh=0; render() }).catch(function(x){ toast(x.message||'저장하지 못했습니다') }); return }
  if(d.pv){ pvPick(d.pv); return }

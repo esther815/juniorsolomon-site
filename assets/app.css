@@ -420,3 +420,5 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 #app a.bell.tel{background:linear-gradient(145deg,#7a5185,#4b2f55);border:2px solid #d9b95a;box-shadow:0 4px 12px rgba(95,61,102,.35)}
 #app a.bell.tel svg{fill:#fff;stroke:none;width:22px;height:22px}
 #app .bw:has(.tel) small{color:var(--purple);font-weight:700}
+
+#app a.fbgo{display:inline-block;padding:7px 0;color:#7A2E1E;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
