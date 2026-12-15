@@ -425,3 +425,14 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 #app .fbh{display:block;margin:14px 0 2px;font-size:13px;font-weight:700;color:var(--purple)}
 
 #app .fbmbox{background:#F7F3FA;border:1px solid #D5C1DE;border-radius:12px;padding:12px;margin:12px 0 0}#app .fbmh{display:block;font-size:14px;color:var(--purple);margin-bottom:6px}#app .fbms{background:#fff;border:1px solid #D5C1DE;border-radius:12px;padding:12px;margin:10px 0}#app .fbms .row{display:flex;justify-content:space-between;align-items:center}#app .fbmine{background:#F7F3FA;border:1px solid #D5C1DE;border-radius:12px;padding:12px;margin:14px 0 0}#app .fbmine .fbt b{color:var(--purple);margin-right:4px}
+
+#app .ackbox{margin-top:12px;border:1.5px solid #E8B4AE;background:#FFF6F4;border-radius:14px;padding:12px 14px}
+#app .ackbox.ok{border-color:#BFE0C8;background:#F1FAF3;color:#2B7A45;font-weight:700;font-size:14px}
+#app .ackreq{display:inline-block;background:#FDE8E6;color:#C0392B;border-radius:9px;padding:3px 9px;font-size:12px;font-weight:700;margin-bottom:8px}
+#app .ackbtn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:17px;font-weight:800;background:#2B8A3E;color:#fff}
+#app .ackbtn:disabled{background:#D9D4DC;color:#7b7380}
+#app .ackend{display:block;height:1px}
+#app .ackbar{height:10px;background:#EEE9F1;border-radius:6px;overflow:hidden;margin:8px 0}
+#app .ackbar i{display:block;height:100%;background:#2B8A3E}
+#app .ackrow{border-bottom:1px solid #F0ECF2;padding:8px 2px;font-size:14px}
+#app .ackok{color:#2B7A45;font-weight:700}#app .ackno{color:#C0392B;font-weight:700}

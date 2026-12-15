@@ -82,7 +82,7 @@ function pAccess(){ var k=S.kids||[]; if(!k.length) return 'open'; if(k.some(fun
 
 function badge(k){
  if(k==='note') return C.role==='admin'?(S.notes||[]).filter(function(n){return !n.read_at}).length:0;
- if(k==='notice') return (S.notices||[]).filter(function(n){return !n.read}).length+evUnseen();
+ if(k==='notice') return (S.notices||[]).filter(function(n){return !n.read||(n.needs_ack&&!n.acked_at)}).length+evUnseen();
  if(k==='sreq') return (S.sreq||[]).filter(function(r){return r.status==='접수'}).length+(C.role==='teacher'?0:sum('consults'));
  if(k==='approve') return sum('pending');
  if(k==='fb'&&C.role==='parent') return fbUnseen();
@@ -470,7 +470,19 @@ function vWait(){
 }
 
 /* ── 공지 (모두) ── */
-function vNotice(){
+function ackHtml(n){
+ if(!n.needs_ack) return '';
+ if(n.acked_at) return '<div class="ackbox ok">✓ 확인했습니다 · '+ackT(n.acked_at)+'</div>';
+ return '<div class="ackbox"><span class="ackreq">확인 필요</span><i class="ackend" data-ackfor="'+n.id+'"></i><button type="button" class="ackbtn" data-ack="'+n.id+'" disabled>끝까지 읽어 주세요</button><p class="sub" style="margin:8px 0 0">누른 시각이 기록되어 원장님께 보입니다.</p></div>' }
+function ackT(t){ var k=new Date(new Date(t).getTime()+9*3600e3).toISOString(); return k.slice(5,10).replace('-','/')+' '+k.slice(11,16) }
+function ackCheck(){ var bs=document.querySelectorAll('.ackbtn[data-ack]'); for(var i=0;i<bs.length;i++){ var b=bs[i], m=document.querySelector('.ackend[data-ackfor="'+b.getAttribute('data-ack')+'"]'); if(!m) continue; var r=m.getBoundingClientRect(); if(r.top<window.innerHeight-20){ if(b.disabled){ b.disabled=false; b.textContent='읽고 확인했습니다' } } } }
+window.addEventListener('scroll',function(){ ackCheck() },{passive:true});
+function ackStatusHtml(){
+ var A=S.acks||[]; if(!A.length) return '';
+ return '<div class="card"><h3>확인 현황</h3>'+A.map(function(a){ var late=Math.max(0,Math.floor((Date.now()-new Date(a.created_at).getTime())/864e5));
+  return '<div style="margin:12px 0 4px"><b style="font-size:15px">'+esc(a.title)+'</b><div class="ackbar"><i style="width:'+(a.total?Math.round(a.acked/a.total*100):0)+'%"></i></div><p class="sub" style="margin:0 0 6px">'+a.acked+' / '+a.total+'분 확인'+(a.acked<a.total?' · 올린 지 '+(late?late+'일째':'오늘')+' · 아직 '+(a.total-a.acked)+'분':' · 모두 확인')+'</p>'+
+   (a.people||[]).map(function(x){ return '<div class="row ackrow"><span>'+esc(x.name)+(x.role==='teacher'?' 선생님':x.role==='desk'?' · 데스크':' · 지점장')+'</span>'+(x.acked_at?'<span class="ackok">'+ackT(x.acked_at)+' 확인</span>':'<span class="ackno">'+(late?'아직 · '+late+'일째':'아직 · 오늘 도착')+'</span>')+'</div>' }).join('')+'</div>' }).join('')+'</div>' }
+function vNotice(){ setTimeout(ackCheck,350);
  var staff=C.role==='admin'||C.role==='manager'||C.role==='desk', h='<h2>공지</h2>'+sndCard();
  if(staff){
   var br=S.over||[];
@@ -479,14 +491,14 @@ function vNotice(){
    (C.role==='admin'&&br.length>1?'<label class="l">지점</label><select name="br"><option value="">전 지점</option>'+br.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>'}).join('')+'</select>':'')+
    '<label class="l">제목</label><input name="t" maxlength="80" required>'+
    '<label class="l">내용</label><textarea name="b" maxlength="3000" style="min-height:140px"></textarea>'+
-   '<label class="l">이미지 (선택 · 포스터는 세로 A4 권장)</label><input type="file" name="img" accept="image/*">'+'<label class="chk2"><input type="checkbox" name="pin"> 맨 위에 고정</label>'+
+   '<label class="l">이미지 (선택 · 포스터는 세로 A4 권장)</label><input type="file" name="img" accept="image/*">'+'<label class="chk2"><input type="checkbox" name="pin"> 맨 위에 고정</label>'+'<label class="chk2"><input type="checkbox" name="ack"> <b>확인 필요</b> (강사·직원 공지만 · 선생님이 「읽고 확인했습니다」를 눌러야 하고, 누른 시각이 기록됩니다)</label>'+
    '<div style="margin-top:16px"><button class="btn">올리기</button></div></form></div>';
  }
- h+=evCards(); var L=S.notices||[];
+ h+=ackStatusHtml(); h+=evCards(); var L=S.notices||[];
  if(!L.length) return h+'<div class="card"><p class="sub">아직 공지가 없습니다.</p></div>';
  var AUD={parents:'학부모',staff:'강사·직원',all:'모두'};
  h+=L.map(function(n){ var im=n.image?nImgUrl(n.image):''; return '<div class="ncard'+(n.read?'':' new')+(im?' hasimg':'')+'">'+(im?'<button type="button" class="nthumb" data-nimg="'+esc(n.image)+'" aria-label="이미지 크게 보기"><img src="'+esc(im)+'" alt="" loading="lazy"></button><div class="nmain">':'')+'<div class="nt"><b>'+(n.read?'':'<span class="ndot"></span>')+(n.pinned?'📌 ':'')+esc(n.title)+'</b><span class="sub" style="flex:none">'+ago(n.created_at)+'</span></div>'+
-   (n.body?'<div class="nb2">'+esc(n.body)+'</div>':'')+(im?'</div>':'')+
+   (n.body?'<div class="nb2">'+esc(n.body)+'</div>':'')+ackHtml(n)+(im?'</div>':'')+
    (staff?'<div class="row" style="margin-top:12px"><span class="sub">'+esc(AUD[n.audience]||'')+' · '+esc(n.branch)+' · '+esc(n.author||'')+'</span><button class="sm" data-delnotice="'+n.id+'">지우기</button></div>':'')+'</div>' }).join('');
  return h;
 }
@@ -1653,7 +1665,8 @@ function after(){
    if(C.role==='teacher'&&!C.pv){ teacherGate(); return }
    pushState().then(function(st){ var sl=$('#pushSlot'); if(!sl) return; sl.innerHTML=pushCard(st); var b=$('#pushOn'); if(b) b.onclick=function(){ pushOn(b) }; var i=$('#pushIos'); if(i) i.onclick=function(){ window.JSInstall&&JSInstall.open('ios') } });
    return }
- if(t==='notice'){ evMarkSeen(); var un=(S.notices||[]).filter(function(n){return !n.read}).map(function(n){return n.id}); if(un.length) rpc('mark_notices_read',{p_ids:un}).then(function(){ (S.notices||[]).forEach(function(n){n.read=true}) }).catch(function(){}) }
+ if(t==='notice'){ evMarkSeen(); var un=(S.notices||[]).filter(function(n){return !n.read}).map(function(n){return n.id}); if(un.length) rpc('mark_notices_read',{p_ids:un}).then(function(){ (S.notices||[]).forEach(function(n){n.read=true}) }).catch(function(){});
+  if(C.role==='admin'||C.role==='manager'||C.role==='desk') rpc('notice_ack_status').then(function(d){ S.acks=d||[]; if(S.tab==='notice') render() }).catch(function(){ S.acks=[] }) }
  if(t==='sreq'&&C.role!=='teacher') L.consults();
  if(t==='tboard') L.teacherBoard(C.pv&&C.pv.kind==='teacher'?C.pv.name:undefined);
  if(t==='approve'){ L.admin(C.role==='admin'); bulkLoad() }
@@ -1713,7 +1726,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-fbpv],[data-fbmpv],[data-fbmgo],[data-fbmmo],[data-tk],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbgo],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-ack],[data-fbpv],[data-fbmpv],[data-fbmgo],[data-fbmmo],[data-tk],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbgo],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -1780,6 +1793,9 @@ function onClick(e){
    rpc('set_request_status',{p_id:+a[0],p_status:a[1]}).then(function(){ return rpc('staff_requests') }).then(function(x){ S.sreq=x||[]; render(); toast(a[1]==='완료'?'처리 완료로 표시했습니다':'확인으로 표시했습니다') })
    .catch(function(){ el.disabled=false; toast('처리하지 못했습니다. 다시 눌러 주세요.') }); return }
  if(d.mkb||d.mkc||d.mkm||d.mks||d.mkt||d.mki||d.wls){ if(C.pv){ toast('미리보기에서는 바꾸지 않습니다'); return } act(el,d); return }
+ if(d.ack){ if(el.disabled) return; el.disabled=true; el.textContent='기록하는 중…';
+   rpc('ack_notice',{p_id:+d.ack}).then(function(){ return rpc('my_notices') }).then(function(x){ S.notices=x||[]; render(); toast('확인했습니다. 시각이 기록되었습니다') })
+   .catch(function(){ el.disabled=false; el.textContent='읽고 확인했습니다'; toast('기록하지 못했습니다. 다시 눌러 주세요.') }); return }
  if(d.delnotice){ if(!confirm('이 공지를 지울까요?')) return; el.disabled=true;
    rpc('delete_notice',{p_id:+d.delnotice}).then(function(){ return rpc('my_notices') }).then(function(x){ S.notices=x||[]; render(); toast('지웠습니다') })
    .catch(function(){ el.disabled=false; toast('지우지 못했습니다.') }); return }
@@ -1827,11 +1843,11 @@ function onSubmit(e){
    .then(function(){ return rpc('my_requests') }).then(function(x){ S.myreq=x||[]; render(); toast('보냈습니다. 원장님께도 함께 전달됩니다.') })
    .catch(function(er){ b.disabled=false; toast((er&&er.message&&/오늘|자녀|승인/.test(er.message))?er.message:'보내지 못했습니다. 다시 눌러 주세요.') });
  } else {
-  var t=f.t.value.trim(); if(!t) return toast('제목을 적어 주세요.');
+  var t=f.t.value.trim(); if(!t) return toast('제목을 적어 주세요.'); if(f.ack&&f.ack.checked&&f.aud.value!=='staff') return toast('「확인 필요」는 받는 대상이 강사·직원일 때만 쓸 수 있습니다.');
   b.disabled=true;
   var up=Promise.resolve(null);
   if(f.img&&f.img.files.length){ up=fileToBlobs([f.img.files[0]],function(){}).then(function(bl){ var path='n/'+Date.now()+'.jpg'; return C.sb.storage.from('notice-img').upload(path,bl[0],{contentType:'image/jpeg',upsert:true}).then(function(r){ if(r.error) throw r.error; return path }) }) }
-  up.then(function(path){ return rpc('post_notice',{p_title:t,p_body:f.b.value,p_audience:f.aud.value,p_branch:f.br&&f.br.value?f.br.value:null,p_pinned:f.pin.checked,p_image:path}) })
+  up.then(function(path){ return rpc('post_notice',{p_title:t,p_body:f.b.value,p_audience:f.aud.value,p_branch:f.br&&f.br.value?f.br.value:null,p_pinned:f.pin.checked,p_image:path,p_ack:!!(f.ack&&f.ack.checked)}) })
    .then(function(){ return rpc('my_notices') }).then(function(x){ S.notices=x||[]; render(); toast('공지를 올렸습니다') })
    .catch(function(){ b.disabled=false; toast('올리지 못했습니다. 다시 눌러 주세요.') });
  }
