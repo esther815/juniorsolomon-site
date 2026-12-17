@@ -273,6 +273,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
   var STG={ok:'등록 가능',soon:'마감 임박',full:'대기 접수'};
   var KIND={'신규':'신규 등록','상태':'상태 변경','반 들어감':'반 배정','반 빠짐':'반에서 빠짐','자리 단계':'자리 단계','새 반':'새 반','반 없어짐':'반 없어짐'};
   function ago(t){ var m=Math.round((Date.now()-new Date(t))/60000); if(m<60) return m+'분 전'; if(m<1440) return Math.round(m/60)+'시간 전'; return Math.round(m/1440)+'일 전' }
+  function restMap(r){ var m={}; ((r&&r.data)||[]).forEach(function(x){ m[x.class_id]=x }); return m }
+  function cnt(c,RM,cap){ var x=RM[c.me_id], t=c.n+'/'+cap+'명'; return x&&x.rest?t+' <b style="color:#B9573A">· 휴원 '+x.rest+'</b> <span style="font-size:12px">('+esc(x.rest_names)+')</span>':t }
   function meBoard(){
     var box=document.getElementById('me'); if(!box) return; box.className='me';
     Promise.all([
@@ -280,10 +282,11 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       sb.rpc('admin_class_board'),
       sb.from('change_log').select('*').order('id',{ascending:false}).limit(40),
       sb.from('me_students').select('me_id,name,status,birth,seat_hold').in('status',['재원','휴원']),
-      sb.rpc('site_unlinked')
+      sb.rpc('site_unlinked'),
+      sb.rpc('admin_class_rest')
     ]).then(function(r){
       if(r[0].error){ box.innerHTML='<h2>메이크에듀 자료</h2><div class="alert">아직 메이크에듀 저장소가 준비되지 않았습니다. 안내받은 SQL을 실행해 주세요.</div>'; return }
-      var run=(r[0].data||[])[0], cls=(r[1].data||[]), log=(r[2].data||[]), st=(r[3].data||[]), un=(r[4].data||[]);
+      var run=(r[0].data||[])[0], cls=(r[1].data||[]), log=(r[2].data||[]), st=(r[3].data||[]), un=(r[4].data||[]); var RM=restMap(r[5]);
       var names={}; st.forEach(function(x){names[x.me_id]=x.name});
       var nob=st.filter(function(x){return !x.birth});
       var h='<h2>메이크에듀 자료</h2>';
@@ -296,7 +299,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       if(meSort==='grade') shown=shown.slice().sort(function(a,b){ var nA=a.display_name||a.name, nB=b.display_name||b.name, ga=classRank(nA), gb=classRank(nB); return ga-gb||String(nA).localeCompare(String(nB)) });
       if(shown.length){ h+='<h3 style="margin:22px 0 4px;font-size:16px">홈페이지에 보이는 반</h3>'+
         '<div class="seg">'+[['grade','정규·학년순'],['me','메이크에듀 순서']].map(function(t){return '<button type="button" class="sm'+(meSort===t[0]?' on':'')+'" data-mesort="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'+
-        shown.map(function(c){return '<div class="row2"><span><b>'+esc(c.display_name||c.name)+'</b><br><span style="color:#8A8290;font-size:13px">'+esc(c.teacher||'')+' · '+c.n+'/'+(c.cap||'?')+'명</span></span><span class="stg '+(c.stage||'')+'">'+(STG[c.stage]||'정원 미정')+'</span></div>'}).join('') }
+        shown.map(function(c){return '<div class="row2"><span><b>'+esc(c.display_name||c.name)+'</b><br><span style="color:#8A8290;font-size:13px">'+esc(c.teacher||'')+' · '+cnt(c,RM,c.cap||'?')+'</span></span><span class="stg '+(c.stage||'')+'">'+(STG[c.stage]||'정원 미정')+'</span></div>'}).join('') }
       if(log.length){ h+='<h3 style="margin:22px 0 4px;font-size:16px">최근 변동</h3>'+log.map(function(l){
           var who=l.student_id?(names[l.student_id]||('원생 '+l.student_id)):(l.class_id||'');
           var what=l.kind==='상태'?(l.before+' → '+l.after):(l.kind==='자리 단계'?((STG[l.before]||l.before||'')+' → '+(STG[l.after]||l.after||'')):(l.class_id&&l.student_id?l.class_id:(l.after||l.before||'')));
@@ -484,11 +487,11 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
   }
   function classBoard(){
     var box=document.getElementById('board'); if(!box) return; box.className='me';
-    sb.rpc('admin_class_board').then(function(r){
+    Promise.all([sb.rpc('admin_class_board'),sb.rpc('admin_class_rest')]).then(function(rr){ var r=rr[0], RM=restMap(rr[1]);
       if(r.error){ box.innerHTML=''; return }
       var cls=(r.data||[]).filter(function(c){return c.cap}).sort(function(a,b){ return classCmp(a.display_name||a.name,b.display_name||b.name) });
-      box.innerHTML='<h2>반별 정원</h2><p style="margin:0 0 6px;color:#8A8290;font-size:13px">재원생 + 선납 휴원생 기준입니다.</p>'+
-        cls.map(function(c){return '<div class="row2"><span><b>'+esc(c.display_name||c.name)+'</b><br><span style="color:#8A8290;font-size:13px">'+esc(c.teacher||'')+' · '+c.n+'/'+c.cap+'명</span></span><span class="stg '+(c.stage||'')+'">'+(STG[c.stage]||'')+'</span></div>'}).join('');
+      box.innerHTML='<h2>반별 정원</h2><p style="margin:0 0 6px;color:#8A8290;font-size:13px">재원생 + 선납 휴원생 기준이며, 선납하지 않은 휴원생은 「휴원 N」으로 따로 표시합니다.</p>'+
+        cls.map(function(c){return '<div class="row2"><span><b>'+esc(c.display_name||c.name)+'</b><br><span style="color:#8A8290;font-size:13px">'+esc(c.teacher||'')+' · '+cnt(c,RM,c.cap)+'</span></span><span class="stg '+(c.stage||'')+'">'+(STG[c.stage]||'')+'</span></div>'}).join('');
     });
   }
   function betaList(){
