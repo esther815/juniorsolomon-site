@@ -1309,7 +1309,7 @@ function evUnseen(){ try{ var seen=JSON.parse(localStorage.getItem('js_ev_seen')
 function evMarkSeen(){ try{ localStorage.setItem('js_ev_seen',JSON.stringify(events().map(function(e){return e.id}))) }catch(e){} }
 function evCards(){
  var E=events(); if(!E.length) return '';
- return '<p class="hello" style="margin:4px 0 10px">Events</p>'+E.map(function(e){ return '<a class="card evc" role="button" tabindex="0" data-ev="'+esc(e.id)+'" style="cursor:pointer"><img src="/'+esc(e.img)+'" alt="'+esc(e.alt)+'" loading="lazy">'+(e.title?'<b style="display:block;margin:10px 0 2px">'+esc(e.title)+'</b>':'')+'<span class="sub">~ '+md(e.until)+'까지 · '+(e.body?'글·포스터 보기':'포스터 보기')+' ›</span></a>' }).join('')+'<p class="hello" style="margin:18px 0 10px">Notices</p>';
+ return '<p class="hello" style="margin:4px 0 10px">Events</p>'+E.map(function(e){ return '<a class="card evc" role="button" tabindex="0" data-ev="'+esc(e.id)+'" style="cursor:pointer"><img src="/'+esc(e.img)+'" alt="'+esc(e.alt)+'" decoding="async">'+(e.title?'<b style="display:block;margin:10px 0 2px">'+esc(e.title)+'</b>':'')+'<span class="sub">~ '+md(e.until)+'까지 · '+(e.body?'글·포스터 보기':'포스터 보기')+' ›</span></a>' }).join('')+'<p class="hello" style="margin:18px 0 10px">Notices</p>';
 }
 /* 공지 이벤트 포스터를 앱 안에서 바로 열기 (홈페이지로 나가지 않음) */
 function nImgUrl(path){ try{ return C.sb.storage.from('notice-img').getPublicUrl(path).data.publicUrl }catch(e){ return '' } }

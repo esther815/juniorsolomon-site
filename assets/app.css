@@ -436,3 +436,7 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 #app .ackbar i{display:block;height:100%;background:#2B8A3E}
 #app .ackrow{border-bottom:1px solid #F0ECF2;padding:8px 2px;font-size:14px}
 #app .ackok{color:#2B7A45;font-weight:700}#app .ackno{color:#C0392B;font-weight:700}
+
+/* 홈 이벤트 카드 깜빡임 방지(iOS: 흐림 막대 + 이미지 지연 로딩 충돌) */
+#app a.card.evc{-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#app a.card.evc img{min-height:160px}
