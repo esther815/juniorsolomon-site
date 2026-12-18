@@ -43,6 +43,7 @@
   var kd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), DK='js_upd_day', last=null; try{ last=localStorage.getItem(DK) }catch(e){}
   if(last===kd){ pend=null; if(cur) set(cur); return }
   try{ localStorage.setItem(DK,kd) }catch(e){}
+  if(cur) set(cur); /* 띄우는 순간 본 것으로 기록: 확인을 안 눌러도 같은 소식은 다시 뜨지 않는다 */
   pend=null;
   var d=new Date(Date.now()+9*3600e3), md=(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일';
   var it=(j.items&&j.items.length?j.items:[]).map(function(x){ return '<li>'+esc(x)+'</li>' }).join('');
