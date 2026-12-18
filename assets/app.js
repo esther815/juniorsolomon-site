@@ -985,6 +985,18 @@ function grpPanel(kind){
  return head+'<div class="list">'+rows.map(function(x){
    return '<div class="tapr" data-stu="'+esc(x.id||'')+'"><span><b>'+esc(x.name)+'</b>'+(x.grade?' <span class="sub">('+esc(x.grade)+')</span>':'')+'<br><span class="sub">'+esc(x.class||'')+(x.teacher?' · '+esc(x.teacher):'')+'</span></span>'+(x.date?'<span class="sub" style="white-space:nowrap">'+esc(md(String(x.date).slice(0,10)))+'</span>':'<i class="chev">›</i>')+'</div>' }).join('')+'</div>'
 }
+function ttChart(TT){
+ var MO=TT.months, T=(TT.teachers||[]).filter(function(t){ return MO.some(function(m){ return ((t.by||{})[m]||0)>0 }) }), W=320,H=200,L=26,R=8,Tp=10,B=22,col=['#2F6F73','#C0392B','#2E6DA4','#5B8C2A','#D9822B','#6B6B6B','#8A5A3C','#1F8A70'], mx=1;
+ T.forEach(function(t){ MO.forEach(function(m){ mx=Math.max(mx,(t.by||{})[m]||0) }) }); mx=Math.ceil(mx/10)*10;
+ function X(i){ return L+(MO.length<2?0:i*(W-L-R)/(MO.length-1)) } function Y(v){ return Tp+(H-Tp-B)*(1-v/mx) }
+ var g='', i;
+ for(i=0;i<=4;i++){ var v=mx*i/4; g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e6e6e6"/><text x="'+(L-4)+'" y="'+(Y(v)+3)+'" font-size="9" text-anchor="end" fill="#888">'+Math.round(v)+'</text>' }
+ var i11=MO.indexOf('2026-11'); if(i11>=0){ g+='<rect x="'+(X(i11)-12)+'" y="'+Tp+'" width="24" height="'+(H-Tp-B)+'" fill="#fdeceb"/><text x="'+X(i11)+'" y="'+(Tp+9)+'" font-size="8" text-anchor="middle" fill="#c0392b">전체 기록</text>' }
+ MO.forEach(function(m,k){ g+='<text x="'+X(k)+'" y="'+(H-6)+'" font-size="9" text-anchor="middle" fill="#555">'+(+m.slice(5))+'월</text>' });
+ T.forEach(function(t,k){ var pts=MO.map(function(m,j){ return X(j)+','+Y((t.by||{})[m]||0) }).join(' ');
+  g+='<polyline fill="none" stroke="'+col[k%col.length]+'" stroke-width="2" points="'+pts+'"/>'+MO.map(function(m,j){ return '<circle cx="'+X(j)+'" cy="'+Y((t.by||{})[m]||0)+'" r="2.6" fill="'+col[k%col.length]+'"/>' }).join('') });
+ return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="강사별 월별 출석 학생 수 그래프" style="display:block;margin:4px 0 6px">'+g+'</svg><div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-bottom:8px">'+T.map(function(t,k){ return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+col[k%col.length]+';margin-right:4px"></i>'+esc(t.name)+'</span>' }).join('')+'</div>'
+}
 function vOps(){
  var h='<h2>운영 숫자</h2>', d=S.ops;
  if(!d) return h+'<div class="card"><p class="sub">불러오는 중입니다.</p></div>';
@@ -1056,7 +1068,7 @@ function vOps(){
    :'<p class="sub">캡처·인쇄·저장 시도가 없습니다.</p>')+'<p class="sub" style="margin-top:8px">컴퓨터의 캡처 키·단축키, 인쇄, 길게 누르기(오른쪽 클릭)를 기록합니다. 7일 안에 3번이면 학습지가 잠기고 원장님께 알림이 갑니다. 휴대폰 화면 캡처는 정식 앱부터 잡힙니다.</p></div>';
  // 강사별 월별 출석 학생 수
  var TT=S.tmt; if(TT&&TT.months&&TT.months.length){ var MO=TT.months, lastM=MO[MO.length-1];
-  h+='<div class="card"><h3>강사별 월별 출석 학생 수</h3><p class="sub" style="margin:0 0 8px">그 달에 한 번이라도 출석한 학생 수입니다.</p><div class="stt" style="overflow-x:auto"><table><thead><tr><th>강사</th>'+MO.map(function(m){ return '<th>'+(+m.slice(5))+'월'+(m===lastM?'*':'')+'</th>' }).join('')+'</tr></thead><tbody>'+
+  h+='<div class="card"><h3>강사별 월별 출석 학생 수</h3><p class="sub" style="margin:0 0 8px">그 달에 한 번이라도 출석한 학생 수입니다. (원장님만 보입니다)</p>'+ttChart(TT)+'<div class="stt" style="overflow-x:auto"><table><thead><tr><th>강사</th>'+MO.map(function(m){ return '<th>'+(+m.slice(5))+'월'+(m===lastM?'*':'')+'</th>' }).join('')+'</tr></thead><tbody>'+
    (TT.teachers||[]).map(function(t){ return '<tr><td>'+esc(t.name)+'</td>'+MO.map(function(m){ var v=(t.by||{})[m]; return '<td>'+(v==null?'-':v)+'</td>' }).join('')+'</tr>' }).join('')+'</tbody></table></div>'+
    '<p class="sub" style="margin-top:8px;color:#8E1F1F;font-weight:700">10월까지는 출석 기록이 일부만 들어와 있어 숫자가 작습니다. 11월부터 전체가 들어오므로 <b>11월 이후만 믿고 비교</b>해 주세요. * 표시는 이번 달 중간까지입니다.</p></div>' }
  return h;
