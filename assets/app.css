@@ -440,3 +440,10 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 /* 홈 이벤트 카드 깜빡임 방지(iOS: 흐림 막대 + 이미지 지연 로딩 충돌) */
 #app a.card.evc{-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #app a.card.evc img{min-height:160px}
+
+#app .card.pushbig{background:#5F3D66;border:1px solid #D9C48A;box-shadow:0 0 0 3px #5F3D66,0 0 0 4px #D9C48A inset;color:#fff;text-align:center;padding:24px 20px 20px;margin-bottom:16px}
+#app .pushbig .pb-bell{width:56px;height:56px;border-radius:50%;background:#F6D77A;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+#app .pushbig h3{color:#fff;font-size:21px;line-height:1.45;margin:0 0 8px}
+#app .pushbig p{color:#E3D6E8;font-size:13.5px;margin:0 0 16px}
+#app .pushbig .pb-steps{text-align:left;margin:0 0 16px;padding:0 0 0 22px;color:#fff;font-size:14px;line-height:1.7}
+#app .pushbig button.pb-btn{background:#F6D77A;color:#3E2843;font-weight:700;font-size:18px;min-height:56px;box-shadow:none}

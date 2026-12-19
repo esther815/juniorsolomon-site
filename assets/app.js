@@ -1266,6 +1266,11 @@ function pushCard(st){
   denied:'이 휴대폰에서 알림이 꺼져 있습니다. 휴대폰 설정 → 알림에서 juniorsolomon.com(또는 주니어솔로몬)을 허용해 주세요.',
   unsupported:'이 브라우저는 푸시 알림을 지원하지 않습니다. 크롬이나 사파리(홈 화면 앱)에서 열어 주세요.'}[st];
  var btn=st==='off'?'<button class="btn" type="button" id="pushOn">휴대폰 알림 받기</button>':st==='ios'?'<button class="btn" type="button" id="pushIos">홈 화면에 추가하는 법</button>':'';
+ if(C.role==='parent'&&(st==='off'||st==='ios')){
+  var bell='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#5F3D66" d="M12 3a6 6 0 0 0-6 6v3.6L4.5 16v1.5h15V16L18 12.6V9a6 6 0 0 0-6-6zm0 18a2.3 2.3 0 0 0 2.2-1.7H9.8A2.3 2.3 0 0 0 12 21z"/></svg>';
+  var how2=st==='ios'?'<ol class="pb-steps"><li>아래 공유 단추(네모에 위쪽 화살표) → 「홈 화면에 추가」</li><li>홈 화면의 「주니어솔로몬」 아이콘으로 열기</li><li>이 카드의 「알림 켜기」 → 「허용」</li></ol><button class="btn pb-btn" type="button" id="pushIos">홈 화면에 추가하는 법 보기</button>':'<button class="btn pb-btn" type="button" id="pushOn">알림 켜기</button>';
+  return '<div class="card pushbig"><div class="pb-bell">'+bell+'</div><h3>우리 아이 수업 피드백,<br>알림으로 바로 받아 보세요</h3><p>지금은 알림이 꺼져 있어 새 피드백이 와도 모릅니다</p>'+how2+'</div>';
+ }
  return '<div class="card note"><h3 style="margin:0 0 4px">✦ 휴대폰 알림이 아직 꺼져 있습니다</h3><p class="sub" style="margin-bottom:'+(btn?'14px':'0')+'">'+msg+'</p>'+btn+'</div>';
 }
 function pushOn(btn){
