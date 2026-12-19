@@ -201,7 +201,8 @@ a{color:#5F3D66}a:hover{color:#3E2743}
 <img src="{{ selGuide }}" alt="{{ selTitle }} 수업 준비 안내. 반별 수업 시간, 세션별 첫 수업 날짜, 준비물" style="width: 100%; height: auto; display: block; border-radius: 8px; background: #FFFFFF">
 </sc-if>
 <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center">
-<button type="button" onClick="{{ selGo }}" style="all: unset; cursor:url('assets/cursor-gold.svg') 4 3, pointer; display: inline-flex; align-items: center; min-height: 52px; padding: 0 32px; border-radius: 999px; background: #FEE500; color: #191919; font-size: 16px; font-weight: 700">{{ selCta }}</button>
+<button type="button" onClick="{{ selApply }}" style="all: unset; cursor:url('assets/cursor-gold.svg') 4 3, pointer; display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 40px; border-radius: 999px; background: #F6E765; color: #1E1A22; font-size: 18px; font-weight: 800; width: 100%; box-sizing: border-box">{{ selCta }}</button>
+<button type="button" onClick="{{ selGo }}" style="all: unset; cursor:url('assets/cursor-gold.svg') 4 3, pointer; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #FEE500; color: #191919; font-size: 16px; font-weight: 700">{{ selCta2 }}</button>
 <a href="tel:01032128123" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 32px; border-radius: 999px; border: 1px solid #B9A6C0; color: #FFFFFF; text-decoration: none; font-size: 16px">학원 대표번호 010-3212-8123</a>
 <a href="tel:027948123" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; border: 1px solid #B9A6C0; color: #FFFFFF; text-decoration: none; font-size: 16px">유선 02-794-8123</a>
 </div>
@@ -258,8 +259,10 @@ class Component extends DCLogic {
       selPosters: sel ? sel.posters : [],
       selHasGuide: !!(sel && sel.guide),
       selGuide: sel && sel.guide ? sel.guide : '',
-      selCta: selClosed ? '카톡으로 대기 상담' : '카톡으로 상담하기',
+      selCta: selClosed ? '대기 등록' : '등록 신청',
+      selCta2: selClosed ? '카톡으로 대기 상담' : '카톡으로 상담하기',
       copied: self.state.copied,
+      selApply: function () { if (window.jsApply) { window.jsApply(sel ? sel.title : '', !!selClosed); } },
       selGo: function () {
         var msg = '[겨울 특강] ' + (sel ? sel.title : '') + (selClosed ? ' 대기 상담 원합니다.' : ' 상담 원합니다.');
         try { if (navigator.clipboard) { navigator.clipboard.writeText(msg); } } catch (e) {}
@@ -273,6 +276,7 @@ class Component extends DCLogic {
 </script>
 <script>(function(){var h=location.hash.slice(1);if(h!=='note-event'&&h!=='sophos-gift')return;var n=0;var t=setInterval(function(){var el=document.getElementById(h);if(el){clearInterval(t);el.scrollIntoView({behavior:'smooth',block:'start'})}else if(++n>40)clearInterval(t)},100)})();</script>
 <script src="assets/consult-ping.js" defer></script>
+<script src="assets/special-apply.js?v=1" defer></script>
 <script src="assets/install.js?v=7" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.JS_SITE='solomon'</script>
