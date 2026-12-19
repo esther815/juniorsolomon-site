@@ -13,8 +13,8 @@
   '#updCrown.q .bub{opacity:0;transform:translateY(6px);pointer-events:none}'+
   '#updCrown .cw{position:relative;width:76px;animation:updBob 1.8s ease-in-out infinite}#updCrown .cw img{display:block;width:100%;animation:updGlow 1.6s ease-in-out infinite}'+
   '#updCrown .sp{position:absolute;color:#F6D774;font-size:16px;line-height:1;animation:updTw 1.5s ease-in-out infinite;text-shadow:0 0 6px #fff3b0}'+
-  '#updFx{position:fixed;inset:0;z-index:9999;background:rgba(40,30,10,.72);display:grid;place-items:center;text-align:center;color:#fff;font-family:system-ui,"Noto Sans KR",sans-serif}'+
-  '#updFx canvas{position:absolute;inset:0;width:100%;height:100%}#updFx .t{position:relative;padding:0 28px}#updFx b{display:block;font-size:30px;margin:6px 0 8px}#updFx span{font-size:15px;opacity:.9}';
+  '#updFx{position:fixed;inset:0;z-index:9999;background:rgba(24,12,28,.84);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;text-align:center;color:#fff;font-family:system-ui,"Noto Sans KR",sans-serif}#updFx .t{animation:updPop .5s ease-out both}'+
+  '#updFx canvas{position:absolute;inset:0;width:100%;height:100%}#updFx .t{position:relative;padding:0 28px}#updFx b{display:block;font:600 22px/1.4 "Noto Serif KR",serif;letter-spacing:-.3px;margin:10px 0 6px;color:#F6E3A1}#updFx span{font-size:13px;opacity:.8}';
   document.head.appendChild(s) }
  function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
  function show(note){ if(document.getElementById('updCrown')) return; css(); var b=document.createElement('button'); b.id='updCrown'; b.type='button'; b.setAttribute('aria-label','업데이트 되었어요. 눌러서 새로 고침');
@@ -24,7 +24,7 @@
   b.onclick=boom; document.body.appendChild(b);
   setTimeout(function(){ b.classList.add('q') },12000) }
  function boom(quiet){ if(busy) return; busy=true; if(quiet!==true) quiet=false; var h=document.getElementById('updCrown'); if(h) h.remove(); css();
-  var o=document.createElement('div'); o.id='updFx'; o.innerHTML='<canvas></canvas><div class="t"><div style="width:110px;margin:0 auto"><img src="/assets/crown_gold.svg" alt="" style="width:100%"></div><b>'+(quiet?'업데이트 되었습니다':'업데이트 되었어요!')+'</b><span>'+(quiet?'화면을 새로 고치고 있습니다':'새 기능으로 바꾸는 중입니다')+'</span></div>'; document.body.appendChild(o);
+  var o=document.createElement('div'); o.id='updFx'; o.innerHTML='<canvas></canvas><div class="t"><div style="width:46px;margin:0 auto;filter:drop-shadow(0 0 10px rgba(246,215,116,.7))"><img src="/assets/crown_gold.svg" alt="" style="width:100%;display:block"></div><b>'+(quiet?'업데이트 되었습니다':'업데이트 되었어요!')+'</b><span>'+(quiet?'화면을 새로 고치고 있습니다':'새 기능으로 바꾸는 중입니다')+'</span></div>'; document.body.appendChild(o);
   var cv=o.querySelector('canvas'), W=cv.width=innerWidth*devicePixelRatio, H=cv.height=innerHeight*devicePixelRatio, x=cv.getContext('2d'), P=[], cols=['#F6D774','#E3C474','#C9A24C','#FFF3B0','#fff','#A9802F'];
   function burst(cx,cy){ for(var i=0;i<90;i++){ var a=Math.random()*6.283, s=(4+Math.random()*9)*devicePixelRatio; P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3*devicePixelRatio,r:(3+Math.random()*5)*devicePixelRatio,c:cols[i%cols.length],l:1,rot:Math.random()*6,heart:Math.random()<.2}) } }
   var n=0, bt=setInterval(function(){ burst(W*(.2+Math.random()*.6),H*(.2+Math.random()*.35)); if(++n>=5) clearInterval(bt) },380); burst(W/2,H*.4);
