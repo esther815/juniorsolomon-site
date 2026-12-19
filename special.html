@@ -262,7 +262,7 @@ class Component extends DCLogic {
       selCta: selClosed ? '대기 등록' : '등록 신청',
       selCta2: selClosed ? '카톡으로 대기 상담' : '카톡으로 상담하기',
       copied: self.state.copied,
-      selApply: function () { if (window.jsApply) { window.jsApply(sel ? sel.title : '', !!selClosed); } },
+      selApply: function () { if (window.jsApply) { window.jsApply(sel ? sel.title : '', !!selClosed, sel ? sel.id : ''); } },
       selGo: function () {
         var msg = '[겨울 특강] ' + (sel ? sel.title : '') + (selClosed ? ' 대기 상담 원합니다.' : ' 상담 원합니다.');
         try { if (navigator.clipboard) { navigator.clipboard.writeText(msg); } } catch (e) {}
@@ -276,7 +276,7 @@ class Component extends DCLogic {
 </script>
 <script>(function(){var h=location.hash.slice(1);if(h!=='note-event'&&h!=='sophos-gift')return;var n=0;var t=setInterval(function(){var el=document.getElementById(h);if(el){clearInterval(t);el.scrollIntoView({behavior:'smooth',block:'start'})}else if(++n>40)clearInterval(t)},100)})();</script>
 <script src="assets/consult-ping.js" defer></script>
-<script src="assets/special-apply.js?v=2" defer></script>
+<script src="assets/special-apply.js?v=3" defer></script>
 <script src="assets/install.js?v=7" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.JS_SITE='solomon'</script>
