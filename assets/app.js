@@ -1253,7 +1253,7 @@ function pushSupported(){ return 'serviceWorker' in navigator && 'PushManager' i
 function iosNotInstalled(){ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent); return ios&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches) }
 function b64(u){ var p='='.repeat((4-u.length%4)%4), s=atob((u+p).replace(/-/g,'+').replace(/_/g,'/')), a=new Uint8Array(s.length); for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a }
 function pushState(){
- if(C.pv) return Promise.resolve('none');
+ if(C.pv) return Promise.resolve(C.pv.kind==='parent'?'off':'none');
  if(iosNotInstalled()) return Promise.resolve('ios');
  if(!pushSupported()) return Promise.resolve('unsupported');
  if(Notification.permission==='denied') return Promise.resolve('denied');
@@ -1685,7 +1685,7 @@ function after(){
  var t=S.tab, L=C.L;
  if(!t){ if(C.role!=='parent') L.bindInstall(); bindLogout();
    if(C.role==='teacher'&&!C.pv){ teacherGate(); return }
-   pushState().then(function(st){ var sl=$('#pushSlot'); if(!sl) return; sl.innerHTML=pushCard(st); var b=$('#pushOn'); if(b) b.onclick=function(){ pushOn(b) }; var i=$('#pushIos'); if(i) i.onclick=function(){ window.JSInstall&&JSInstall.open('ios') } });
+   pushState().then(function(st){ var sl=$('#pushSlot'); if(!sl) return; sl.innerHTML=pushCard(st); var b=$('#pushOn'); if(b) b.onclick=function(){ if(C.pv){ toast('미리보기입니다. 실제 알림은 학부모님 휴대폰에서 켭니다'); return } pushOn(b) }; var i=$('#pushIos'); if(i) i.onclick=function(){ window.JSInstall&&JSInstall.open('ios') } });
    return }
  if(t==='notice'){ evMarkSeen(); var un=(S.notices||[]).filter(function(n){return !n.read}).map(function(n){return n.id}); if(un.length) rpc('mark_notices_read',{p_ids:un}).then(function(){ (S.notices||[]).forEach(function(n){n.read=true}) }).catch(function(){});
   if(C.role==='admin'||C.role==='manager'||C.role==='desk') rpc('notice_ack_status').then(function(d){ S.acks=d||[]; if(S.tab==='notice') render() }).catch(function(){ S.acks=[] }) }
