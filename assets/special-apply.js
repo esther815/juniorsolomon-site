@@ -116,7 +116,7 @@
       var wish = '[겨울 특강 ' + (closed ? '대기' : '등록') + '] ' + title + (parts.length ? ' · ' + parts.join(' · ') : '') + (amt ? ' · ' + won(amt) : '') + ' · 자녀 ' + k;
       var job = window.jsConsult ? window.jsConsult(closed ? 'wait' : 'form', wish, n, p, null, g, '') : Promise.resolve('error');
       job.then(function (r) {
-        if (r === 'ok' || r === 'dup') done(n, k, closed, amt); else { b.disabled = false; b.textContent = closed ? '대기 등록하기' : '신청하기'; er.textContent = r === 'busy' ? '지금 신청이 몰렸습니다. 잠시 뒤 다시 눌러 주세요.' : '접수하지 못했습니다. 010-3212-8123으로 문의해 주세요.'; }
+        if (r === 'ok' || r === 'dup') { if (!closed && r === 'ok') { try { fetch('https://gyuuimwalbxsocnamtqk.supabase.co/functions/v1/special-notice', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_Kj2bX4fe9CRSkhvGzBbaJw_y1ZqkjOz' }, body: JSON.stringify({ action: 'received', phone: p }) }).catch(function () {}); } catch (e) {} } done(n, k, closed, amt); } else { b.disabled = false; b.textContent = closed ? '대기 등록하기' : '신청하기'; er.textContent = r === 'busy' ? '지금 신청이 몰렸습니다. 잠시 뒤 다시 눌러 주세요.' : '접수하지 못했습니다. 010-3212-8123으로 문의해 주세요.'; }
       });
     };
   };

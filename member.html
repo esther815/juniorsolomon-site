@@ -503,6 +503,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
           (c.guardian_name||c.phone?'<div style="font-size:15px;margin-top:4px">보호자 '+esc(c.guardian_name||'')+(c.phone?' · <a href="tel:'+esc(c.phone)+'" style="color:#5F3D66;font-weight:700">'+fmt(c.phone)+'</a>':'')+'</div>':'')+
           (c.wish?'<br>희망: '+esc(c.wish):'')+(c.page?'<br><span style="color:#8A8290;font-size:13px">'+esc(c.page)+'</span>':'')+
           (waiting?'<br><span style="font-size:13px;font-weight:700;color:'+(late?'#C0392B':'#8A6A00')+'">접수 '+ago(c.created_at)+' · 아직 응대 전'+(late?' · 2시간 넘음':'')+'</span>':'')+
+          (/^\[겨울 특강 등록\]/.test(c.wish||'')?(c.paid_at?'<div style="margin-top:10px"><span class="st approved">💰 입금 확인 '+clock(c.paid_at)+'</span>'+(c.confirm_notice_at?' <span style="font-size:13px;color:#2E7D52">· 등록 확정 알림톡 보냄</span>':'')+'</div>':'<div class="act"><button class="okb" data-pay="'+c.id+'" style="flex:1;background:#2E7D52;color:#fff">💰 입금 확인 · 등록 확정</button></div>'):'')+
           (waiting?'<div class="act"><button class="okb" data-done="'+c.id+'" style="flex:1">응대 완료</button></div>':(c.handled_at?'':'<div class="act"><button class="okb" data-done="'+c.id+'" style="flex:1">확인했습니다</button></div>'))+'</div>';
       };
       box.innerHTML='<h3 style="margin:0 0 8px">🔴 꼭 응대 · 홈페이지 상담·대기 신청 '+must.length+'건</h3>'+(must.length?'<p class="lead" style="text-align:left;margin:0 0 8px;font-size:13px">이름·전화번호가 남은 신청입니다. 전화를 걸어 응대한 뒤 「응대 완료」를 눌러 주세요. 2시간 지나도 처리 전이면 알림이 갑니다.</p>'+must.map(card).join(''):'<p class="lead" style="text-align:left;margin:8px 0 0">응대할 신청이 없습니다.</p>')+
@@ -513,6 +514,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
       box.onclick=function(e){ var t=e.target;
         if(t.getAttribute('data-doneall')){ var ids=window.__softIds||[]; if(!ids.length) return; t.disabled=true;
           sb.from('consult_requests').update({handled_at:new Date().toISOString()}).in('id',ids).then(function(x){ if(x.error){ t.disabled=false; alert('넘기지 못했습니다. 다시 눌러 주세요.'); return } consults() }); return }
+        var pid=t.getAttribute('data-pay');
+        if(pid){ if(!confirm('입금이 확인되었습니다. 등록을 확정하고 학부모께 알림톡을 보냅니다. 진행할까요?')) return; t.disabled=true;
+          sb.functions.invoke('special-notice',{body:{action:'confirm',id:+pid}}).then(function(x){
+            if(x.error||!x.data||!x.data.ok){ t.disabled=false; alert('처리하지 못했습니다. 다시 눌러 주세요.'); return }
+            var n=x.data.notice||{}; alert(n.status==='sent'?'입금 확인 처리했고, 학부모께 등록 확정 알림톡을 보냈습니다.':n.status==='failed'?'입금 확인은 처리했습니다. 알림톡 발송은 실패했습니다: '+(n.reason||''):'입금 확인을 처리했습니다. 알림톡은 아직 설정 전이라 보내지 않았습니다. 학부모께 직접 연락해 주세요.');
+            consults() }); return }
         var id=t.getAttribute('data-done'); if(!id) return; t.disabled=true;
         sb.from('consult_requests').update({handled_at:new Date().toISOString()}).eq('id',id).then(function(x){ if(x.error){ t.disabled=false; alert('표시하지 못했습니다. 다시 눌러 주세요.'); return } consults() }) };
     });
