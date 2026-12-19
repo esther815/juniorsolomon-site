@@ -129,8 +129,8 @@ function parentHome(){
  if(S.jr===undefined){ S.jr=null; try{ fetch('/data/journal.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(L){ S.jr=(L&&L[0])||false; if(!S.tab) render() }).catch(function(){ S.jr=false }) }catch(e){ S.jr=false } }
  if(S.jr){ var seen=''; try{ seen=localStorage.getItem('js_jr_seen')||'' }catch(e){} var isNew=String(S.jr.date)>seen;
   rows.push('<a href="/journal.html#'+esc(S.jr.id)+'" onclick="try{localStorage.setItem(\'js_jr_seen\',\''+esc(S.jr.date)+'\')}catch(e){}">'+(isNew?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>솔로몬 저널</b><span>'+(isNew?'새 글 · ':'')+esc(String(S.jr.title).slice(0,14))+'…</span><em>›</em></a>') }
- h+='<div class="psec">새로 온 소식<small>눌러서 바로 보기</small></div><div class="pnews">'+rows.join('')+'</div>';
  h+='<div class="psec">자주 쓰는 것</div><div class="pq">'+[['talk','소통',I.chat],['asg','과제',I.book],['time','시간표',I.cal],['req','보강·상담',I.send],['att','출결 기록',I.check],['today','오늘 우리 아이',I.home]].map(function(x,i){ return '<button type="button" class="q'+i+'" data-go="'+x[0]+'"><i>'+x[2]+'</i>'+x[1]+'</button>' }).join('')+'</div>';
+ h+='<div class="psec">새로 온 소식<small>눌러서 바로 보기</small></div><div class="pnews">'+rows.join('')+'</div>';
  // 이번 주(월~토) 출결
  var t=kst(), w=wd(t.day), mon=addDays(t.day,w===0?-6:1-w), at={}; (k.attendance||[]).forEach(function(a){ at[a.day]=a.status });
  var sch={}; (k.classes||[]).forEach(function(c){ if(c.weekday!=null) sch[c.weekday]=1 });
@@ -230,7 +230,7 @@ function deskToday(){
  var row='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:16px;width:100%;box-sizing:border-box';
  var ap=(S.sreq||[]).filter(function(x){return x.status==='접수'}), cn=sum('consults'), pend=sum('pending');
  var ab=d&&d.absent||[], up=d&&d.unpaid||[], nreq=ap.length+cn;
- function line(key,label,cnt,go){ var z=!cnt; return '<button type="button" '+(go?'data-go="'+go+'"':'data-hk="'+key+'"')+' style="all:unset;cursor:pointer;'+row+(z?';opacity:.45':'')+'"><span>'+label+'</span><b style="font-family:\'Noto Serif KR\',serif;font-size:22px;color:#5F3D66">'+cnt+(cnt?(K===key?' ▴':' ›'):'')+'</b></button>' }
+ function line(key,label,cnt,go){ var z=!cnt; if(z) return ''; return '<button type="button" '+(go?'data-go="'+go+'"':'data-hk="'+key+'"')+' style="all:unset;cursor:pointer;'+row+(z?';opacity:.45':'')+'"><span>'+label+'</span><b style="font-family:\'Noto Serif KR\',serif;font-size:22px;color:#5F3D66">'+cnt+(cnt?(K===key?' ▴':' ›'):'')+'</b></button>' }
  function who(x,sub){ var ph=String(x.phone||'').replace(/[^0-9]/g,''); return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)"><span style="font-size:15px"><b>'+esc(x.name||x.child)+'</b>'+(x.grade?' <span class="sub">'+esc(x.grade)+'</span>':'')+'<br><span class="sub">'+sub+'</span></span>'+(ph?'<a class="sm on" href="tel:'+ph+'" style="white-space:nowrap">전화</a>':'<span class="sub">번호 없음</span>')+'</div>' }
  var pn='';
  if(K==='abs') pn=ab.map(function(x){ return who(x,esc(x.class||'')+(x.starts?' · '+esc(String(x.starts).slice(0,5)):'')) }).join('');
@@ -244,7 +244,8 @@ function deskToday(){
   line('req','상담·요청',nreq)+(K==='req'?pn:'')+
   (C.role==='admin'?line('fbw','피드백이 안 나간 수업',fbMissing().length,fbMissing().length?'fbw':''):'')+
   line('apv','가입 승인',pend,pend?'approve':'')+
-  line('unp','미납 '+(up.length?'<span class="sub" style="font-size:13px">'+n(tot)+'원</span>':''),up.length)+(K==='unp'?pn:'')+'</div>' }
+  line('unp','미납 '+(up.length?'<span class="sub" style="font-size:13px">'+n(tot)+'원</span>':''),up.length)+(K==='unp'?pn:'')+
+  (d&&!d.err&&!(ab.length||nreq||pend||up.length||(C.role==='admin'&&fbMissing().length))?'<p class="sub" style="margin:12px 0 6px;font-size:16px">✓ 오늘 처리할 것이 없습니다</p>':'')+'</div>' }
 function attRate(){ var p=0,t=0; (S.over||[]).forEach(function(b){ if(S.branch!=='all'&&b.id!==S.branch) return; p+=(b.att_week&&b.att_week.present)||0; t+=(b.att_week&&b.att_week.total)||0 }); return t?Math.round(p/t*100):null }
 function chips(){ var k=S.kids||[]; if(k.length<2) return ''; return '<div class="seg">'+k.map(function(x,i){return '<button class="sm'+(i===S.kid?' on':'')+'" data-kid="'+i+'">'+esc(x.name)+'</button>'}).join('')+'</div>' }
 
@@ -1887,7 +1888,7 @@ window.JSApp={mount:function(ctx){
  var old=document.getElementById('app'); if(old) old.remove(); var rf=document.getElementById('jsRf'); if(rf) rf.remove();
  var root=document.createElement('div'); root.id='app';
  root.innerHTML='<div class="app"><header class="top"><button class="back" id="aBack" hidden>'+I.back+'<span>뒤로</span></button>'+
-  '<button class="refresh" id="aRefresh" type="button" aria-label="새로고침" title="새로고침">'+I.refresh+'</button>'+'<a class="homebtn hb-top" href="/?app=1&stay=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+
+  '<button class="refresh" id="aRefresh" type="button" aria-label="새로고침" title="새로고침">'+I.refresh+'</button>'+'<a class="homebtn hb-top" href="/?app=1&stay=1" aria-label="홈페이지">'+I.home2+'<span>홈페이지</span></a>'+
   '<div class="brand">주니어솔로몬<small id="aRole"></small></div></header><main class="v" id="aView"><p class="sub" style="padding:40px 0;text-align:center">불러오는 중…</p></main><div class="toast" id="aToast"></div></div>';
  document.body.appendChild(root); document.body.classList.add('app-on');
  root.addEventListener('click',onClick); root.addEventListener('submit',onSubmit);
