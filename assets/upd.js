@@ -42,7 +42,9 @@
    var pk=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), PK='js_upd_day_p', pl=null; try{ pl=localStorage.getItem(PK) }catch(e){}
    pend=null; if(pl===pk||document.hidden){ if(cur&&pl===pk) set(cur); return }
    try{ localStorage.setItem(PK,pk) }catch(e){} boom(true); return }
-  if(['teacher','manager','admin'].indexOf(role)<0){ pend=null; if(cur) set(cur); return }
+  if(['teacher','desk','manager','admin'].indexOf(role)<0){ pend=null; if(cur) set(cur); return }
+  /* 강사·데스크·지점장·원장: 본인 계정에 해당하는 기술적 변경만 짧게 알린다. 해당 항목이 없으면 조용히 넘어간다. */
+  var mine=(j.roles&&j.roles[role])||[]; if(!mine.length){ pend=null; if(cur) set(cur); return }
   if(document.getElementById('updModal')) return;
   var kd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), DK='js_upd_day', last=null; try{ last=localStorage.getItem(DK) }catch(e){}
   if(last===kd){ pend=null; if(cur) set(cur); return }
@@ -50,7 +52,7 @@
   if(cur) set(cur); /* 띄우는 순간 본 것으로 기록: 확인을 안 눌러도 같은 소식은 다시 뜨지 않는다 */
   pend=null;
   var d=new Date(Date.now()+9*3600e3), md=(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일';
-  var it=(j.items&&j.items.length?j.items:[]).map(function(x){ return '<li>'+esc(x)+'</li>' }).join('');
+  var it=mine.map(function(x){ return '<li>'+esc(x)+'</li>' }).join('');
   var o=document.createElement('div'); o.id='updModal'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
   o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(24,12,28,.55);display:grid;place-items:center;padding:24px';
   o.innerHTML='<div style="width:100%;max-width:380px;background:#FBF8F2;border:1px solid #E6D6B0;border-radius:14px;padding:24px 22px 20px;box-shadow:0 24px 60px rgba(40,20,48,.4);font-family:\'Noto Sans KR\',system-ui,sans-serif;color:#231A26">'+
