@@ -1692,7 +1692,7 @@ function after(){
    pushState().then(function(st){ var sl=$('#pushSlot'); if(!sl) return; sl.innerHTML=pushCard(st); var b=$('#pushOn'); if(b) b.onclick=function(){ if(C.pv){ toast('미리보기입니다. 실제 알림은 학부모님 휴대폰에서 켭니다'); return } pushOn(b) }; var i=$('#pushIos'); if(i) i.onclick=function(){ window.JSInstall&&JSInstall.open('ios') } });
    return }
  if(t==='notice'){ evMarkSeen(); var un=(S.notices||[]).filter(function(n){return !n.read}).map(function(n){return n.id}); if(un.length) rpc('mark_notices_read',{p_ids:un}).then(function(){ (S.notices||[]).forEach(function(n){n.read=true}) }).catch(function(){});
-  if(C.role==='admin'||C.role==='manager'||C.role==='desk') rpc('notice_ack_status').then(function(d){ S.acks=d||[]; if(S.tab==='notice') render() }).catch(function(){ S.acks=[] }) }
+  if(C.role==='admin'||C.role==='manager'||C.role==='desk'){ if(S.ackSkip) S.ackSkip=false; else rpc('notice_ack_status').then(function(d){ S.acks=d||[]; if(S.tab==='notice'){ S.ackSkip=true; render() } }).catch(function(){ S.acks=[] }) } }
  if(t==='sreq'&&C.role!=='teacher') L.consults();
  if(t==='tboard') L.teacherBoard(C.pv&&C.pv.kind==='teacher'?C.pv.name:undefined);
  if(t==='approve'){ L.admin(C.role==='admin'); bulkLoad() }
