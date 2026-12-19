@@ -76,11 +76,11 @@ h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin:36px 
     <div class="js-install"></div>
   </div>
   <div id="msg"></div>
-  <a class="home" href="/?app=1" id="homeLink">← 학원 둘러보기</a>
+  <a class="home" href="/?app=1&stay=1" id="homeLink">← 학원 둘러보기</a>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/site-data.js?v=9"></script>
-<script src="assets/app.js?v=110"></script>
+<script src="assets/app.js?v=111"></script>
 <script src="assets/upd.js?v=5"></script>
 <script src="assets/tour.js?v=1"></script>
 <script src="assets/install.js?v=7"></script>
@@ -626,7 +626,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
   if(new URLSearchParams(location.search).get('demo')==='1'){ demo(new URLSearchParams(location.search).get('tab')||'p'); return }
   // 앱을 열면 기본은 「학원 둘러보기」(홈페이지). 들어가기 버튼(as=)으로 온 경우에만 회원 화면을 엽니다.
   var _qs=new URLSearchParams(location.search), _as=_qs.get('as');
-  if(_as==='student'){ out.innerHTML='<h1>학생 화면</h1><p class="lead">학생 화면은 준비하고 있습니다.<br>열리면 학부모님 앱에서 만든<br>로그인 코드로 들어옵니다.</p><a class="home" href="/?app=1">← 학원 둘러보기</a>'; return }
+  if(_as==='student'){ out.innerHTML='<h1>학생 화면</h1><p class="lead">학생 화면은 준비하고 있습니다.<br>열리면 학부모님 앱에서 만든<br>로그인 코드로 들어옵니다.</p><a class="home" href="/?app=1&stay=1">← 학원 둘러보기</a>'; return }
   if(_as==='teacher'){ var _l=out.querySelector('.lead'); if(_l) _l.innerHTML='선생님은 카카오로 로그인합니다.<br>처음이면 원장님께 받은 초대 링크로 가입해 주세요.' }
   if(_qs.get('review')==='1'){
     out.innerHTML='<h1>심사용 로그인</h1><p class="lead">앱 심사를 위한 시험 계정 전용 화면입니다.<br>일반 가입은 카카오 로그인을 이용해 주세요.</p>'+
@@ -643,7 +643,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
     });
   }
   var guest=_qs.get('guest')==='1';
-  try{ if(sessionStorage.getItem('js_inapp')!=='1'){ var _hl=document.getElementById('homeLink'); if(_hl){ _hl.href='index.html'; _hl.textContent='← 홈페이지로' } } }catch(e){}
+  try{ if(sessionStorage.getItem('js_inapp')!=='1'){ var _hl=document.getElementById('homeLink'); if(_hl){ _hl.href='index.html?stay=1'; _hl.textContent='← 홈페이지로' } } }catch(e){}
   if(guest){ out.insertAdjacentHTML('afterbegin','<div class="err" style="background:#FBF4E2;color:#7A5A12;margin:0 0 18px">미리보기 · 가입하지 않은 사람이 보는 화면입니다. <a href="member.html" style="color:#5F3D66;font-weight:700">원장 화면으로 돌아가기</a></div>') }
   else {
   sb.auth.getSession().then(function(r){ var s=r.data&&r.data.session; if(s) show(s.user) });
