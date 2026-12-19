@@ -2,9 +2,13 @@
    닫힌 책(보라 표지·금박) → 표지가 열리며 펼침면 → 책 속에서 별과 궤도가 떠오름 → 문구. 화면을 누르면 바로 넘어갑니다. */
 (function(){
   try{
+    var K = .7; // 재생 속도: 1이 원래 속도, 작을수록 빠름
     var app = /[?&]app=1/.test(location.search) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-    if (!app) return;
-    try { if (sessionStorage.getItem('js_opening')) return; sessionStorage.setItem('js_opening','1'); sessionStorage.setItem('xm_splash','1'); } catch(e){}
+    // 하루(한국 시각)에 한 번만 자동으로 보여 줍니다. 다시 보려면 앱의 「오프닝 보기」 단추를 누릅니다.
+    var day = new Date(Date.now() + 9*3600*1000).toISOString().slice(0,10), run = false;
+    if (app) { try { if (localStorage.getItem('js_opening_off') !== '1' && localStorage.getItem('js_opening_day') !== day) { localStorage.setItem('js_opening_day', day); run = true; } sessionStorage.setItem('xm_splash','1'); } catch(e){ run = !sessionStorage.getItem('js_opening'); } }
+    function play(){
+    if (document.getElementById('js-open')) return;
     var T = 'var(--T)';
     var css = ''
     + '#js-open{--W:min(42vw,21vh,180px);--H:calc(var(--W)*1.34);--T:calc(var(--W)*.075);position:fixed;inset:0;z-index:2147483000;overflow:hidden;cursor:pointer;background:#40294A;transition:background 1.6s ease 1.5s,opacity .8s;font-family:"Noto Serif KR",serif;-webkit-tap-highlight-color:transparent}'
@@ -48,7 +52,7 @@
     + '#js-open .sn{margin-top:8px;color:#B8975A;font-size:11px;letter-spacing:.34em;padding-left:.34em;opacity:0;transition:opacity .8s 1s}'
     + '#js-open.txt h1,#js-open.txt .nm{opacity:1;transform:none}#js-open.txt .rule,#js-open.txt .sn{opacity:1}'
     + '@media (prefers-reduced-motion:reduce){#js-open .orb,#js-open .cover .fr svg{animation:none}}';
-    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    var st = document.createElement('style'); st.textContent = css.replace(/(\d*\.?\d+)s\b/g, function(m,n){ return (+n*K).toFixed(2)+'s'; }); document.head.appendChild(st);
     var star = '<svg viewBox="-50 -50 100 100"><path d="M0,-46 C4,-10 10,-4 46,0 C10,4 4,10 0,46 C-4,10 -10,4 -46,0 C-10,-4 -4,-10 0,-46 Z" fill="#E8CB7C"/></svg>';
     var cosmos = '<svg viewBox="0 0 200 120" aria-hidden="true"><defs>'
       + '<radialGradient id="opg"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".9"/><stop offset="1" stop-color="#FFE7A3" stop-opacity="0"/></radialGradient>'
@@ -72,9 +76,11 @@
     var end = function(){ if(gone) return; gone = true; timers.forEach(clearTimeout); d.style.opacity = '0'; setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 850); };
     d.addEventListener('click', end);
     (document.body || document.documentElement).appendChild(d);
-    timers.push(setTimeout(function(){ d.classList.add('open'); }, 1500));
-    timers.push(setTimeout(function(){ d.classList.add('rise'); }, 2900));
-    timers.push(setTimeout(function(){ d.classList.add('txt'); }, 4300));
-    timers.push(setTimeout(end, 9000));
+    timers.push(setTimeout(function(){ d.classList.add('open'); }, 1500*K));
+    timers.push(setTimeout(function(){ d.classList.add('rise'); }, 2900*K));
+    timers.push(setTimeout(function(){ d.classList.add('txt'); }, 4300*K));
+    timers.push(setTimeout(end, 9000*K));
+    }
+    window.jsOpening = play; if (run) play();
   }catch(e){}
 })();
