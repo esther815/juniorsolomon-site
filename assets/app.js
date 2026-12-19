@@ -127,8 +127,8 @@ function parentHome(){
  var nn=badge('notice'), ln=(S.notices||[])[0];
  rows.push('<button type="button" data-go="notice">'+(nn>0?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>공지'+nw()+'</b><span>'+(nn>0?'새 글 '+nn+'건':(ln?esc(String(ln.title).slice(0,16)):'학원 소식'))+'</span><em>›</em></button>');
  if(S.jr===undefined){ S.jr=null; try{ fetch('/data/journal.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(L){ S.jr=(L&&L[0])||false; if(!S.tab) render() }).catch(function(){ S.jr=false }) }catch(e){ S.jr=false } }
- if(S.jr){ var seen=''; try{ seen=localStorage.getItem('js_jr_seen')||'' }catch(e){} var nw=String(S.jr.date)>seen;
-  rows.push('<a href="/journal.html#'+esc(S.jr.id)+'" onclick="try{localStorage.setItem(\'js_jr_seen\',\''+esc(S.jr.date)+'\')}catch(e){}">'+(nw?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>솔로몬 저널</b><span>'+(nw?'새 글 · ':'')+esc(String(S.jr.title).slice(0,14))+'…</span><em>›</em></a>') }
+ if(S.jr){ var seen=''; try{ seen=localStorage.getItem('js_jr_seen')||'' }catch(e){} var isNew=String(S.jr.date)>seen;
+  rows.push('<a href="/journal.html#'+esc(S.jr.id)+'" onclick="try{localStorage.setItem(\'js_jr_seen\',\''+esc(S.jr.date)+'\')}catch(e){}">'+(isNew?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>솔로몬 저널</b><span>'+(isNew?'새 글 · ':'')+esc(String(S.jr.title).slice(0,14))+'…</span><em>›</em></a>') }
  h+='<div class="psec">새로 온 소식<small>눌러서 바로 보기</small></div><div class="pnews">'+rows.join('')+'</div>';
  h+='<div class="psec">자주 쓰는 것</div><div class="pq">'+[['talk','소통',I.chat],['asg','과제',I.book],['time','시간표',I.cal],['req','보강·상담',I.send],['att','출결 기록',I.check],['today','오늘 우리 아이',I.home]].map(function(x,i){ return '<button type="button" class="q'+i+'" data-go="'+x[0]+'"><i>'+x[2]+'</i>'+x[1]+'</button>' }).join('')+'</div>';
  // 이번 주(월~토) 출결
