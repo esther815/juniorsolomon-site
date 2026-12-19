@@ -1127,7 +1127,8 @@ function vSet(){
 /* ── 알림음 (앱이 열려 있을 때) ── */
 var SND={solomon:'솔로몬',crown:'왕관 팡파르',xylo:'실로폰 계단',orgel:'오르골 별',kalimba:'칼림바',bubble:'물방울',ding:'띵동'}, AC=null;
 function sndPref(){ try{ var v=JSON.parse(localStorage.getItem('js_snd')||'null'); if(v){ if(!SND[v.s]||!v.v2){ v.s='solomon'; v.v2=1; localStorage.setItem('js_snd',JSON.stringify(v)) } return v } }catch(e){} return {on:true,s:'solomon'} }
-function sndSave(v){ try{ localStorage.setItem('js_snd',JSON.stringify(v)) }catch(e){} }
+function sndSync(){ try{ var on=sndPref().on!==false; caches.open('js-pref').then(function(c){ return c.put('/__snd', new Response(on?'on':'off')) }) }catch(e){} }
+function sndSave(v){ try{ localStorage.setItem('js_snd',JSON.stringify(v)) }catch(e){} sndSync() }
 function ac(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){ AC=null } return AC }
 function tone(c,f,t0,dur,vol,type,f2){ var o=c.createOscillator(), g=c.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur*0.6);
  g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
@@ -1167,17 +1168,20 @@ function sndCard(){ var p=sndPref(), on=!!p.on;
 
 /* ── 큰 별 알림 (앱이 열려 있을 때) ── */
 var STAR='<svg viewBox="-120 -120 240 240" width="150" height="150"><defs><radialGradient id="sg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".55" stop-color="#E8C980"/><stop offset="1" stop-color="#B8975A"/></radialGradient></defs><path d="M0,-118 C11,-28 28,-11 118,0 C28,11 11,28 0,118 C-11,28 -28,11 -118,0 C-28,-11 -11,-28 0,-118 Z" fill="url(#sg)"/></svg>';
-function starAlert(title, body){
+var CBOOK='<svg viewBox="0 0 96 80" width="150" height="125" aria-hidden="true"><image href="/assets/crown_gold.svg" x="25" y="10" width="46" height="27.3"/><path d="M48 46 C40 40 24 40 10 44 V72 C24 68 40 68 48 74 Z" fill="#fff" stroke="#5F3D66" stroke-width="3" stroke-linejoin="round"/><path d="M48 46 C56 40 72 40 86 44 V72 C72 68 56 68 48 74 Z" fill="#F6F0FA" stroke="#5F3D66" stroke-width="3" stroke-linejoin="round"/><path d="M17 52 C26 50 36 51 42 54 M17 59 C26 57 36 58 42 61 M54 54 C60 51 70 50 79 52 M54 61 C60 58 70 57 79 59" stroke="#B9A9C6" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+function starAlert(title, body, go){
  var old=document.getElementById('jsStar'); if(old) old.remove();
  var el=document.createElement('div'); el.id='jsStar'; el.className='star-bg';
- el.innerHTML='<div class="star-box"><div class="star-big">'+STAR+'</div><span class="sp s1"></span><span class="sp s2"></span><span class="sp s3"></span>'+
-  '<b>'+esc(title)+'</b>'+(body?'<p>'+esc(body)+'</p>':'')+'<button type="button" class="btn">확인</button></div>';
- el.addEventListener('click',function(e){ if(e.target===el||e.target.tagName==='BUTTON') el.remove() });
+ el.innerHTML='<div class="star-box"><div class="star-big">'+CBOOK+'</div><span class="sp s1"></span><span class="sp s2"></span><span class="sp s3"></span>'+
+  '<b>'+esc(title)+'</b>'+(body?'<p>'+esc(body)+'</p>':'')+'<button type="button" class="btn">'+(go?'바로 보기':'확인')+'</button></div>';
+ el.addEventListener('click',function(e){ if(e.target===el||e.target.tagName==='BUTTON'){ el.remove(); if(go&&e.target.tagName==='BUTTON'){ var h=String(go).split('#')[1]||''; h=h.replace(/[^a-z]/g,''); if(h&&VIEWS[h]&&C&&!C.pv){ S.tab=h; history.pushState({jsTab:h},'',''); render(); window.scrollTo(0,0) } } } });
  (document.getElementById('app')||document.body).appendChild(el);
- var m=nMode(), p=sndPref(); if(m!=='무음'&&m!=='진동'&&p.on) playSnd(p.s);
- try{ if(m!=='무음') navigator.vibrate&&navigator.vibrate(m==='진동'?[300,120,300,120,600]:[80,60,80,60,220]) }catch(e){}
+ var m=nMode(), p=sndPref(), hk=new Date(Date.now()+9*3600e3).getUTCHours(), night=(hk>=22||hk<8); if(!go&&!night&&m!=='무음'&&m!=='진동'&&p.on) playSnd(p.s);
+ try{ if(!go&&!night&&m!=='무음') navigator.vibrate&&navigator.vibrate(m==='진동'?[300,120,300,120,600]:[80,60,80,60,220]) }catch(e){}
 }
+function showTap(){ try{ caches.open('js-pref').then(function(c){ return c.match('/__tap').then(function(r){ if(!r) return; return r.json().then(function(t){ c.delete('/__tap'); if(!t||Date.now()-t.t>10*60*1000||!window.JSApp||!C) return; starAlert(t.title||'새 소식',t.body||'',t.url||'/member.html') }) }) }).catch(function(){}) }catch(e){} }
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(e){
+ if(e.data&&e.data.jsTap){ showTap(); return }
  if(e.data&&e.data.jsPush&&!document.hidden){ starAlert(e.data.title,e.data.body); if(window.JSApp&&C) load().then(function(){ S.sig=sigOf(); render() }) }
 });
 
@@ -1897,7 +1901,7 @@ window.JSApp={mount:function(ctx){
  if(!window.__jsVis){ window.__jsVis=1; document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll() }) }
  var keep=''; try{ keep=sessionStorage.getItem('js_tab')||''; sessionStorage.removeItem('js_tab') }catch(x){}
  if(!keep&&location.hash) keep=location.hash.slice(1).replace(/[^a-z]/g,'');
- return load().then(function(){ S.sig=sigOf(); if(keep&&VIEWS[keep]){ S.tab=keep; history.pushState({jsTab:keep},'','') } render(); setTimeout(welcome,400); try{ if(new URLSearchParams(location.search).get('view')==='teacher'&&C.real==='admin'&&!C.pv){ var tn0=(C.p&&C.p.teacher_name)||'장화연'; startPv({kind:'teacher',name:tn0,label:tn0+' 선생님 화면',live:true}) } }catch(x){} });
+ return load().then(function(){ S.sig=sigOf(); if(keep&&VIEWS[keep]){ S.tab=keep; history.pushState({jsTab:keep},'','') } render(); setTimeout(welcome,400); sndSync(); setTimeout(showTap,700); try{ if(new URLSearchParams(location.search).get('view')==='teacher'&&C.real==='admin'&&!C.pv){ var tn0=(C.p&&C.p.teacher_name)||'장화연'; startPv({kind:'teacher',name:tn0,label:tn0+' 선생님 화면',live:true}) } }catch(x){} });
 },
  unmount:function(){ clearInterval(window.__jsPoll); var a=document.getElementById('app'); if(a) a.remove(); document.body.classList.remove('app-on') }
 };
