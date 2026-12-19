@@ -1889,7 +1889,7 @@ window.JSApp={mount:function(ctx){
  if(!window.__jsVis){ window.__jsVis=1; document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll() }) }
  var keep=''; try{ keep=sessionStorage.getItem('js_tab')||''; sessionStorage.removeItem('js_tab') }catch(x){}
  if(!keep&&location.hash) keep=location.hash.slice(1).replace(/[^a-z]/g,'');
- return load().then(function(){ S.sig=sigOf(); if(keep&&VIEWS[keep]){ S.tab=keep; history.pushState({jsTab:keep},'','') } render(); setTimeout(welcome,400) });
+ return load().then(function(){ S.sig=sigOf(); if(keep&&VIEWS[keep]){ S.tab=keep; history.pushState({jsTab:keep},'','') } render(); setTimeout(welcome,400); try{ if(new URLSearchParams(location.search).get('view')==='teacher'&&C.real==='admin'&&!C.pv){ var tn0=(C.p&&C.p.teacher_name)||'장화연'; startPv({kind:'teacher',name:tn0,label:tn0+' 선생님 화면',live:true}) } }catch(x){} });
 },
  unmount:function(){ clearInterval(window.__jsPoll); var a=document.getElementById('app'); if(a) a.remove(); document.body.classList.remove('app-on') }
 };

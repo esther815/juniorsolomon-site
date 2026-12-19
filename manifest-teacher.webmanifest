@@ -1,0 +1,31 @@
+{
+  "name": "솔로몬 강사",
+  "short_name": "솔로몬 강사",
+  "description": "주니어솔로몬 솔로몬 강사 화면으로 바로 들어갑니다",
+  "start_url": "/member.html?view=teacher",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#2B1233",
+  "theme_color": "#2B1233",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/assets/icon-teacher-192-v1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-teacher-512-v1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/member.html?view=teacher",
+  "categories": [
+    "education"
+  ],
+  "dir": "ltr",
+  "orientation": "portrait"
+}
