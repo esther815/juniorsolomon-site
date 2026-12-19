@@ -58,13 +58,13 @@
       '<p class="sm">신청하기를 누르시면 <a href="privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>(학부모 성함·자녀 이름·학년·연락처, 특강 등록 안내 목적, 상담·등록 종료 시까지 보관)에 동의하신 것으로 봅니다. 실명이 아니면 등록이 어렵습니다.</p></div></div>';
     document.body.appendChild(bg);
     var $ = function (i) { return document.getElementById(i); };
-    var pick = { c: -1, s: [], t: -1 };
+    var pick = { c: -1, s: [], t: -1, sib: false };
     function total() {
       if (!plan) return 0; var t = 0;
       if (plan.sessions) pick.s.forEach(function (i) { t += plan.sessions[i][1]; });
       else if (plan.single) t = pick.c >= 0 ? plan.classes[pick.c][1] : 0;
       else if (pick.c >= 0) t = plan.classes[pick.c][1] * pick.s.length;
-      return t;
+      return pick.sib && id !== 'ocean' ? Math.round(t * 0.95) : t;
     }
     function paint() {
       var h = '';
@@ -73,15 +73,19 @@
         if (plan.classes) { h += '<label>반 선택</label>' + plan.classes.map(function (c, i) { return chip('c', i, esc(c[0]) + (plan.single || closed ? '' : ' · ' + won(c[1])), pick.c === i); }).join(''); }
         if (plan.each) { h += '<label>세션 선택 (여러 개 선택 가능)</label>' + plan.each.map(function (c, i) { return chip('s', i, esc(c[0]), pick.s.indexOf(i) >= 0); }).join(''); }
         if (plan.sessions) { h += '<label>세션 선택 (여러 개 선택 가능)</label>' + plan.sessions.map(function (c, i) { return chip('s', i, esc(c[0]) + ' · ' + won(c[1]), pick.s.indexOf(i) >= 0); }).join(''); }
+        if (id !== 'ocean' && !closed) { h += '<label>할인</label>' + chip('b', 0, '재원생 형제입니다 · 5% 할인', pick.sib); }
         if (plan.times) { h += '<label>시간</label>' + plan.times.map(function (c, i) { return chip('t', i, esc(c), pick.t === i); }).join(''); }
       }
       $('sa-pl').innerHTML = h;
       var t = total(), el = $('sa-tot');
-      if (!closed && t) { el.style.display = 'block'; el.innerHTML = '입금하실 금액 <b style="font-size:20px">' + won(t) + '</b><br><span style="font-size:12.5px;color:#6E6676">' + (id === 'ocean' ? '1월반은 얼리 특가(12/15)가 끝나 마지막 특가 금액이며, 2월반 얼리 특가는 1/15까지입니다.' : '정가 기준입니다(얼리 등록은 12/15에 마감).') + ' 형제 할인은 재원생 형제에게만 적용되며, 해당되면 접수 후 학원이 확인해 안내해 드립니다.</span>'; } else el.style.display = 'none';
+      if (!closed && t) {
+        var base = id === 'ocean' ? '1월반은 얼리 특가(12/15)가 끝나 마지막 특가 금액이고, 2월반은 얼리 특가(1/15까지) 금액입니다. 형제 할인은 접수 후 학원이 안내합니다.' : '정가 기준입니다(얼리 등록은 12/15에 마감). 재원생 형제 할인 5%는 재원 여부를 학원이 확인하며, 해당되지 않으면 정정 금액을 안내해 드립니다.';
+        el.style.display = 'block'; el.innerHTML = '입금하실 금액 <b style="font-size:20px">' + won(t) + '</b><br><span style="font-size:12.5px;color:#6E6676">' + base + '</span>';
+      } else el.style.display = 'none';
     }
     $('sa-pl').onclick = function (e) {
       var b = e.target.closest('button[data-g]'); if (!b) return; var g = b.dataset.g, i = +b.dataset.i;
-      if (g === 'c') pick.c = i; else if (g === 't') pick.t = i;
+      if (g === 'b') pick.sib = !pick.sib; else if (g === 'c') pick.c = i; else if (g === 't') pick.t = i;
       else { var k = pick.s.indexOf(i); if (k >= 0) pick.s.splice(k, 1); else pick.s.push(i); pick.s.sort(); }
       paint();
     };
@@ -106,6 +110,7 @@
         if (plan.each) parts.push(pick.s.map(function (i) { return plan.each[i][0].split(' ')[0]; }).join('+'));
         if (plan.sessions) parts.push(pick.s.map(function (i) { return plan.sessions[i][0].split(' ')[0]; }).join('+'));
         if (plan.times && pick.t >= 0) parts.push(plan.times[pick.t]);
+        if (pick.sib && id !== 'ocean') parts.push('재원생 형제 5%');
       }
       var amt = closed ? 0 : total();
       var wish = '[겨울 특강 ' + (closed ? '대기' : '등록') + '] ' + title + (parts.length ? ' · ' + parts.join(' · ') : '') + (amt ? ' · ' + won(amt) : '') + ' · 자녀 ' + k;
@@ -123,7 +128,7 @@
       '<p class="ok">' + esc(n) + ' 학부모님, 원장님께 바로 전달되었습니다.' + (closed ? ' 자리가 나면 먼저 연락드립니다.' : ' 아래 계좌로 입금해 주시면 등록이 확정됩니다.') + '</p>' +
       (closed ? '' : '<div class="ac"><small>' + BANK + ' · 예금주 ' + esc(HOLDER) + '</small><b>' + ACCT + '</b><small>입금 금액 <strong style="color:#1E1A22;font-size:17px">' + (amt ? won(amt) : '상담 후 안내') + '</strong></small><small>입금자명: <strong style="color:#1E1A22">' + esc(k) + '</strong> (자녀 이름)</small></div>' +
         '<div class="row"><button class="bt cp" id="sa-cp" type="button">계좌번호 복사</button><a class="bt ts" href="' + toss + '">토스로 송금</a></div>' +
-        '<p class="st">형제 할인은 재원생 형제에게만 적용됩니다. 해당되면 학원이 확인해 정정 금액을 안내해 드립니다. 형제자매는 아이별로 각각 입금해 주세요.<br><b>카드 결제</b>를 원하시면 학원에서 결제 링크를 문자로 보내 드립니다. 방문하지 않고 결제하실 수 있습니다.<br>서울페이·제로페이는 학원에서 결제할 수 있습니다. <a href="fees.html" style="color:#5F3D66;font-weight:700">결제 방법 보기</a></p>') +
+        '<p class="st">재원생 형제 할인은 학원이 확인하며, 해당되지 않으면 정정 금액을 안내해 드립니다. 형제자매는 아이별로 각각 입금해 주세요.<br><b>카드 결제</b>를 원하시면 학원에서 결제 링크를 문자로 보내 드립니다. 방문하지 않고 결제하실 수 있습니다.<br>서울페이·제로페이는 학원에서 결제할 수 있습니다. <a href="fees.html" style="color:#5F3D66;font-weight:700">결제 방법 보기</a></p>') +
       '<p class="sm">문의 010-3212-8123 (전화·문자·카카오톡) · 02-794-8123</p>';
     bx.querySelector('.x').onclick = close;
     var c = document.getElementById('sa-cp'); if (c) c.onclick = function () { copy(ACCT_RAW, c); };
