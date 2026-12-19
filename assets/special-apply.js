@@ -70,7 +70,7 @@
       '<p class="ok">' + esc(n) + ' 학부모님, 원장님께 바로 전달되었습니다.' + (closed ? ' 자리가 나면 먼저 연락드립니다.' : ' 아래 계좌로 입금해 주시면 등록이 확정됩니다.') + '</p>' +
       (closed ? '' : '<div class="ac"><small>' + BANK + ' · 예금주 ' + esc(HOLDER) + '</small><b>' + ACCT + '</b><small>입금자명: <strong style="color:#1E1A22">' + esc(k) + '</strong> (자녀 이름)</small></div>' +
         '<div class="row"><button class="bt cp" id="sa-cp" type="button">계좌번호 복사</button><a class="bt ts" href="' + toss + '">토스로 송금</a></div>' +
-        '<p class="st">특강 금액은 포스터에 안내된 금액입니다. 형제자매는 아이별로 각각 입금해 주세요.<br>서울페이·제로페이·카드는 학원에서도 결제할 수 있습니다. <a href="fees.html" style="color:#5F3D66;font-weight:700">결제 방법 보기</a></p>') +
+        '<p class="st">특강 금액은 포스터에 안내된 금액입니다. 형제자매는 아이별로 각각 입금해 주세요.<br><b>카드 결제</b>를 원하시면 학원에서 결제 링크를 문자로 보내 드립니다. 방문하지 않고 결제하실 수 있습니다.<br>서울페이·제로페이는 학원에서 결제할 수 있습니다. <a href="fees.html" style="color:#5F3D66;font-weight:700">결제 방법 보기</a></p>') +
       '<p class="sm">문의 010-3212-8123 (전화·문자·카카오톡) · 02-794-8123</p>';
     bx.querySelector('.x').onclick = close;
     var c = document.getElementById('sa-cp'); if (c) c.onclick = function () { copy(ACCT_RAW, c); };
