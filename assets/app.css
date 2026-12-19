@@ -454,3 +454,7 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 #app header.top a.homebtn.hb-top span{display:inline !important}
 #app header.top:has(#aBack:not([hidden])) .brand{display:none}
 .kdv.on{border-color:var(--purple,#5F3D66);background:var(--lav-l,#F6F1F8);color:var(--purple,#5F3D66);font-weight:700}
+
+/* 학부모 첫 화면 자주 쓰는 것 5개: 윗줄 3 · 아랫줄 2(PC는 한 줄) */
+#app .pq.n5{grid-template-columns:repeat(6,1fr)}#app .pq.n5 button{grid-column:span 2}#app .pq.n5 button:nth-child(n+4){grid-column:span 3}
+@media (min-width:900px){#app .pq.n5{grid-template-columns:repeat(5,1fr)}#app .pq.n5 button,#app .pq.n5 button:nth-child(n+4){grid-column:span 1}}

@@ -129,12 +129,12 @@ function parentHome(){
  if(S.jr===undefined){ S.jr=null; try{ fetch('/data/journal.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(L){ S.jr=(L&&L[0])||false; if(!S.tab) render() }).catch(function(){ S.jr=false }) }catch(e){ S.jr=false } }
  if(S.jr){ var seen=''; try{ seen=localStorage.getItem('js_jr_seen')||'' }catch(e){} var isNew=String(S.jr.date)>seen;
   rows.push('<a href="/journal.html#'+esc(S.jr.id)+'" onclick="try{localStorage.setItem(\'js_jr_seen\',\''+esc(S.jr.date)+'\')}catch(e){}">'+(isNew?'<i class="pdot"></i>':'<i class="pdot off"></i>')+'<b>솔로몬 저널</b><span>'+(isNew?'새 글 · ':'')+esc(String(S.jr.title).slice(0,14))+'…</span><em>›</em></a>') }
- h+='<div class="psec">자주 쓰는 것</div><div class="pq">'+[['talk','소통',I.chat],['asg','과제',I.book],['time','시간표',I.cal],['req','보강·상담',I.send],['att','출결 기록',I.check],['today','오늘 우리 아이',I.home]].map(function(x,i){ return '<button type="button" class="q'+i+'" data-go="'+x[0]+'"><i>'+x[2]+'</i>'+x[1]+'</button>' }).join('')+'</div>';
+ h+='<div class="psec">자주 쓰는 것</div><div class="pq n5">'+[['talk','소통',I.chat],['asg','과제',I.book],['time','시간표',I.cal],['req','보강·상담',I.send],['att','출결 기록',I.check]].map(function(x,i){ return '<button type="button" class="q'+i+'" data-go="'+x[0]+'"><i>'+x[2]+'</i>'+x[1]+'</button>' }).join('')+'</div>';
  h+='<div class="psec">새로 온 소식<small>눌러서 바로 보기</small></div><div class="pnews">'+rows.join('')+'</div>';
  // 이번 주(월~토) 출결
  var t=kst(), w=wd(t.day), mon=addDays(t.day,w===0?-6:1-w), at={}; (k.attendance||[]).forEach(function(a){ at[a.day]=a.status });
  var sch={}; (k.classes||[]).forEach(function(c){ if(c.weekday!=null) sch[c.weekday]=1 });
- h+='<div class="psec">이번 주<small data-go="att" style="cursor:pointer">출결 기록 ›</small></div><div class="pweek">';
+ h+='<div class="psec">이번 주</div><div class="pweek">';
  for(var i=0;i<6;i++){ var d=addDays(mon,i), dw=wd(d), ss=at[d], cls=ss?'s-'+stCls(ss):(sch[dw]?'sch':'');
   h+='<div><span>'+DAYS[dw]+'</span><em class="'+cls+(d===t.day?' today':'')+'">'+(+d.slice(8))+'</em></div>' }
  h+='</div>'; if(C.alt) h+='<button type="button" class="palt" data-alt="back" style="margin-top:18px"><b>지점장 화면으로 돌아가기</b><span>›</span></button>'; return h;
