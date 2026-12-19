@@ -447,3 +447,9 @@ body.sub #app .pnews,body.sub #app .pcls,body.sub #app .pweek{border-radius:6px;
 #app .pushbig p{color:#E3D6E8;font-size:13.5px;margin:0 0 16px}
 #app .pushbig .pb-steps{text-align:left;margin:0 0 16px;padding:0 0 0 22px;color:#fff;font-size:14px;line-height:1.7}
 #app .pushbig button.pb-btn{background:#F6D77A;color:#3E2843;font-weight:700;font-size:18px;min-height:56px;box-shadow:none}
+
+/* 상단 「홈페이지 보기」: 앱 어느 화면에서나 눈에 띄게 */
+#app header.top a.homebtn.hb-top{height:44px;padding:0 16px 0 12px;margin:0 0 0 8px;border:0;background:#5F3D66;color:#fff;font-size:15px;font-weight:700;gap:7px;box-shadow:0 4px 12px rgba(95,61,102,.38)}
+#app header.top a.homebtn.hb-top svg{width:20px;height:20px;stroke:#F6D77A;stroke-width:2.2}
+#app header.top a.homebtn.hb-top span{display:inline !important}
+#app header.top:has(#aBack:not([hidden])) .brand{display:none}
