@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get("app")==="1"&&!q.get("as")){sessionStorage.setItem("js_inapp","1");location.replace("/?app=1")}}catch(e){}})();</script>
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get("app")==="1"&&!q.get("as")&&!localStorage.getItem("sb-gyuuimwalbxsocnamtqk-auth-token")){sessionStorage.setItem("js_inapp","1");location.replace("/?app=1")}}catch(e){}})();</script>
+<script>(function(){try{sessionStorage.removeItem('js_stay');if(localStorage.getItem('sb-gyuuimwalbxsocnamtqk-auth-token')){document.documentElement.className+=' js-auto';setTimeout(function(){document.documentElement.classList.remove('js-auto')},7000)}}catch(e){}})();</script>
+<style>html.js-auto #out{display:none}</style>
 
 <title>회원 | 주니어솔로몬학원</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -144,6 +146,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
   function show(user){
     if(shown) return; shown=true; myId=user.id; try{ if(/^#[a-z]{2,8}$/.test(location.hash)) sessionStorage.setItem('js_tab',location.hash.slice(1)) }catch(e){} history.replaceState(null,'','member.html');
     sb.from('profiles').select('*').eq('id',user.id).maybeSingle().then(function(r){
+      document.documentElement.classList.remove('js-auto');
       var p=r.data;
       if(r.error||!p){ out.innerHTML='<h1>잠시만요</h1><p class="lead">회원 정보를 준비하고 있습니다.<br>잠시 뒤 다시 열어 주세요.</p>'+logoutBtn(); bindLogout(); return }
       var nick=esc(p.nickname||'회원');
@@ -647,7 +650,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
   try{ if(sessionStorage.getItem('js_inapp')!=='1'){ var _hl=document.getElementById('homeLink'); if(_hl){ _hl.href='index.html?stay=1'; _hl.textContent='← 홈페이지로' } } }catch(e){}
   if(guest){ out.insertAdjacentHTML('afterbegin','<div class="err" style="background:#FBF4E2;color:#7A5A12;margin:0 0 18px">미리보기 · 가입하지 않은 사람이 보는 화면입니다. <a href="member.html" style="color:#5F3D66;font-weight:700">원장 화면으로 돌아가기</a></div>') }
   else {
-  sb.auth.getSession().then(function(r){ var s=r.data&&r.data.session; if(s) show(s.user) });
+  sb.auth.getSession().then(function(r){ var s=r.data&&r.data.session; if(s) show(s.user); else document.documentElement.classList.remove('js-auto') });
   sb.auth.onAuthStateChange(function(ev,s){ if(s&&s.user) show(s.user) });
   }
 })();

@@ -101,7 +101,7 @@ function home(){
  var hi={parent:'안녕하세요, 학부모님',teacher:(name?name+' 선생님, ':'')+'오늘도 수고 많으십니다',desk:'오늘도 수고 많으십니다',manager:'지점장님, 오늘 현황입니다',admin:'원장님, 오늘 현황입니다'}[r];
  var un=badge('notice');
  h+='<div class="row" style="align-items:flex-start"><div><p class="hello">'+LABEL[r]+'</p><div class="hello-b">'+hi+'</div></div>'+
-    '<div style="display:flex;align-items:center;gap:8px">'+'<a class="homebtn" href="/?app=1&stay=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+'<span class="bw"><a class="bell tel" href="tel:01032128123" aria-label="학원 대표번호로 전화 010-3212-8123">'+I.tel+'</a><small>학원 전화</small></span>'+(r==='parent'&&pAccess()==='closed'?'':'<span class="bw"><button class="bell" data-go="'+(r==='parent'?'notice':'feed')+'" aria-label="'+(r==='parent'?'공지 ':'알림 이력 ')+un+'건">'+I.bell+nb(un,true)+'</button><small>알림</small></span>')+'</div></div>';
+    '<div style="display:flex;align-items:center;gap:8px">'+'<span class="bw"><a class="bell tel" href="tel:01032128123" aria-label="학원 대표번호로 전화 010-3212-8123">'+I.tel+'</a><small>학원 전화</small></span>'+(r==='parent'&&pAccess()==='closed'?'':'<span class="bw"><button class="bell" data-go="'+(r==='parent'?'notice':'feed')+'" aria-label="'+(r==='parent'?'공지 ':'알림 이력 ')+un+'건">'+I.bell+nb(un,true)+'</button><small>알림</small></span>')+'</div></div>';
  if(r==='parent'&&pAccess()==='open'||r==='teacher') h+=dayMsg(r);
  if(r==='admin'||r==='desk'||r==='manager') h+='<div style="margin-top:14px">'+stuSearch()+'</div>';
  h+='<div id="pushSlot"></div><div id="ckSlot"></div>'+(r==='parent'?(pAccess()!=='open'?accCard():parentHome()):r==='teacher'?'':summary());
@@ -1887,7 +1887,7 @@ window.JSApp={mount:function(ctx){
  var old=document.getElementById('app'); if(old) old.remove(); var rf=document.getElementById('jsRf'); if(rf) rf.remove();
  var root=document.createElement('div'); root.id='app';
  root.innerHTML='<div class="app"><header class="top"><button class="back" id="aBack" hidden>'+I.back+'<span>뒤로</span></button>'+
-  '<button class="refresh" id="aRefresh" type="button" aria-label="새로고침" title="새로고침">'+I.refresh+'</button>'+
+  '<button class="refresh" id="aRefresh" type="button" aria-label="새로고침" title="새로고침">'+I.refresh+'</button>'+'<a class="homebtn hb-top" href="/?app=1&stay=1" aria-label="홈페이지 보기">'+I.home2+'<span>홈페이지 보기</span></a>'+
   '<div class="brand">주니어솔로몬<small id="aRole"></small></div></header><main class="v" id="aView"><p class="sub" style="padding:40px 0;text-align:center">불러오는 중…</p></main><div class="toast" id="aToast"></div></div>';
  document.body.appendChild(root); document.body.classList.add('app-on');
  root.addEventListener('click',onClick); root.addEventListener('submit',onSubmit);
