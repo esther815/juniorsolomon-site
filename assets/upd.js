@@ -23,8 +23,8 @@
    '<span class="sp" style="left:-8px;top:2px">✦</span><span class="sp" style="right:-6px;top:-4px;animation-delay:.5s">✧</span><span class="sp" style="left:30px;top:-12px;animation-delay:1s">✦</span><span class="sp" style="right:8px;bottom:-4px;animation-delay:.25s">✧</span><span class="sp" style="left:6px;bottom:0;animation-delay:.8s">✦</span></div>';
   b.onclick=boom; document.body.appendChild(b);
   setTimeout(function(){ b.classList.add('q') },12000) }
- function boom(){ if(busy) return; busy=true; var h=document.getElementById('updCrown'); if(h) h.remove(); css();
-  var o=document.createElement('div'); o.id='updFx'; o.innerHTML='<canvas></canvas><div class="t"><div style="width:110px;margin:0 auto"><img src="/assets/crown_gold.svg" alt="" style="width:100%"></div><b>업데이트 되었어요!</b><span>새 기능으로 바꾸는 중입니다</span></div>'; document.body.appendChild(o);
+ function boom(quiet){ if(busy) return; busy=true; if(quiet!==true) quiet=false; var h=document.getElementById('updCrown'); if(h) h.remove(); css();
+  var o=document.createElement('div'); o.id='updFx'; o.innerHTML='<canvas></canvas><div class="t"><div style="width:110px;margin:0 auto"><img src="/assets/crown_gold.svg" alt="" style="width:100%"></div><b>'+(quiet?'업데이트 되었습니다':'업데이트 되었어요!')+'</b><span>'+(quiet?'화면을 새로 고치고 있습니다':'새 기능으로 바꾸는 중입니다')+'</span></div>'; document.body.appendChild(o);
   var cv=o.querySelector('canvas'), W=cv.width=innerWidth*devicePixelRatio, H=cv.height=innerHeight*devicePixelRatio, x=cv.getContext('2d'), P=[], cols=['#F6D774','#E3C474','#C9A24C','#FFF3B0','#fff','#A9802F'];
   function burst(cx,cy){ for(var i=0;i<90;i++){ var a=Math.random()*6.283, s=(4+Math.random()*9)*devicePixelRatio; P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3*devicePixelRatio,r:(3+Math.random()*5)*devicePixelRatio,c:cols[i%cols.length],l:1,rot:Math.random()*6,heart:Math.random()<.2}) } }
   var n=0, bt=setInterval(function(){ burst(W*(.2+Math.random()*.6),H*(.2+Math.random()*.35)); if(++n>=5) clearInterval(bt) },380); burst(W/2,H*.4);
@@ -36,8 +36,12 @@
   setTimeout(function(){ location.replace(location.pathname+'?r='+Date.now()) },3400) }
  function check(){ fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){ if(!j||!j.v) return; cur=j.v; var s=get(); if(!s){ set(cur); return } if(s!==cur){ pend=j; tryShow() } }).catch(function(){}) }
 
- /* 업데이트 안내 창: 강사·지점장·원장에게만, 기기마다 하루(한국 날짜) 한 번만 띄운다. 학부모에게는 보내지 않는다(조용히 최신 화면으로만 열린다). */
+ /* 업데이트 안내 창: 강사·지점장·원장에게만, 기기마다 하루(한국 날짜) 한 번만 띄운다. 학부모는 위에서 따로 처리한다(왕관·폭죽만, 소리 없음). */
  function tryShow(){ if(!pend||role===null) return; var j=pend;
+  if(role==='parent'){ /* 학부모: 소리·푸시 없이, 화면을 열었을 때 왕관과 폭죽으로만 알린다(하루 한 번) */
+   var pk=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), PK='js_upd_day_p', pl=null; try{ pl=localStorage.getItem(PK) }catch(e){}
+   pend=null; if(pl===pk||document.hidden){ if(cur&&pl===pk) set(cur); return }
+   try{ localStorage.setItem(PK,pk) }catch(e){} boom(true); return }
   if(['teacher','manager','admin'].indexOf(role)<0){ pend=null; if(cur) set(cur); return }
   if(document.getElementById('updModal')) return;
   var kd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), DK='js_upd_day', last=null; try{ last=localStorage.getItem(DK) }catch(e){}
