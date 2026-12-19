@@ -52,15 +52,16 @@
   if(cur) set(cur); /* 띄우는 순간 본 것으로 기록: 확인을 안 눌러도 같은 소식은 다시 뜨지 않는다 */
   pend=null;
   var d=new Date(Date.now()+9*3600e3), md=(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일';
-  var it=mine.map(function(x){ return '<li>'+esc(x)+'</li>' }).join('');
+  var memo=(role==='admin'), it=mine.map(function(x){ var t=(typeof x==='string')?x:x.t, g=(typeof x==='string')?'':(x.go||''); return '<li style="margin:0 0 10px">'+esc(t)+(memo&&g?' <button type="button" data-ugo="'+esc(g)+'" style="display:inline-block;width:auto;margin:6px 0 0;min-height:34px;padding:0 14px;border:1px solid #C9A24C;border-radius:999px;background:#fff;color:#5F3D66;font:700 13px inherit;cursor:pointer">둘러보기 ›</button>':'')+'</li>' }).join('');
   var o=document.createElement('div'); o.id='updModal'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
   o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(24,12,28,.55);display:grid;place-items:center;padding:24px';
   o.innerHTML='<div style="width:100%;max-width:380px;background:#FBF8F2;border:1px solid #E6D6B0;border-radius:14px;padding:24px 22px 20px;box-shadow:0 24px 60px rgba(40,20,48,.4);font-family:\'Noto Sans KR\',system-ui,sans-serif;color:#231A26">'+
-   '<div style="font:600 21px/1.4 \'Noto Serif KR\',serif;letter-spacing:-.4px">업데이트되었습니다</div>'+
+   '<div style="font:600 21px/1.4 \'Noto Serif KR\',serif;letter-spacing:-.4px">'+(memo?'📝 업데이트 메모':'업데이트되었습니다')+'</div>'+
    '<div style="font-size:13px;color:#8A7F8E;margin-top:6px">'+md+' · '+esc(j.note||'앱이 새로워졌습니다')+'</div>'+
    (it?'<ul style="margin:16px 0 0;padding-left:18px;font-size:14.5px;line-height:1.75">'+it+'</ul>':'')+
    '<button type="button" id="updOk" style="margin-top:20px;min-height:44px;padding:0 28px;border:0;border-radius:999px;background:#3E2843;color:#fff;font:700 15px inherit">확인</button></div>';
   document.body.appendChild(o);
+  o.addEventListener('click',function(e){ var g=e.target.closest&&e.target.closest('[data-ugo]'); if(!g) return; var to=g.getAttribute('data-ugo'); if(cur) set(cur); o.remove(); if(!(window.__updGo&&window.__updGo(to))) location.replace(location.pathname+'?r='+Date.now()) });
   o.querySelector('#updOk').onclick=function(){ if(cur) set(cur); o.remove(); location.replace(location.pathname+'?r='+Date.now()) } }
  window.__updRole=function(r){ role=r||null; tryShow() };
  window.__updBoom=boom;

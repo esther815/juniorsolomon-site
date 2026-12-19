@@ -1875,6 +1875,9 @@ function onSubmit(e){
  }
 }
 
+/* 업데이트 메모의 「둘러보기」: 바뀐 화면으로 바로 이동 (pv:parent = 학부모 화면 미리보기 고르기) */
+window.__updGo=function(g){ try{ if(!g||!C) return false; if(g==='pv:parent'){ pvPick('parent'); return true }
+ var b=document.createElement('button'); b.setAttribute('data-go',g); b.hidden=true; document.getElementById('app').appendChild(b); b.click(); b.remove(); return true }catch(e){ return false } };
 window.JSApp={mount:function(ctx){
  C=ctx; C.real=ctx.role; C.pv=null; S={tab:null,kid:0,branch:'all',rf:'open'};
  var old=document.getElementById('app'); if(old) old.remove(); var rf=document.getElementById('jsRf'); if(rf) rf.remove();
