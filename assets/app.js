@@ -230,7 +230,7 @@ function deskToday(){
  var d=S.dt, n=function(v){ return (v||0).toLocaleString('ko-KR') }, K=S.hk;
  var row='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:16px;width:100%;box-sizing:border-box';
  var ap=(S.sreq||[]).filter(function(x){return x.status==='접수'}), cn=sum('consults'), pend=sum('pending');
- var ab=d&&d.absent||[], up=d&&d.unpaid||[], nreq=ap.length+cn;
+ var ab=d&&d.absent||[], up=d&&d.unpaid||[], nreq=ap.length+cn, nc=d&&d.nocheck||[], mis=d&&d.mismatch||[];
  function line(key,label,cnt,go){ var z=!cnt; if(z) return ''; return '<button type="button" '+(go?'data-go="'+go+'"':'data-hk="'+key+'"')+' style="all:unset;cursor:pointer;'+row+(z?';opacity:.45':'')+'"><span>'+label+'</span><b style="font-family:\'Noto Serif KR\',serif;font-size:22px;color:#5F3D66">'+cnt+(cnt?(K===key?' ▴':' ›'):'')+'</b></button>' }
  function who(x,sub){ var ph=String(x.phone||'').replace(/[^0-9]/g,''); return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)"><span style="font-size:15px"><b>'+esc(x.name||x.child)+'</b>'+(x.grade?' <span class="sub">'+esc(x.grade)+'</span>':'')+'<br><span class="sub">'+sub+'</span></span>'+(ph?'<a class="sm on" href="tel:'+ph+'" style="white-space:nowrap">전화</a>':'<span class="sub">번호 없음</span>')+'</div>' }
  var pn='';
@@ -238,15 +238,24 @@ function deskToday(){
  if(K==='req') pn=ap.map(function(x){ return who({name:x.kind+' · '+x.child,grade:x.grade,phone:x.phone},esc(x.parent||'학부모')+(x.phone?' · '+phone(x.phone):'')+' · '+ago(x.created_at)) }).join('')+(cn?'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><span class="sub">홈페이지 상담·대기 '+cn+'건</span><button type="button" class="sm" data-go="sreq">열기 ›</button></div>':'')+(!ap.length&&!cn?'<p class="sub" style="margin:8px 0">없습니다.</p>':'');
  if(K==='unp'){ var ld=String(d&&d.loaded||'').slice(0,10), td=String(d&&d.today||'').slice(0,10), st=null; if(ld&&td) st=Math.round((Date.UTC(+td.slice(0,4),+td.slice(5,7)-1,+td.slice(8,10))-Date.UTC(+ld.slice(0,4),+ld.slice(5,7)-1,+ld.slice(8,10)))/86400000);
   pn=up.map(function(x){ return who(x,esc(x.months||'')+' · <b style="color:#b3261e">'+n(x.total)+'원</b>'+(x.status&&x.status!=='재원'?' · '+esc(x.status):'')) }).join('')+'<p class="sub" style="margin:8px 0 2px'+(st!=null&&st>=3?';color:#8E1F1F;font-weight:700':'')+'">자료 기준일 '+esc(ld.slice(5).replace('-','/'))+(st!=null?' · '+st+'일 전':'')+(st!=null&&st>=3?' · 최신이 아닐 수 있습니다':'')+'</p>' }
+ if(K==='noc') pn=nc.map(function(x){ return who(x,esc(x.class||'')+(x.starts?' · '+esc(String(x.starts).slice(0,5)):'')+' · 등원 기록 없음') }).join('')+'<p class="sub" style="margin:8px 0 2px">결석이면 담임 선생님께 보강 여부를 확인해 주세요. 등원했는데 여기 있으면 메이크에듀 출석 체크가 빠진 것입니다.</p>';
+ if(K==='mis'){ var gk={}; mis.forEach(function(x){ (gk[x.kind]=gk[x.kind]||[]).push(x) });
+  pn=Object.keys(gk).map(function(k){ return '<div style="padding:10px 0;border-top:1px solid var(--line)"><b style="font-size:15px">'+esc(k)+' '+gk[k].length+'</b><br><span class="sub">'+gk[k].map(function(x){ return esc(x.name)+(x.grade?' '+esc(x.grade):'') }).join(', ')+'</span></div>' }).join('')+'<p class="sub" style="margin:8px 0 2px">메이크에듀에서 고치면 다음 정각 반영 때 목록에서 사라집니다. 퇴원 처리·수납 금액 변경은 원장님 확인 뒤 고칩니다.</p>' }
+ var sy=d&&d.sync||{}, syLine='';
+ if(d&&!d.err&&sy.ok_at){ var okd=new Date(sy.ok_at), hrs=(Date.now()-okd.getTime())/36e5, kh=+new Date(Date.now()+9*36e5).toISOString().slice(11,13);
+  var late=(kh>=8&&kh<22&&hrs>2)||sy.last_ok===false, hm=new Date(okd.getTime()+9*36e5).toISOString().slice(11,16), ldp=String(d.loaded||'').slice(5,10).replace('-','/');
+  syLine='<p class="sub" style="margin:2px 0 6px;font-size:13px'+(late?';color:#8E1F1F;font-weight:700':'')+'">메이크에듀 반영 '+(hrs>=24?esc(String(sy.ok_at).slice(5,10).replace('-','/'))+' ':'')+hm+(late?' · 반영이 늦어지고 있습니다':'')+(ldp?' · 수납 자료 '+esc(ldp):'')+'</p>' }
  var tot=up.reduce(function(a,x){return a+(x.total||0)},0);
- return '<div class="card" style="padding:6px 18px 10px"><h3 style="margin:12px 0 2px">오늘 처리할 것</h3>'+
+ return '<div class="card" style="padding:6px 18px 10px"><h3 style="margin:12px 0 2px">오늘 처리할 것</h3>'+syLine+
   (!d?'<p class="sub" style="margin:10px 0">불러오는 중…</p>':d.err?'<p class="sub" style="margin:10px 0">결석·미납을 불러오지 못했습니다. 아래로 당겨 새로고침해 주세요.</p>':'')+
   line('abs','오늘 결석',ab.length)+(K==='abs'?pn:'')+
+  line('noc','등원 기록 없음 <span class="sub" style="font-size:13px">결석 후보</span>',nc.length)+(K==='noc'?pn:'')+
   line('req','상담·요청',nreq)+(K==='req'?pn:'')+
   (C.role==='admin'?line('fbw','피드백이 안 나간 수업',fbMissing().length,fbMissing().length?'fbw':''):'')+
   line('apv','가입 승인',pend,pend?'approve':'')+
   line('unp','미납 '+(up.length?'<span class="sub" style="font-size:13px">'+n(tot)+'원</span>':''),up.length)+(K==='unp'?pn:'')+
-  (d&&!d.err&&!(ab.length||nreq||pend||up.length||(C.role==='admin'&&fbMissing().length))?'<p class="sub" style="margin:12px 0 6px;font-size:16px">✓ 오늘 처리할 것이 없습니다</p>':'')+'</div>' }
+  line('mis','메이크에듀 대조 <span class="sub" style="font-size:13px">어긋난 것</span>',mis.length)+(K==='mis'?pn:'')+
+  (d&&!d.err&&!(ab.length||nc.length||mis.length||nreq||pend||up.length||(C.role==='admin'&&fbMissing().length))?'<p class="sub" style="margin:12px 0 6px;font-size:16px">✓ 오늘 처리할 것이 없습니다</p>':'')+'</div>' }
 function attRate(){ var p=0,t=0; (S.over||[]).forEach(function(b){ if(S.branch!=='all'&&b.id!==S.branch) return; p+=(b.att_week&&b.att_week.present)||0; t+=(b.att_week&&b.att_week.total)||0 }); return t?Math.round(p/t*100):null }
 function chips(){ var k=S.kids||[]; if(k.length<2) return ''; return '<div class="seg">'+k.map(function(x,i){return '<button class="sm'+(i===S.kid?' on':'')+'" data-kid="'+i+'">'+esc(x.name)+'</button>'}).join('')+'</div>' }
 
