@@ -5,7 +5,7 @@
     var SB_KEY='sb_publishable_Kj2bX4fe9CRSkhvGzBbaJw_y1ZqkjOz';
     var SITE=(window.JS_SITE==='sophos')?'sophos':'solomon';
     if(!window.supabase||!window.supabase.createClient) return;
-    var sb=window.supabase.createClient(SB_URL,SB_KEY);
+    var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 
     var sid;
     try{ sid=localStorage.getItem('js_sid'); if(!sid){ sid=Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('js_sid',sid); } }
@@ -19,6 +19,21 @@
     function log(ev,detail,dwell){ try{ sb.from('site_events').insert(row(ev,detail,dwell)).then(function(){},function(){}); }catch(e){} }
 
     log('pageview');
+
+    // 화면 오류 기록 (개인정보 없이: 오류 문장 300자·파일과 줄·앱 버전·화면 경로만, 같은 오류 1번·화면당 최대 3번)
+    var errSeen={}, errN=0, appV='';
+    try{ var sc=document.querySelector('script[src*="app.js"]'); var mv=sc&&/[?&]v=([^&]+)/.exec(sc.getAttribute('src')); appV=mv?mv[1]:''; }catch(e){}
+    function clean(t){ return String(t||'').replace(/https?:\/\/[^\s)]+/g,function(u){ return u.split(/[?#]/)[0] }).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[email]').replace(/\d{2,3}-?\d{3,4}-?\d{4}/g,'[phone]').slice(0,300); }
+    function jsErr(msg,file,line){
+      try{
+        msg=clean(msg); if(!msg||(/^Script error\.?$/.test(msg)&&!file)) return;
+        var f=String(file||'').split(/[?#]/)[0].split('/').pop();
+        var key=msg+'|'+f+'|'+(line||''); if(errSeen[key]||errN>=3) return; errSeen[key]=1; errN++;
+        log('js_error',JSON.stringify({m:msg,f:f,l:line||null,v:appV}));
+      }catch(e){}
+    }
+    window.addEventListener('error',function(e){ if(e&&e.message) jsErr(e.message,e.filename,e.lineno); });
+    window.addEventListener('unhandledrejection',function(e){ var r=e&&e.reason; jsErr('promise: '+((r&&r.message)||r||'')); });
 
     // 머문 시간
     var t0=Date.now(), sent=false;
