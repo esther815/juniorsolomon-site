@@ -1726,20 +1726,25 @@ function srView(){ var R=S.sr, back='<button type="button" class="sm" data-sr="l
    '<div style="margin-top:12px"><button type="button" class="btn" data-sr="mkgroup">단체방 만들기</button></div><p class="sub" style="margin-top:8px">학부모님은 초대할 수 없습니다.</p></div>';
  var msgs=(R.msgs||[]).map(function(m){ return '<div style="display:flex;justify-content:'+(m.mine?'flex-end':'flex-start')+';margin:7px 0"><div style="max-width:84%">'+
    '<div style="background:'+(m.mine?'#2E5E4E;color:#fff':'#EAF2EE;color:#1E3A30')+';border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word">'+esc(m.body)+'</div>'+
-   '<div class="sub" style="font-size:11px;margin-top:2px;text-align:'+(m.mine?'right':'left')+'">'+(m.mine?'':esc(m.who)+' · ')+tkT(m.at)+'</div></div></div>' }).join('')||'<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>';
+   '<button type="button" data-srwho="'+m.id+'" class="sub" style="display:block;width:100%;background:none;border:0;padding:0;font:inherit;font-size:11px;margin-top:2px;cursor:pointer;text-align:'+(m.mine?'right':'left')+'">'+(m.mine?'':esc(m.who)+' · ')+tkT(m.at)+' · '+srRc(R,m)+'</button>'+(R.open===m.id?srWho(R,m):'')+'</div></div>' }).join('')||'<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>';
  return back+'<div class="card" style="padding:12px 14px 6px"><div class="row"><h3 style="margin:0">'+(R.group?'👥 ':'')+esc(R.name||'')+'</h3><span class="sub">직원 소통</span></div>'+(R.group&&R.members?'<div class="sub" style="margin-top:2px">'+esc(R.members.join(', '))+'</div>':'')+
   '<div id="srMsgs" style="max-height:52vh;overflow:auto;margin-top:6px">'+msgs+'</div></div>'+
   '<div style="margin-top:10px"><textarea id="srBody" rows="3" maxlength="500" placeholder="글을 적어 주세요 (500자까지)" style="width:100%;box-sizing:border-box;border:2px solid #2E5E4E;background:#EAF2EE;color:#1E3A30;border-radius:14px;padding:12px;font:inherit;font-size:16px">'+esc(R.draft||'')+'</textarea>'+
   '<div style="margin-top:8px"><button type="button" class="btn" data-sr="send">보내기</button></div></div>' }
+function srOthers(R,m){ return (R.reads||[]).filter(function(x){ return x.id!==m.sid }) }
+function srRc(R,m){ var o=srOthers(R,m), n=o.filter(function(x){ return (x.last||0)<m.id }).length; return n?'<b style="color:#D14B4B;font-weight:700">안 읽음 '+n+'</b>':'<b style="color:#2E7D52;font-weight:600">모두 읽음</b>' }
+function srWho(R,m){ var o=srOthers(R,m), rd=o.filter(function(x){ return (x.last||0)>=m.id }).map(function(x){return x.name}), un=o.filter(function(x){ return (x.last||0)<m.id }).map(function(x){return x.name});
+ return '<div class="sub" style="font-size:12px;margin-top:4px;padding:6px 10px;background:#F4F6F5;border-radius:10px;text-align:left">읽음: '+(rd.length?esc(rd.join(', ')):'없음')+'<br>안 읽음: '+(un.length?esc(un.join(', ')):'없음')+'</div>' }
 function srScroll(){ var e=$('#srMsgs'); if(e) e.scrollTop=e.scrollHeight }
 function srEnter(id){ S.tk={view:'list'}; var R=S.sr={view:'room',id:id,msgs:[],last:0,name:'',draft:''};
- rpc('staff_room_read',{p_room:id,p_after:0}).then(function(d){ if(S.sr!==R) return; R.name=d.name; R.group=d.group; R.members=d.members; R.msgs=d.messages||[]; R.last=R.msgs.length?R.msgs[R.msgs.length-1].id:0; render(); srScroll() }).catch(function(er){ S.sr=null; toast(tkErr(er)); render() });
+ rpc('staff_room_read',{p_room:id,p_after:0}).then(function(d){ if(S.sr!==R) return; R.name=d.name; R.group=d.group; R.members=d.members; R.reads=d.reads||[]; R.msgs=d.messages||[]; R.last=R.msgs.length?R.msgs[R.msgs.length-1].id:0; render(); srScroll() }).catch(function(er){ S.sr=null; toast(tkErr(er)); render() });
  if(!window.__srPoll) window.__srPoll=setInterval(srPoll,10000) }
 function srPoll(){ var R=S.sr; if(S.tab!=='talk'||!R||R.view!=='room'||R.busy) return; R.busy=1;
- rpc('staff_room_read',{p_room:R.id,p_after:R.last}).then(function(d){ R.busy=0; var m=d.messages||[]; if(S.sr!==R||!m.length) return; R.msgs=R.msgs.concat(m); R.last=m[m.length-1].id; var e=$('#srMsgs'); if(e){ render(); srScroll() } }).catch(function(){ R.busy=0 }) }
+ rpc('staff_room_read',{p_room:R.id,p_after:R.last}).then(function(d){ R.busy=0; if(S.sr!==R) return; var m=d.messages||[], rc=JSON.stringify(d.reads||[])!==JSON.stringify(R.reads||[]); R.reads=d.reads||R.reads; if(!m.length&&!rc) return; if(m.length){ R.msgs=R.msgs.concat(m); R.last=m[m.length-1].id } var e=$('#srMsgs'), y=e?e.scrollTop:0; if(e){ render(); var e2=$('#srMsgs'); if(m.length) srScroll(); else if(e2) e2.scrollTop=y } }).catch(function(){ R.busy=0 }) }
 document.addEventListener('input',function(e){ if(e.target&&e.target.id==='srBody'&&S.sr) S.sr.draft=e.target.value; if(e.target&&e.target.id==='srTitle'&&S.sr) S.sr.title=e.target.value });
 document.addEventListener('change',function(e){ if(e.target&&e.target.classList&&e.target.classList.contains('srPick')&&S.sr){ S.sr.pick=[].map.call(document.querySelectorAll('.srPick:checked'),function(x){return x.value}) } });
-document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('[data-sr],[data-srroom],[data-sropen]'); if(!el||!C||C.pv) return; e.preventDefault(); e.stopPropagation();
+document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('[data-sr],[data-srroom],[data-sropen],[data-srwho]'); if(!el||!C||C.pv) return; e.preventDefault(); e.stopPropagation();
+ if(el.dataset.srwho&&S.sr){ var mid=parseInt(el.dataset.srwho,10), e0=$('#srMsgs'), y0=e0?e0.scrollTop:0; S.sr.open=(S.sr.open===mid?null:mid); render(); var e1=$('#srMsgs'); if(e1) e1.scrollTop=y0; return }
  if(el.dataset.srroom){ srEnter(parseInt(el.dataset.srroom,10)); render(); return }
  if(el.dataset.sropen){ el.disabled=true; rpc('staff_room_open',{p_other:el.dataset.sropen}).then(function(id){ srEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  var a=el.dataset.sr;
