@@ -1190,7 +1190,8 @@ function starAlert(title, body, go){
  var m=nMode(), p=sndPref(), hk=new Date(Date.now()+9*3600e3).getUTCHours(), night=(hk>=22||hk<8); if(!go&&!night&&m!=='무음'&&m!=='진동'&&p.on) playSnd(p.s);
  try{ if(!go&&!night&&m!=='무음') navigator.vibrate&&navigator.vibrate(m==='진동'?[300,120,300,120,600]:[80,60,80,60,220]) }catch(e){}
 }
-function showTap(){ try{ caches.open('js-pref').then(function(c){ return c.match('/__tap').then(function(r){ if(!r) return; return r.json().then(function(t){ c.delete('/__tap'); if(!t||Date.now()-t.t>10*60*1000||!window.JSApp||!C) return; starAlert(t.title||'새 소식',t.body||'',t.url||'/member.html') }) }) }).catch(function(){}) }catch(e){} }
+function openTarget(u){ try{ var x=new URL(u||'',location.origin), h=(x.hash||'').slice(1).replace(/[^a-z]/g,''), tk=parseInt(x.searchParams.get('tk'),10); if(!h||!VIEWS[h]||!C||C.pv) return false; var st=document.getElementById('jsStar'); if(st) st.remove(); if(h==='talk'){ S.tk=null; S.tkFresh=0 } S.tab=h; history.pushState({jsTab:h},'',''); render(); window.scrollTo(0,0); if(h==='talk'&&tk>0) tkEnter(tk); return true }catch(e){ return false } }
+function showTap(){ try{ caches.open('js-pref').then(function(c){ return c.match('/__tap').then(function(r){ if(!r) return; return r.json().then(function(t){ c.delete('/__tap'); if(!t||Date.now()-t.t>10*60*1000||!window.JSApp||!C) return; if(!openTarget(t.url)) starAlert(t.title||'새 소식',t.body||'',t.url||'/member.html') }) }) }).catch(function(){}) }catch(e){} }
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(e){
  if(e.data&&e.data.jsTap){ showTap(); return }
  if(e.data&&e.data.jsPush&&!document.hidden){ starAlert(e.data.title,e.data.body); if(window.JSApp&&C) load().then(function(){ S.sig=sigOf(); render() }) }
@@ -1948,10 +1949,10 @@ window.JSApp={mount:function(ctx){
  history.replaceState({jsRoot:1,jsTab:null},'',''); history.pushState({jsTab:null},'','');
  window.onpopstate=function(e){ if(!document.getElementById('app')) return; if(e.state&&e.state.jsRoot){ history.pushState({jsTab:null},'',''); S.asgOpen=null; S.tab=null; render(); window.scrollTo(0,0); return } S.asgOpen=null; S.tab=(e.state&&e.state.jsTab)||null; render() };
  clearInterval(window.__jsPoll); window.__jsPoll=setInterval(poll,120000);
- if(!window.__jsVis){ window.__jsVis=1; document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll() }) }
+ if(!window.__jsVis){ window.__jsVis=1; document.addEventListener('visibilitychange',function(){ if(!document.hidden){ poll(); showTap() } }) }
  var keep=''; try{ keep=sessionStorage.getItem('js_tab')||''; sessionStorage.removeItem('js_tab') }catch(x){}
  if(!keep&&location.hash) keep=location.hash.slice(1).replace(/[^a-z]/g,'');
- return load().then(function(){ S.sig=sigOf(); if(keep&&VIEWS[keep]){ S.tab=keep; history.pushState({jsTab:keep},'','') } render(); setTimeout(welcome,400); sndSync(); setTimeout(showTap,700); try{ if(new URLSearchParams(location.search).get('view')==='teacher'&&C.real==='admin'&&!C.pv){ var tn0=(C.p&&C.p.teacher_name)||'장화연'; startPv({kind:'teacher',name:tn0,label:tn0+' 선생님 화면',live:true}) } }catch(x){} });
+ return load().then(function(){ S.sig=sigOf(); if(keep&&VIEWS[keep]){ S.tab=keep; history.pushState({jsTab:keep},'','') } render(); try{ var tk0=parseInt(new URLSearchParams(location.search).get('tk'),10); if(keep==='talk'&&tk0>0&&!C.pv) tkEnter(tk0) }catch(x){} setTimeout(welcome,400); sndSync(); setTimeout(showTap,700); try{ if(new URLSearchParams(location.search).get('view')==='teacher'&&C.real==='admin'&&!C.pv){ var tn0=(C.p&&C.p.teacher_name)||'장화연'; startPv({kind:'teacher',name:tn0,label:tn0+' 선생님 화면',live:true}) } }catch(x){} });
 },
  unmount:function(){ clearInterval(window.__jsPoll); var a=document.getElementById('app'); if(a) a.remove(); document.body.classList.remove('app-on') }
 };
