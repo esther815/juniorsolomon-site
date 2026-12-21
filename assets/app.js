@@ -1647,13 +1647,15 @@ function vFeed(){
 function tkDesc(){ var n=S&&S.tkUnread; return n?'새 메시지 '+n+'개':'대화로 주고받기' }
 function tkT(t){ var k=new Date(new Date(t).getTime()+9*3600e3).toISOString(); return k.slice(5,10).replace('-','/')+' '+k.slice(11,16) }
 function tkErr(er){ return (er&&er.message||'').replace(/^.*?: /,'')||'처리하지 못했습니다' }
-function tkNote(){ if(C.role==='desk'||C.role==='manager') return '학부모님이 보낸 글에 답장하고, 원장님께도 글을 보낼 수 있어요. 데스크 선생님들이 함께 보는 받은함입니다.'; if(C.role==='teacher'&&(S.tkList||[]).some(function(t){return t.kind==='pd'})) return '학부모님·원장님과 글로 주고받습니다. [데스크] 대화는 데스크 받은함이라, 답장이 학부모님께 데스크선생님 이름으로 보입니다.'; return C.role==='parent'?'선생님께 글로 물어볼 수 있어요. 급한 일은 학원으로 전화해 주세요. 원장님도 대화를 확인할 수 있어요.':C.role==='teacher'?'학부모님·원장님과 글로 주고받습니다. 원장님도 학부모님과의 대화를 확인할 수 있어요.':'강사와는 주고받고, 학부모–강사 대화는 읽기만 할 수 있어요.' }
-function tkBubbles(T){ return (T.msgs||[]).map(function(m){ var who=T.watch?(m.who==='parent'?'학부모':m.who==='teacher'?'강사':'원장님')+' · ':'';
+function tkNote(){ if(C.role==='manager') return '학부모 안내데스크 글과 강사–학부모 대화에 답할 수 있어요. 보낼 때 「안내데스크로」나 「지점장으로」를 고르세요.'; if(C.role==='desk') return '학부모님이 보낸 글에 답장하고, 원장님께도 글을 보낼 수 있어요. 데스크 선생님들이 함께 보는 받은함입니다.'; if(C.role==='teacher'&&(S.tkList||[]).some(function(t){return t.kind==='pd'})) return '학부모님·원장님과 글로 주고받습니다. [데스크] 대화는 데스크 받은함이라, 답장이 학부모님께 데스크선생님 이름으로 보입니다.'; return C.role==='parent'?'선생님께 글로 물어볼 수 있어요. 급한 일은 학원으로 전화해 주세요. 원장님도 대화를 확인할 수 있어요.':C.role==='teacher'?'학부모님·원장님과 글로 주고받습니다. 원장님도 학부모님과의 대화를 확인할 수 있어요.':'강사·데스크와 주고받고, 학부모 대화에도 답할 수 있어요. 보낼 때 「안내데스크로」나 「원장님으로」를 고르세요.' }
+function tkWho(T,m){ if(m.mine) return ''; if(C.role!=='parent'){ return (m.by&&(T.kind==='pd'||m.who==='admin'||m.who==='desk'||m.who==='manager'||C.role==='admin'||C.role==='manager'))?m.by+' · ':'' } return m.who==='admin'?'원장님 · ':m.who==='manager'?'지점장 · ':(m.who==='desk'&&T.kind==='pt')?'주니어솔로몬 안내데스크 · ':'' }
+function tkAs(){ var v=''; try{ v=localStorage.getItem('js_tkas')||'' }catch(e){} return (C.role==='admin'&&v==='admin')?'admin':(C.role==='manager'&&v==='manager')?'manager':'desk' }
+function tkBubbles(T){ return (T.msgs||[]).map(function(m){ var who=tkWho(T,m);
   return '<div style="display:flex;justify-content:'+(m.mine?'flex-end':'flex-start')+';margin:7px 0"><div style="max-width:84%">'+
    '<div style="background:'+(m.mine?'#5F3D66;color:#fff':'#F1ECF4;color:#2B1233')+';border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word">'+esc(m.body)+'</div>'+
    '<div class="sub" style="font-size:11px;margin-top:2px;text-align:'+(m.mine?'right':'left')+'">'+who+tkT(m.at)+(m.mine&&!T.watch?' · '+(T.oread!=null&&m.id<=T.oread?'<b style="color:#2E7D52;font-weight:600">읽음</b>':'안 읽음'):'')+'</div></div></div>' }).join('') || '<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>' }
 function tkBtns(){ var A='style="flex:1;margin:0;background:#5F3D66;color:#fff"', B='style="flex:1;margin:0;background:#B8892B;color:#fff"';
- if(C.role==='parent') return '<div style="display:flex;gap:8px"><button type="button" class="btn" data-tk="new" '+A+'>👩‍🏫 강사에게 보내기</button><button type="button" class="btn" data-tkopen="deskpd" '+B+'>🏢 데스크선생님께 보내기</button></div>';
+ if(C.role==='parent') return '<div style="display:flex;gap:8px"><button type="button" class="btn" data-tk="new" '+A+'>👩‍🏫 강사에게 보내기</button><button type="button" class="btn" data-tkopen="deskpd" '+B+'>🏢 안내데스크에 보내기</button></div>';
  if(C.role==='admin') return '<div style="display:flex;gap:8px"><button type="button" class="btn" data-tk="newt" '+A+'>강사에게 보내기</button><button type="button" class="btn" data-tk="newd" '+B+'>데스크선생님께 보내기</button></div>';
  if(C.role==='desk'||C.role==='manager') return '<button type="button" class="btn" data-tkopen="admin" '+A+'>원장님께 보내기</button>';
  return '<button type="button" class="btn" data-tk="new">새 대화 시작</button>' }
@@ -1685,7 +1687,7 @@ function vTalk(){
   return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><div class="card" style="padding:12px 14px 6px"><div class="row"><h3 style="margin:0">'+esc(T.name||'')+'</h3>'+(T.watch?'<span class="sub">읽기만 가능</span>':'')+'</div>'+(tkHrsOf(T.name)?'<div class="sub" style="margin-top:2px">🕒 소통 가능 시간 · '+esc(tkHrsOf(T.name))+'</div>':'')+
    '<div id="tkMsgs" style="max-height:52vh;overflow:auto;margin-top:6px">'+tkBubbles(T)+'</div></div>'+
    (T.watch?'<p class="sub" style="margin:10px 2px">학부모와 강사의 대화입니다. 원장님은 읽기만 할 수 있어요.</p>':
-    '<div style="margin-top:10px"><textarea id="tkBody" rows="3" maxlength="500" placeholder="글을 적어 주세요 (500자까지)" style="width:100%;box-sizing:border-box;border:2px solid #8E5FA0;background:#E6DCEC;color:#241A2A;border-radius:14px;padding:12px;font:inherit;font-size:16px">'+esc(T.draft||'')+'</textarea>'+
+    '<div style="margin-top:10px">'+((C.role==='admin'||C.role==='manager')&&(T.kind==='pd'||T.kind==='pt')?'<div class="seg" style="margin:0 0 8px"><span class="sub" style="align-self:center;margin-right:6px">보내는 이름</span><button type="button" class="sm'+(tkAs()==='desk'?' on':'')+'" data-tkas="desk">안내데스크로</button><button type="button" class="sm'+(tkAs()!=='desk'?' on':'')+'" data-tkas="'+(C.role==='admin'?'admin':'manager')+'">'+(C.role==='admin'?'원장님으로':'지점장으로')+'</button></div>':'')+'<textarea id="tkBody" rows="3" maxlength="500" placeholder="글을 적어 주세요 (500자까지)" style="width:100%;box-sizing:border-box;border:2px solid #8E5FA0;background:#E6DCEC;color:#241A2A;border-radius:14px;padding:12px;font:inherit;font-size:16px">'+esc(T.draft||'')+'</textarea>'+
     '<div style="margin-top:8px"><button type="button" class="btn" data-tksend="1">보내기</button></div></div>');
  }
  if(T.view==='new'){
@@ -1707,19 +1709,32 @@ function vTalk(){
    '<div class="row" style="margin-top:4px"><span class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.last||'')+'</span>'+(t.unread>0?'<span style="background:#D14B4B;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;flex:none">'+t.unread+'</span>':t.watch?'<span class="sub" style="flex:none">읽기만</span>':'')+'</div></button>' }).join('');
 }
 /* ── 직원 소통(2026-12-21): 원장·데스크·지점장 1:1 + 원장이 초대하는 단체방. 학부모는 볼 수 없음 ── */
-function srStaff(){ return C&&(C.role==='admin'||C.role==='desk'||C.role==='manager'||C.role==='teacher') }
+function srStaff(){ return C&&(C.role==='admin'||C.role==='desk'||C.role==='manager'||C.role==='teacher'||C.role==='parent') }
+function tmCan(){ return C&&(C.role==='admin'||C.role==='teacher') }
 function srCore(){ return C&&(C.role==='admin'||C.role==='desk'||C.role==='manager'||(C.role==='teacher'&&(S.srContacts||[]).length>0)) }
 function srLoad(){ if(!srStaff()||C.pv) return;
  rpc('staff_rooms_list').then(function(d){ S.srList=d||[]; if(S.tab==='talk') render() }).catch(function(){ S.srList=[] });
  rpc('staff_contacts').then(function(d){ S.srContacts=d||[]; if(S.tab==='talk') render() }).catch(function(){ S.srContacts=[] }) }
-function srBlock(){ if(!srStaff()) return ''; var L=S.srList||[], core=srCore(); if(!core&&!L.length) return '';
- var h='<h3 style="margin:4px 0 8px">직원 소통</h3><p class="sub" style="margin:-2px 0 10px">학부모님께는 보이지 않는 직원끼리의 대화입니다.</p>';
- if(core) h+='<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="btn" data-sr="new" style="flex:1;margin:0;background:#2E5E4E;color:#fff">직원에게 보내기</button>'+(C.role==='admin'?'<button type="button" class="btn" data-sr="group" style="flex:1;margin:0;background:#3F6F8F;color:#fff">단체방 만들기</button>':'')+'</div>';
+function srBlock(){ if(!srStaff()) return ''; var L=S.srList||[], core=C.role!=='parent'&&srCore(), tm=tmCan(); if(!core&&!tm&&!L.length) return '';
+ var h='<h3 style="margin:4px 0 8px">'+(C.role==='parent'?'팀톡':'직원 소통 · 팀톡')+'</h3><p class="sub" style="margin:-2px 0 10px">'+(C.role==='parent'?'반 단체방입니다. 원장님·안내데스크·지점장이 함께 있습니다.':'직원방은 학부모님께 보이지 않습니다. 👪 팀톡은 반 학부모님과 함께 쓰는 방입니다.')+'</p>';
+ if(core||tm) h+='<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">'+(core?'<button type="button" class="btn" data-sr="new" style="flex:1;margin:0;background:#2E5E4E;color:#fff">직원에게 보내기</button>':'')+(C.role==='admin'?'<button type="button" class="btn" data-sr="group" style="flex:1;margin:0;background:#3F6F8F;color:#fff">직원 단체방</button>':'')+(tm?'<button type="button" class="btn" data-sr="team" style="flex:1;margin:0;background:#B8892B;color:#fff">팀톡 만들기</button>':'')+'</div>';
  h+=L.map(function(t){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-srroom="'+t.id+'">'+
-   '<div class="row"><b>'+(t.group?'👥 ':'')+esc(t.name||'')+(t.group?' <span class="sub">'+t.n+'명</span>':'')+'</b><span class="sub" style="flex:none">'+(t.at?ago(t.at):'')+'</span></div>'+
+   '<div class="row"><b>'+(t.team?'👪 ':t.group?'👥 ':'')+esc(t.name||'')+(t.group?' <span class="sub">'+t.n+'명</span>':'')+'</b><span class="sub" style="flex:none">'+(t.at?ago(t.at):'')+'</span></div>'+
    '<div class="row" style="margin-top:4px"><span class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.last||'아직 대화가 없습니다')+'</span>'+(t.unread>0?'<span style="background:#D14B4B;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;flex:none">'+t.unread+'</span>':'')+'</div></button>' }).join('');
  return h+'<div style="height:14px"></div>' }
+function tmView(R,back){ var T=S.teamCt; if(!T) return back+'<div class="card"><p class="sub">불러오는 중…</p></div>'; var cl=T.classes||[], c=cl.filter(function(x){return x.id===R.cls})[0];
+ var h=back+'<p class="sub" style="margin:0 0 8px">반을 누르면 그 반 학부모님이 모두 들어갑니다. 원장님·안내데스크·지점장은 자동으로 함께 들어갑니다.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">'+
+  (cl.length?cl.map(function(x,i){ return '<button type="button" class="sm'+(R.cls===x.id?' on':'')+'" data-tmcls="'+i+'">'+esc(x.label||x.name)+' <span class="sub">'+x.kids.length+'명</span></button>' }).join(''):'<p class="sub">초대할 수 있는 반 학부모님이 없습니다.</p>')+'</div>';
+ if(!c) return h;
+ var pre=R.pre||'', title=((pre.trim()?pre.trim()+' ':'')+(c.label||c.name)).slice(0,30);
+ h+='<div class="card"><label class="l" for="tmPre">반 이름 (선택)</label><div style="display:flex;gap:6px;align-items:center"><input id="tmPre" maxlength="14" placeholder="예: 철학반" value="'+esc(pre)+'" style="flex:1;min-width:0"><span class="sub" style="flex:none">'+esc(c.label||c.name)+'</span></div>'+
+  '<p class="sub" style="margin:8px 0 10px">방 이름: <b id="tmTitle">'+esc(title)+'</b></p>'+
+  '<button type="button" class="sm" data-sr="kids">'+(R.kids?'학생 명단 접기':'학생 명단 보기 ('+R.pick.length+'명)')+'</button>'+
+  (R.kids?'<div style="margin-top:8px">'+c.kids.map(function(k){ return '<label style="display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)"><input type="checkbox" class="tmPick" value="'+esc(k.pid)+'"'+(R.pick.indexOf(k.pid)>=0?' checked':'')+'> <span>'+esc(k.kid)+' 학부모님</span></label>' }).join('')+'</div>':'')+
+  '<div style="margin-top:12px"><button type="button" class="btn" data-sr="mkteam">팀톡 만들기</button></div></div>';
+ return h }
 function srView(){ var R=S.sr, back='<button type="button" class="sm" data-sr="list" style="margin:-4px 0 10px">← 소통 목록</button>', CT=S.srContacts||[];
+ if(R.view==='team') return tmView(R,back);
  if(R.view==='new') return back+'<p class="sub" style="margin:0 0 10px">누구에게 보낼까요?</p>'+(CT.length?CT.filter(function(x){return C.role==='admin'||x.core}).map(function(x){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-sropen="'+esc(x.id)+'"><b>'+esc(x.name)+'</b></button>' }).join(''):'<div class="card"><p class="sub">대화할 수 있는 직원이 없습니다.</p></div>');
  if(R.view==='group') return back+'<div class="card"><label class="l" for="srTitle">방 이름</label><input id="srTitle" maxlength="30" placeholder="예: 데스크 운영방" value="'+esc(R.title||'')+'" style="width:100%;box-sizing:border-box;margin-bottom:12px">'+
    '<p class="sub" style="margin:0 0 6px">초대할 직원</p>'+CT.map(function(x){ return '<label style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><input type="checkbox" class="srPick" value="'+esc(x.id)+'"'+((R.pick||[]).indexOf(x.id)>=0?' checked':'')+'> <span>'+esc(x.name)+'</span></label>' }).join('')+
@@ -1727,7 +1742,7 @@ function srView(){ var R=S.sr, back='<button type="button" class="sm" data-sr="l
  var msgs=(R.msgs||[]).map(function(m){ return '<div style="display:flex;justify-content:'+(m.mine?'flex-end':'flex-start')+';margin:7px 0"><div style="max-width:84%">'+
    '<div style="background:'+(m.mine?'#2E5E4E;color:#fff':'#EAF2EE;color:#1E3A30')+';border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word">'+esc(m.body)+'</div>'+
    '<button type="button" data-srwho="'+m.id+'" class="sub" style="display:block;width:100%;background:none;border:0;padding:0;font:inherit;font-size:11px;margin-top:2px;cursor:pointer;text-align:'+(m.mine?'right':'left')+'">'+(m.mine?'':esc(m.who)+' · ')+tkT(m.at)+' · '+srRc(R,m)+'</button>'+(R.open===m.id?srWho(R,m):'')+'</div></div>' }).join('')||'<p class="sub" style="text-align:center;margin:30px 0">아직 대화가 없습니다. 첫 글을 남겨 보세요.</p>';
- return back+'<div class="card" style="padding:12px 14px 6px"><div class="row"><h3 style="margin:0">'+(R.group?'👥 ':'')+esc(R.name||'')+'</h3><span class="sub">직원 소통</span></div>'+(R.group&&R.members?'<div class="sub" style="margin-top:2px">'+esc(R.members.join(', '))+'</div>':'')+
+ return back+'<div class="card" style="padding:12px 14px 6px"><div class="row"><h3 style="margin:0">'+(R.team?'👪 ':R.group?'👥 ':'')+esc(R.name||'')+'</h3><span class="sub">'+(R.team?'팀톡':'직원 소통')+'</span></div>'+(R.group&&R.members?'<div class="sub" style="margin-top:2px">'+esc(R.members.join(', '))+'</div>':'')+(R.kick?'<div style="margin-top:6px"><button type="button" class="sm" data-sr="kickv">'+(R.kickOpen?'내보내기 닫기':'학부모 내보내기')+'</button>'+(R.kickOpen?(R.parents||[]).map(function(x){ return '<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span>'+esc(x.name)+'</span><button type="button" class="sm" data-srkick="'+esc(x.id)+'">내보내기</button></div>' }).join('')||'<p class="sub">학부모님이 없습니다.</p>':'')+'</div>':'')+
   '<div id="srMsgs" style="max-height:52vh;overflow:auto;margin-top:6px">'+msgs+'</div></div>'+
   '<div style="margin-top:10px"><textarea id="srBody" rows="3" maxlength="500" placeholder="글을 적어 주세요 (500자까지)" style="width:100%;box-sizing:border-box;border:2px solid #2E5E4E;background:#EAF2EE;color:#1E3A30;border-radius:14px;padding:12px;font:inherit;font-size:16px">'+esc(R.draft||'')+'</textarea>'+
   '<div style="margin-top:8px"><button type="button" class="btn" data-sr="send">보내기</button></div></div>' }
@@ -1737,19 +1752,28 @@ function srWho(R,m){ var o=srOthers(R,m), rd=o.filter(function(x){ return (x.las
  return '<div class="sub" style="font-size:12px;margin-top:4px;padding:6px 10px;background:#F4F6F5;border-radius:10px;text-align:left">읽음: '+(rd.length?esc(rd.join(', ')):'없음')+'<br>안 읽음: '+(un.length?esc(un.join(', ')):'없음')+'</div>' }
 function srScroll(){ var e=$('#srMsgs'); if(e) e.scrollTop=e.scrollHeight }
 function srEnter(id){ S.tk={view:'list'}; var R=S.sr={view:'room',id:id,msgs:[],last:0,name:'',draft:''};
- rpc('staff_room_read',{p_room:id,p_after:0}).then(function(d){ if(S.sr!==R) return; R.name=d.name; R.group=d.group; R.members=d.members; R.reads=d.reads||[]; R.msgs=d.messages||[]; R.last=R.msgs.length?R.msgs[R.msgs.length-1].id:0; render(); srScroll() }).catch(function(er){ S.sr=null; toast(tkErr(er)); render() });
+ rpc('staff_room_read',{p_room:id,p_after:0}).then(function(d){ if(S.sr!==R) return; R.name=d.name; R.group=d.group; R.team=!!d.team; R.kick=!!d.kick; R.parents=d.parents||[]; R.members=d.members; R.reads=d.reads||[]; R.msgs=d.messages||[]; R.last=R.msgs.length?R.msgs[R.msgs.length-1].id:0; render(); srScroll() }).catch(function(er){ S.sr=null; toast(tkErr(er)); render() });
  if(!window.__srPoll) window.__srPoll=setInterval(srPoll,10000) }
 function srPoll(){ var R=S.sr; if(S.tab!=='talk'||!R||R.view!=='room'||R.busy) return; R.busy=1;
  rpc('staff_room_read',{p_room:R.id,p_after:R.last}).then(function(d){ R.busy=0; if(S.sr!==R) return; var m=d.messages||[], rc=JSON.stringify(d.reads||[])!==JSON.stringify(R.reads||[]); R.reads=d.reads||R.reads; if(!m.length&&!rc) return; if(m.length){ R.msgs=R.msgs.concat(m); R.last=m[m.length-1].id } var e=$('#srMsgs'), y=e?e.scrollTop:0; if(e){ render(); var e2=$('#srMsgs'); if(m.length) srScroll(); else if(e2) e2.scrollTop=y } }).catch(function(){ R.busy=0 }) }
-document.addEventListener('input',function(e){ if(e.target&&e.target.id==='srBody'&&S.sr) S.sr.draft=e.target.value; if(e.target&&e.target.id==='srTitle'&&S.sr) S.sr.title=e.target.value });
-document.addEventListener('change',function(e){ if(e.target&&e.target.classList&&e.target.classList.contains('srPick')&&S.sr){ S.sr.pick=[].map.call(document.querySelectorAll('.srPick:checked'),function(x){return x.value}) } });
-document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('[data-sr],[data-srroom],[data-sropen],[data-srwho]'); if(!el||!C||C.pv) return; e.preventDefault(); e.stopPropagation();
+document.addEventListener('input',function(e){ if(e.target&&e.target.id==='srBody'&&S.sr) S.sr.draft=e.target.value; if(e.target&&e.target.id==='srTitle'&&S.sr) S.sr.title=e.target.value; if(e.target&&e.target.id==='tmPre'&&S.sr){ S.sr.pre=e.target.value; var c5=((S.teamCt||{}).classes||[]).filter(function(x){return x.id===S.sr.cls})[0], t5=$('#tmTitle'); if(c5&&t5) t5.textContent=(((S.sr.pre||'').trim()?(S.sr.pre||'').trim()+' ':'')+(c5.label||c5.name)).slice(0,30) } });
+document.addEventListener('change',function(e){ if(e.target&&e.target.classList&&e.target.classList.contains('srPick')&&S.sr){ S.sr.pick=[].map.call(document.querySelectorAll('.srPick:checked'),function(x){return x.value}) } if(e.target&&e.target.classList&&e.target.classList.contains('tmPick')&&S.sr){ S.sr.pick=[].map.call(document.querySelectorAll('.tmPick:checked'),function(x){return x.value}).filter(function(v,i,a){return a.indexOf(v)===i}) } });
+document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('[data-sr],[data-srroom],[data-sropen],[data-srwho],[data-tmcls],[data-srkick],[data-tkas]'); if(!el||!C||C.pv) return; e.preventDefault(); e.stopPropagation();
+ if(el.dataset.tkas){ try{ localStorage.setItem('js_tkas',el.dataset.tkas) }catch(x){} var tb0=$('#tkBody'); if(tb0&&S.tk) S.tk.draft=tb0.value; render(); return }
+ if(el.dataset.tmcls&&S.sr){ var c0=((S.teamCt||{}).classes||[])[+el.dataset.tmcls]; if(c0){ S.sr.cls=c0.id; S.sr.pick=c0.kids.map(function(k){return k.pid}).filter(function(v,i,a){return a.indexOf(v)===i}); S.sr.kids=false } render(); return }
+ if(el.dataset.srkick&&S.sr){ var R3=S.sr; el.disabled=true; rpc('team_kick',{p_room:R3.id,p_user:el.dataset.srkick}).then(function(){ toast('내보냈습니다'); srEnter(R3.id); S.sr.kickOpen=true }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  if(el.dataset.srwho&&S.sr){ var mid=parseInt(el.dataset.srwho,10), e0=$('#srMsgs'), y0=e0?e0.scrollTop:0; S.sr.open=(S.sr.open===mid?null:mid); render(); var e1=$('#srMsgs'); if(e1) e1.scrollTop=y0; return }
  if(el.dataset.srroom){ srEnter(parseInt(el.dataset.srroom,10)); render(); return }
  if(el.dataset.sropen){ el.disabled=true; rpc('staff_room_open',{p_other:el.dataset.sropen}).then(function(id){ srEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  var a=el.dataset.sr;
  if(a==='list'){ S.sr=null; srLoad(); render(); window.scrollTo(0,0); return }
  if(a==='new'||a==='group'){ S.sr={view:a,pick:[]}; if(!S.srContacts) srLoad(); render(); window.scrollTo(0,0); return }
+ if(a==='team'){ S.sr={view:'team',pick:[]}; S.teamCt=null; rpc('team_contacts').then(function(d){ S.teamCt=d||{classes:[]}; render() }).catch(function(er){ S.teamCt={classes:[]}; toast(tkErr(er)); render() }); render(); window.scrollTo(0,0); return }
+ if(a==='kids'&&S.sr){ S.sr.kids=!S.sr.kids; render(); return }
+ if(a==='kickv'&&S.sr){ S.sr.kickOpen=!S.sr.kickOpen; render(); return }
+ if(a==='mkteam'&&S.sr){ var R4=S.sr, c4=((S.teamCt||{}).classes||[]).filter(function(x){return x.id===R4.cls})[0]; if(!c4) return toast('반을 골라 주세요'); if(!R4.pick.length) return toast('초대할 학부모님을 골라 주세요');
+  var t4=(((R4.pre||'').trim()?(R4.pre||'').trim()+' ':'')+(c4.label||c4.name)).slice(0,30); el.disabled=true;
+  rpc('team_create',{p_title:t4,p_parents:R4.pick}).then(function(id){ toast('팀톡을 만들었습니다'); srEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  if(a==='mkgroup'){ var R=S.sr, t=($('#srTitle')||{}).value||'', pk=[].map.call(document.querySelectorAll('.srPick:checked'),function(x){return x.value});
   if(!t.trim()) return toast('방 이름을 적어 주세요'); if(!pk.length) return toast('초대할 직원을 골라 주세요'); el.disabled=true;
   rpc('staff_room_create',{p_title:t,p_members:pk}).then(function(id){ toast('단체방을 만들었습니다'); srEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
@@ -1766,7 +1790,7 @@ function tkLoad(){
 function tkScroll(){ var e=$('#tkMsgs'); if(e) e.scrollTop=e.scrollHeight }
 function tkEnter(id){
  var T=S.tk={view:'thread',id:id,msgs:[],last:0,name:'',watch:false,draft:''};
- rpc('chat_read',{p_thread:id,p_after:0}).then(function(d){ T.name=d.name; T.watch=!!d.watch; T.oread=d.oread; T.msgs=d.messages||[]; T.last=T.msgs.length?T.msgs[T.msgs.length-1].id:0; render(); tkScroll();
+ rpc('chat_read',{p_thread:id,p_after:0}).then(function(d){ T.name=d.name; T.kind=d.kind; T.watch=!!d.watch; T.oread=d.oread; T.msgs=d.messages||[]; T.last=T.msgs.length?T.msgs[T.msgs.length-1].id:0; render(); tkScroll();
    rpc('chat_unread').then(function(n){ S.tkUnread=n||0 }).catch(function(){}) }).catch(function(er){ S.tk={view:'list'}; toast(tkErr(er)); render() });
 }
 function tkPoll(){
@@ -1847,7 +1871,7 @@ function load(){
  if(r==='parent'&&pv){ S.myfb=[]; S.myfbm=[] }
  if(r==='parent'&&!pv) jobs.push(rpc('feedback_month_mine',{p_limit:6}).then(function(d){S.myfbm=d||[]}).catch(function(){S.myfbm=[]}));
  if((r==='teacher'||r==='admin')&&!pv){ jobs.push(loadFbw(0)); if(fbMonthly()) jobs.push(loadFbm()) }
- if((r==='parent'||r==='teacher'||r==='admin'||r==='desk'||r==='manager')&&!pv) jobs.push(Promise.all([rpc('chat_unread').catch(function(){return 0}),(r==='parent'?Promise.resolve(0):rpc('staff_unread').catch(function(){return 0}))]).then(function(a){S.tkUnread=(a[0]||0)+(a[1]||0)}));
+ if((r==='parent'||r==='teacher'||r==='admin'||r==='desk'||r==='manager')&&!pv) jobs.push(Promise.all([rpc('chat_unread').catch(function(){return 0}),rpc('staff_unread').catch(function(){return 0})]).then(function(a){S.tkUnread=(a[0]||0)+(a[1]||0)}));
  if((r==='parent'||r==='teacher'||r==='admin')&&!pv) jobs.push(loadAsg()); else S.asg=S.asg||[];
  if(r!=='parent') jobs.push(loadMb());
  if((r==='admin'||r==='manager')&&!pv) jobs.push(rpc('admin_enroll_breakdown').then(function(x){S.eb=x}).catch(function(){}));
@@ -1873,7 +1897,7 @@ function onClick(e){
  if(d.tkthread){ tkEnter(+d.tkthread); return }
  if(d.tkopen){ el.disabled=true; rpc('chat_open',{p_other:d.tkopen==='admin'?null:d.tkopen==='deskpd'?'00000000-0000-0000-0000-000000000000':d.tkopen}).then(function(id){ tkEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  if(d.tksend){ var T1=S.tk, tb=$('#tkBody'), body=tb?tb.value.trim():''; if(!T1||!body){ toast('글을 적어 주세요'); if(tb) tb.focus(); return } el.disabled=true;
-   rpc('chat_send',{p_thread:T1.id,p_body:body}).then(function(){ T1.draft=''; if(tb) tb.value=''; el.disabled=false; return tkPoll() }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
+   rpc('chat_send',{p_thread:T1.id,p_body:body,p_as:((C.role==='admin'||C.role==='manager')?tkAs():null)}).then(function(){ T1.draft=''; if(tb) tb.value=''; el.disabled=false; return tkPoll() }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
  if(d.nk){ var nb=document.getElementById('noteBody'); if(nb) S.nbody=nb.value; S.nk=d.nk; render(); return }
  if(d.nsend){ if(C.pv){ toast('미리보기에서는 보내지 않습니다'); return } var nb2=document.getElementById('noteBody'), nv=nb2?nb2.value.trim():''; if(!nv){ toast('내용을 적어 주세요'); if(nb2) nb2.focus(); return } el.disabled=true;
    rpc('send_staff_note',{p_kind:S.nk||'수업 이야기',p_body:nv}).then(function(){ S.nbody=''; return rpc('staff_notes_list') }).then(function(x){ S.notes=x||[]; render(); toast('원장님께 보냈습니다') }).catch(function(){ el.disabled=false; toast('보내지 못했습니다. 다시 눌러 주세요.') }); return }
