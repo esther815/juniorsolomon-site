@@ -1129,7 +1129,9 @@ function vStat(){
 function vSet(){
  return '<h2>직원·설정</h2><div class="card"><h3>초대 링크</h3><p class="sub" style="margin-bottom:12px">링크를 받은 사람이 카카오로 가입하면 원장님 승인 뒤 화면이 열립니다.</p>'+
   '<button class="btn ghost" id="tinv" type="button">강사 초대 링크 만들기</button><div id="tinvm"></div>'+
-  '<div style="height:10px"></div><button class="btn ghost" id="dinv" type="button">관리자(데스크) 초대 링크 만들기</button><div id="dinvm"></div></div>'+
+  '<div style="height:10px"></div><button class="btn ghost" id="dinv" type="button">관리자(데스크) 초대 링크 만들기</button><div id="dinvm"></div>'+
+  '<div style="height:10px"></div><button class="btn ghost" id="minv" type="button">지점장 초대 링크 만들기</button><div id="minvm"></div>'+
+  '<p class="sub" style="margin-top:10px">잘못 신청했으면 「가입 승인」에서 역할(강사·데스크·지점장)을 바로 바꿀 수 있어요.</p></div>'+
   '<div class="card"><h3>알림</h3><button class="btn ghost" id="kak" type="button">카톡 알림 연결 (승인·상담 알림)</button><div id="kakm"></div></div>'+
   '<div class="card"><h3>미리보기</h3><button class="btn ghost" id="pv" type="button">학부모 가입 화면 미리보기</button></div>'+
   '<div class="legacy"><div id="beta"></div><div id="usage"></div></div>';
@@ -1842,7 +1844,7 @@ function after(){
  if(t==='talk'&&!C.pv){ if(!S.tkFresh){ S.tkFresh=1; tkLoad() } if(!window.__tkPoll) window.__tkPoll=setInterval(tkPoll,10000) }
  else if(window.__tkPoll){ clearInterval(window.__tkPoll); window.__tkPoll=null }
  if(t==='feed'&&!S.feedFresh){ S.feedFresh=1; rpc('recent_activity').then(function(d){ S.feed=d||[]; if(S.tab==='feed') render() }).catch(function(){ S.feed=[]; if(S.tab==='feed') render() }) }
- if(t==='set'){ L.inviteBtn('tinv','tinvm','new_teacher_invite','t','강사'); L.inviteBtn('dinv','dinvm','new_desk_invite','d','관리자'); L.kakaoSetup(); L.betaList(); L.usage();
+ if(t==='set'){ L.inviteBtn('tinv','tinvm','new_teacher_invite','t','강사'); L.inviteBtn('dinv','dinvm','new_desk_invite','d','관리자'); L.inviteBtn('minv','minvm','new_manager_invite','m','지점장'); L.kakaoSetup(); L.betaList(); L.usage();
    $('#pv').onclick=function(){ L.openForm(null,true) } }
  if(t==='mine'){ L.bindInstall(); bindLogout();
    if($('#nsSlot')) nsLoad();
