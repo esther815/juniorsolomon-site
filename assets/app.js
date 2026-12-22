@@ -1698,6 +1698,31 @@ function tkHrsCard(){ var H=S.tkHrs||{};
    '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-tkhsave="1" style="flex:1;margin:0">저장</button>'+(cur?'<button type="button" class="sm" data-tkhsave="clear">지우기</button>':'')+'</div></div>' }
  if(C.role==='parent'){ var hs=H.hours||{}, ks=Object.keys(hs); if(!ks.length) return ''; return '<div class="card hl" style="margin:0 0 12px"><b>🕒 담임 선생님 소통 시간</b>'+ks.map(function(k){ return '<div style="margin-top:6px"><b>'+esc(k)+' 선생님</b> <span class="sub">'+esc(hs[k])+'</span></div>' }).join('')+'<p class="sub" style="margin:8px 0 0">이 시간 안에 보내 주시면 답장이 빨라요.</p></div>' }
  return '' }
+function tkAvC(n){ var P=[['#EEEDFE','#3C3489'],['#E1F5EE','#085041'],['#FAECE7','#712B13'],['#FAEEDA','#633806'],['#E6F1FB','#0C447C'],['#FBEAF0','#72243E']], h=0; n=String(n||''); for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0; return P[h%P.length] }
+function tkAt(t){ if(!t) return ''; var d=new Date(new Date(t).getTime()+9*3600e3), day=d.toISOString().slice(0,10), T=todayK(); if(day===T){ var H=d.getUTCHours(), m=('0'+d.getUTCMinutes()).slice(-2); return (H<12?'오전 ':'오후 ')+(H%12||12)+':'+m } if(day===new Date(new Date(T+'T00:00:00Z').getTime()-864e5).toISOString().slice(0,10)) return '어제'; return md(day) }
+function tkItems(){ var A=[];
+ (S.tkList||[]).forEach(function(t){ A.push({k:'one',a:'data-tkthread',id:t.id,name:(t.name||'')+(t.child?' · '+t.child:''),tag:'',last:t.last||'',at:t.at,unread:t.unread||0,watch:t.watch}) });
+ (S.srList||[]).forEach(function(t){ var g=!!(t.group||t.team); A.push({k:g?'grp':'one',a:'data-srroom',id:t.id,name:t.name||'',tag:t.team?'학부모 방':(t.group&&t.n?t.n+'명':''),last:t.last||'아직 대화가 없습니다',at:t.at,unread:t.unread||0,g:g}) });
+ A.sort(function(x,y){ return (y.at?new Date(y.at).getTime():0)-(x.at?new Date(x.at).getTime():0) }); return A }
+function srBtns(){ var core=C.role!=='parent'&&srCore(), tm=tmCan(); if(!core&&!tm) return '';
+ return '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'+(core?'<button type="button" class="btn" data-sr="new" style="flex:1;margin:0;background:#2E5E4E;color:#fff">직원에게 보내기</button>':'')+(C.role==='admin'?'<button type="button" class="btn" data-sr="group" style="flex:1;margin:0;background:#3F6F8F;color:#fff">직원 단체방</button>':'')+(tm?'<button type="button" class="btn" data-sr="team" style="flex:1;margin:0;background:#B8892B;color:#fff">팀톡 만들기</button>':'')+'</div>' }
+function tkListUi(){ var tab=S.tkTab||'all', A=tkItems(), un={all:0,one:0,grp:0}; A.forEach(function(x){ un[x.k]+=x.unread; un.all+=x.unread });
+ var h='<div style="display:flex;align-items:center;justify-content:space-between;margin:-2px 0 8px"><span class="sub">'+(S.tkList||S.srList?'':'불러오는 중…')+'</span><button type="button" class="sm" data-tkui="plus" style="background:#5F3D66;color:#fff;border-color:#5F3D66;min-height:40px;padding:0 16px">'+(S.tkPlus?'닫기':'＋ 새 대화')+'</button></div>';
+ if(S.tkPlus) h+='<div class="card" id="tkPlus" style="margin:0 0 10px">'+tkBtns()+srBtns()+'</div>';
+ h+='<div style="display:flex;gap:6px;margin:0 0 10px">'+[['all','전체'],['one','개인톡'],['grp','단톡']].map(function(x){ var on=tab===x[0]; return '<button type="button" data-tkui="tab:'+x[0]+'" style="flex:1;min-height:44px;border-radius:999px;border:1.5px solid '+(on?'#5F3D66':'#CFC8D4')+';background:'+(on?'#5F3D66':'#fff')+';color:'+(on?'#fff':'#5E5866')+';font:inherit;font-size:15px;cursor:pointer">'+x[1]+(un[x[0]]>0?' <span style="background:#D14B4B;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px">'+(un[x[0]]>99?'99+':un[x[0]])+'</span>':'')+'</button>' }).join('')+'</div>';
+ if(C.role==='teacher'||C.role==='admin'){ var cur=(S.tkHrs||{}).mine; h+='<button type="button" data-tkui="hrs" style="display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin:0 0 10px;padding:0 12px;border:0;border-radius:10px;background:#F4EEF7;color:#5E5866;font:inherit;font-size:14px;cursor:pointer;text-align:left"><span>🕒 내 소통 가능 시간 · '+esc(cur||'정해 두지 않음')+'</span><span>'+(S.tkHrsOpen?'▲':'▼')+'</span></button>'+(S.tkHrsOpen?tkHrsCard():'') }
+ else h+=tkHrsCard();
+ var L=A.filter(function(x){ return tab==='all'||x.k===tab });
+ if(!S.tkList&&!S.srList) return h+'<div class="card"><p class="sub">불러오는 중…</p></div>';
+ if(!L.length) return h+'<div class="card"><p class="sub">'+(tab==='grp'?'참여 중인 단톡이 없습니다.':tab==='one'?'아직 주고받은 개인 대화가 없습니다.':'아직 주고받은 대화가 없습니다.')+' 오른쪽 위 「＋ 새 대화」로 시작하세요.</p></div>';
+ return h+'<div style="background:#fff;border:0.5px solid #E4DDE8;border-radius:12px;overflow:hidden">'+L.map(function(x,i){ var c=tkAvC(x.name);
+  return '<button type="button" '+x.a+'="'+esc(x.id)+'" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;'+(i?'border-top:0.5px solid #EEE8F1;':'')+'padding:10px 14px;min-height:68px;cursor:pointer">'+
+   '<span style="width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;background:'+c[0]+';color:'+c[1]+';border-radius:'+(x.g?'50%':'18px')+'">'+esc(Array.from(x.name.replace(/^\s+/,''))[0]||'·')+'</span>'+
+   '<span style="flex:1;min-width:0"><span style="display:flex;gap:6px;align-items:center;font-weight:500;font-size:15px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name)+'</span>'+(x.tag?'<span class="sub" style="font-weight:400;font-size:12px;flex:none">'+esc(x.tag)+'</span>':'')+'</span>'+
+   '<span class="sub" style="display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.last)+'</span></span>'+
+   '<span style="flex:none;text-align:right;font-size:12px;color:#8a8590">'+tkAt(x.at)+(x.unread>0?'<br><span style="display:inline-block;margin-top:4px;background:#D14B4B;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px">'+x.unread+'</span>':x.watch?'<br><span style="font-size:11px">읽기만</span>':'')+'</span></button>' }).join('')+'</div>' }
+document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('[data-tkui]'); if(el&&S.tab==='talk'){ var v=el.dataset.tkui; if(v==='plus') S.tkPlus=!S.tkPlus; else if(v==='hrs') S.tkHrsOpen=!S.tkHrsOpen; else if(v.indexOf('tab:')===0) S.tkTab=v.slice(4); render(); e.stopPropagation(); return }
+ if(S.tkPlus&&e.target.closest&&e.target.closest('#tkPlus')) S.tkPlus=false },true);
 function vTalk(){
  var h='<h2>소통</h2>';
  if(C.pv) return h+'<div class="card"><p class="sub">미리보기에서는 소통을 열지 않습니다.</p></div>';
@@ -1718,15 +1743,7 @@ function vTalk(){
   return h+'<button type="button" class="sm" data-tk="list" style="margin:-4px 0 10px">← 대화 목록</button><p class="sub" style="margin:0 0 10px">누구에게 보낼까요?</p>'+
    (CT==null?'<div class="card"><p class="sub">불러오는 중…</p></div>':rows.length?rows.map(function(r){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-tkopen="'+esc(r[2])+'"><b>'+esc(r[0])+'</b><div class="sub" style="margin-top:3px">'+esc(r[1])+'</div></button>' }).join(''):'<div class="card"><p class="sub">'+(C.role==='parent'?'지금 대화할 수 있는 선생님이 없습니다. 자녀가 재원 중이고 승인된 경우에 열립니다.':'대화할 수 있는 상대가 없습니다.')+'</p></div>');
  }
- var L=S.tkList;
- h+=tkHrsCard();
- h+=srBlock();
- h+='<p class="sub" style="margin:-6px 0 12px">'+tkNote()+'</p>'+tkBtns()+'<h3 style="margin:20px 0 8px">대화</h3>';
- if(!L) return h+'<div class="card"><p class="sub">불러오는 중…</p></div>';
- if(!L.length) return h+'<div class="card"><p class="sub">아직 주고받은 대화가 없습니다.</p></div>';
- return h+L.map(function(t){ return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-tkthread="'+t.id+'">'+
-   '<div class="row"><b>'+esc(t.name||'')+(t.child?' · '+esc(t.child):'')+'</b><span class="sub" style="flex:none">'+ago(t.at)+'</span></div>'+
-   '<div class="row" style="margin-top:4px"><span class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.last||'')+'</span>'+(t.unread>0?'<span style="background:#D14B4B;color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px;flex:none">'+t.unread+'</span>':t.watch?'<span class="sub" style="flex:none">읽기만</span>':'')+'</div></button>' }).join('');
+ return h+tkListUi();
 }
 /* ── 직원 소통(2026-12-21): 원장·데스크·지점장 1:1 + 원장이 초대하는 단체방. 학부모는 볼 수 없음 ── */
 function srStaff(){ return C&&(C.role==='admin'||C.role==='desk'||C.role==='manager'||C.role==='teacher'||C.role==='parent') }
