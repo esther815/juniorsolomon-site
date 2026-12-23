@@ -63,12 +63,12 @@ function tilesFor0(role){
  var T={
   parent:[['today','오늘 우리 아이','출결·다음 수업',I.home],['fb','수업 피드백','받은 수업 이야기',I.note],['talk','소통',tkDesc(),I.chat],['notice','공지','학원 소식',I.bell],['asg','과제','받은 학습지',I.book],
           ['req','보강·상담','결석·상담 신청',I.chat],['att','출결 기록','달력으로 한눈에',I.check],['time','시간표','수업 요일·예약',I.cal],['mine','내 정보','자녀 추가·로그아웃',I.me]],
-  teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['talk','소통',tkDesc(),I.chat],['asg','학습지 과제','보내기·제출 확인',I.book],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','알림 모아보기',I.list],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
-  desk:[['approve','가입 승인','학부모 가입 확인',I.check],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['talk','소통',tkDesc(),I.chat],['feed','알림 이력','알림 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
+  teacher:[['fb','수업 피드백','오늘 수업 보내기',I.send],['talk','소통',tkDesc(),I.chat],['asg','학습지 과제','보내기·제출 확인',I.book],['chk','출석체크','반별로 체크하기',I.check],['tboard','내 반 출결','반별 학생·최근 출결',I.users],['mk','보강','보강 시간·출석 체크',I.cal],['sreq','받은 상담','학부모가 보낸 신청',I.chat],['notice','공지','학원 소식',I.bell],['feed','알림 이력','알림 모아보기',I.list],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
+  desk:[['chk','출석체크','반별·아이패드',I.check],['approve','가입 승인','학부모 가입 확인',I.check],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['talk','소통',tkDesc(),I.chat],['feed','알림 이력','알림 모아보기',I.list],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
         ['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
-  manager:[['over','한눈에 현황','우리 지점',I.chart],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['feed','알림 이력','알림 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
+  manager:[['chk','출석체크','반별·아이패드',I.check],['over','한눈에 현황','우리 지점',I.chart],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['feed','알림 이력','알림 모아보기',I.list],['approve','가입 승인','학부모 가입 확인',I.check],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],
            ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],['board','반별 정원','마감·모집',I.users],['notice','공지','올리기·보기',I.send],['note','원장님께 전하기','수업·학생 이야기 보내기',I.send]],
-  admin:[['approve','가입 승인','학부모·직원 확인',I.check],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['talk','소통',tkDesc(),I.chat],['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','알림 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['note','강사 메시지','직원이 원장님께 보낸 글',I.chat],
+  admin:[['chk','출석체크','반별·아이패드',I.check],['approve','가입 승인','학부모·직원 확인',I.check],['csheet','상담 시간표','학부모께 드릴 PDF',I.cal],['talk','소통',tkDesc(),I.chat],['ops','운영 숫자','재원·위험·미납·빈자리',I.chart],['feed','알림 이력','알림 모아보기',I.list],['fbw','피드백 현황','이번 주 안 나간 반',I.check],['fb','수업 피드백','올리기·기록',I.send],['asg','학습지 과제','보내기·제출 확인',I.book],['over','한눈에 현황','지점별 비교',I.chart],['stat','숫자 기록','방문·가입·탈퇴',I.chart],['sreq','상담·요청','앱 요청·홈페이지 상담',I.chat],['note','강사 메시지','직원이 원장님께 보낸 글',I.chat],
          ['mk','보강','보강권·보강 달력',I.cal],['wait','대기 명단','반별 대기',I.note],
          ['me','반별·출석부','정원·자료 올리기',I.users],['notice','공지','올리기·보기',I.send],['set','직원·설정','초대·알림·테스터',I.gear]]
  };
@@ -76,7 +76,7 @@ function tilesFor0(role){
  return T[role]||[];
 }
 var LABEL={parent:'For Parents',teacher:'Teacher',desk:'Office',manager:'Branch',admin:'Director'};
-var TITLE={csheet:'상담 시간표',talk:'소통',ops:'운영 숫자',stu:'학생 정보',asg:'과제',special:'방학 특강',today:'오늘 우리 아이',notice:'공지',time:'시간표',req:'보강·상담',att:'출결 기록',mine:'내 정보',tboard:'내 반 출결',sreq:'상담·요청',
+var TITLE={chk:'출석체크',csheet:'상담 시간표',talk:'소통',ops:'운영 숫자',stu:'학생 정보',asg:'과제',special:'방학 특강',today:'오늘 우리 아이',notice:'공지',time:'시간표',req:'보강·상담',att:'출결 기록',mine:'내 정보',tboard:'내 반 출결',sreq:'상담·요청',
            approve:'가입 승인',board:'반별 정원',over:'한눈에 현황',me:'반별·출석부',set:'직원·설정',mk:'보강',wait:'대기 명단',stat:'숫자 기록',fb:'수업 피드백',fbw:'피드백 현황',feed:'알림 이력',note:'원장님께 전하기'};
 function pAccess(){ var k=S.kids||[]; if(!k.length) return 'open'; if(k.some(function(x){return !x.access||x.access==='open'})) return 'open'; if(k.some(function(x){return x.access==='paused'})) return 'paused'; return 'closed' }
 
@@ -157,9 +157,10 @@ function teacherHome(){
  else if(today.length){ var nx=today.filter(function(x){return x.state==='예정'})[0]; hero=nx?'다음 수업은 '+hm12(nx.starts)+' '+esc(cname(nx['class']))+'입니다':'오늘 수업 피드백이 모두 나갔습니다'; sub=nx?'':'수고 많으셨습니다'; btn=nx?'':'' }
  else { hero='오늘은 수업이 없습니다'; sub='소통과 학습지 과제를 확인해 보세요'; btn='' }
  var h='<div class="phero" data-go="fb" role="button" tabindex="0"><small>오늘 내 수업 · '+today.length+'개</small><h3>'+hero+'</h3>'+(sub?'<p>'+sub+'</p>':'')+btn+'</div>';
- h+='<div class="psec">오늘 수업<small>'+(today.length?'눌러서 출결 보기':'')+'</small></div>';
- h+=today.length?'<div class="pcls">'+today.map(function(x){ var st=x.state==='완료'?'<span class="pst o">피드백 완료</span>':x.state==='안 나감'?'<span class="pst w">피드백 전</span>':'<span class="pst">수업 전</span>'; return '<button type="button" data-go="tboard"><time>'+hm12(x.starts)+'</time><b>'+esc(cname(x['class']))+'<small>학생 '+(x.n||0)+'명</small></b>'+st+'</button>' }).join('')+'</div>'
+ h+='<div class="psec">오늘 수업<small>'+(today.length?'눌러서 출석체크':'')+'</small></div>';
+ h+=today.length?'<div class="pcls">'+today.map(function(x){ var st=x.state==='완료'?'<span class="pst o">피드백 완료</span>':x.state==='안 나감'?'<span class="pst w">피드백 전</span>':'<span class="pst">수업 전</span>'; return '<button type="button" data-ckc="'+esc(x.class_id||'')+'"><time>'+hm12(x.starts)+'</time><b>'+esc(cname(x['class']))+'<small>학생 '+(x.n||0)+'명</small></b>'+st+'</button>' }).join('')+'</div>'
   :'<div class="pnews"><div class="pnone">오늘 수업이 없습니다</div></div>';
+ h+='<button type="button" class="ckmore" data-go="chk">다른 반·지난 날짜 출석체크 ›</button>';
  var todo=[['sreq','받은 상담','새 신청',badge('sreq')],['mk','보강','처리할 것',badge('mk')]].filter(function(x){return x[3]>0});
  if(todo.length) h+='<div class="psec">처리할 것</div><div class="pnews">'+todo.map(function(x){ return '<button type="button" data-go="'+x[0]+'"><i class="pdot"></i><b>'+x[1]+'</b><span>'+x[2]+' '+x[3]+'건</span><em>›</em></button>' }).join('')+'</div>';
  h+='<div class="psec">자주 쓰는 것</div><div class="pq">'+[['talk','소통',I.chat],['asg','학습지 과제',I.book],['tboard','내 반 출결',I.users],['mk','보강',I.cal],['sreq','받은 상담',I.note],['note','원장님께 전하기',I.send]].map(function(x,i){ return '<button type="button" class="q'+i+'" data-go="'+x[0]+'"><i>'+x[2]+'</i>'+x[1]+'</button>' }).join('')+'</div>';
@@ -1176,7 +1177,7 @@ function poll(){ if(document.hidden||!document.getElementById('app')) return; va
 /* 학부모: 알림이 울리는 시간(한국 시간). 서버 profiles.notify_hours에 저장되어 그분의 모든 휴대폰에 함께 적용되고, 비어 있으면 08~22. 시간 밖 알림은 소리 없이 표시만(sw.js), 등·하원(now)은 늘 울림 */
 function nHrs(){ var m=/^(\d\d)~(\d\d)$/.exec((C&&C.role==='parent'&&C.p&&C.p.notify_hours)||''); return m?[+m[1],+m[2]]:[8,22] }
 function nHrsRow(){ var h=nHrs(), op=function(a,b,v){ var o=''; for(var i=a;i<=b;i++) o+='<option value="'+i+'"'+(i===v?' selected':'')+'>'+(i<10?'0':'')+i+':00</option>'; return o };
- return '<div class="nhr"><b>울리는 시간</b><span><select id="nhF" aria-label="울리기 시작하는 시간">'+op(8,21,h[0])+'</select><i>–</i><select id="nhT" aria-label="울림이 끝나는 시간">'+op(9,22,h[1])+'</select></span></div><p class="sub">그 밖의 시간에는 소리 없이 표시만 됩니다.</p>' }
+ return '<div class="nhr"><b>울리는 시간</b><span><select id="nhF" aria-label="울리기 시작하는 시간">'+op(8,21,h[0])+'</select><i>–</i><select id="nhT" aria-label="울림이 끝나는 시간">'+op(9,22,h[1])+'</select></span></div><p class="sub">그 밖의 시간에는 소리 없이 표시만 됩니다. 등원 알림은 늘 바로 울립니다.</p>' }
 function nHrsSave(id){ var a=$('#nhF'), b=$('#nhT'); if(!a||!b) return; if(C.pv){ toast('미리보기에서는 저장하지 않습니다'); render(); return } var f=+a.value, t=+b.value; if(f>=t){ if(id==='nhF') t=22; else f=8 } a.disabled=b.disabled=true;
  rpc('set_notify_hours',{p_from:f,p_to:t}).then(function(v){ C.p.notify_hours=v||null; toast('저장했습니다'); render() }).catch(function(){ toast('저장하지 못했습니다. 다시 골라 주세요'); render() }) }
 function sndCard(){ var p=sndPref(), on=!!p.on;
@@ -1869,7 +1870,72 @@ function tkEnter(id){ S.hrOpen=false; S.sr=null; tkDeep(); var T=S.tk={view:'thr
 function tkPoll(){ var T=S.tk; if(S.tab!=='talk'||!T||T.view!=='thread'||!T.ready||T.busy) return Promise.resolve();
  T.busy=1; return rpc('chat_read',{p_thread:T.id,p_after:T.last}).then(function(d){ T.busy=0; if(S.tk!==T||S.tab!=='talk') return; var m=d.messages||[], ch=(d.oread!==T.oread); T.oread=d.oread; if(!m.length&&!ch) return;
    if(m.length){ T.msgs=T.msgs.concat(m); T.last=m[m.length-1].id } var e=$('#tkMsgs'); if(e){ var y=e.scrollTop; e.innerHTML=tkBubbles(T); if(m.length) e.scrollTop=e.scrollHeight; else e.scrollTop=y } }).catch(function(){ T.busy=0 }) }
-var VIEWS={csheet:function(){return '<h2>상담 시간표</h2><div class="card"><p class="sub" style="margin-bottom:12px">학생 이름과 학년을 넣으면 학부모님께 드릴 시간표 PDF가 만들어집니다. 방학특강은 별도 한 장으로 함께 나갑니다.</p><a class="btn" href="/tools/consult-sheet.html">상담 시간표 열기</a></div>'+tip('학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.')},note:vNote,talk:vTalk,special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
+/* ── 출석체크(2026-12-23): 강사는 자기 반, 원장·데스크·지점장은 전체 반과 출석 아이패드 연결 ── */
+function ckS(){ return S.ck||(S.ck={day:null,cls:null,e:{}}) }
+function ckErr(er){ return (er&&er.message||'').replace(/^.*?: /,'')||'저장하지 못했습니다. 다시 눌러 주세요' }
+function ckKey(k){ return (k.day||kst().day)+'|'+k.cls }
+function ckLoad(){ var k=ckS(), my=k.q=(k.q||0)+1, day=k.day||kst().day, done=function(){ if(S.ck===k&&k.q===my&&S.tab==='chk') render() };
+ if(k.cls!=null) return rpc('att_roster',{p_class:k.cls,p_day:day}).then(function(d){ if(k.q===my){ k.r=d; k.err='' } }).catch(function(er){ if(k.q===my) k.err=ckErr(er) }).then(done);
+ return Promise.all([rpc('att_board',{p_day:day}).then(function(d){ if(k.q!==my) return; d=d||{classes:[]};
+   if(C.pv&&C.role==='teacher'){ var nm=String(C.pv.name||'').replace(/\s/g,''); d=Object.assign({},d,{staff:false,loose:0,classes:(d.classes||[]).filter(function(c){ return String(c.teacher||'').replace(/\s/g,'')===nm })}) }
+   k.b=d; k.err='' }).catch(function(er){ if(k.q===my) k.err=ckErr(er) }),
+  C.role==='parent'||C.pv?Promise.resolve():rpc('att_device_list').then(function(d){ k.dev=d||[] }).catch(function(){ k.dev=null })]).then(done) }
+function ckOpen(id){ var k=ckS(); tkShut(); k.cls=id; k.r=null; k.msg=null; k.err=''; if(S.tab!=='chk') k.day=null; S.tab='chk'; S.ckFresh=1; history.pushState({jsTab:'chk',deep:1},'',''); render(); window.scrollTo(0,0); ckLoad() }
+function ckDay(day,first,today){ return '<div class="ckd"><button type="button" data-ckq="prev" aria-label="전날"'+(day<=first?' disabled':'')+'>'+I.back+'</button><b>'+md(day)+' '+DAYS[wd(day)]+'요일'+(day===today?'<small>오늘</small>':'')+'</b><button type="button" class="nx" data-ckq="next" aria-label="다음 날"'+(day>=today?' disabled':'')+'>'+I.back+'</button></div>' }
+function ckEff(k,x){ var e=(k.e[ckKey(k)]||{})[x.id]; return e===undefined?(x.st||''):e }
+function vChk(){ return ckS().cls!=null?ckRoster():ckBoard() }
+function ckBoard(){ var k=ckS(), b=k.b, td=kst().day, day=k.day||td, h='<h2>출석체크</h2>';
+ if(!b||b.day!==day) return h+'<div class="card"><p class="sub">'+esc(k.err||'불러오는 중…')+'</p></div>';
+ h+=ckDay(day,addDays(td,b.staff?-31:-14),td);
+ var row=function(c){ var left=c.n-c.ok-c.late-c.abs, dirty=Object.keys(k.e[day+'|'+c.id]||{}).length, any=c.n>left;
+  var st=dirty?'<span class="pst w">저장 전</span>':!any?'<span class="pst">'+c.n+'명</span>':left>0?'<span class="pst">'+(c.ok+c.late)+'명 출석 · '+left+'명 남음</span>':'<span class="pst o">'+(c.ok+c.late)+'명 출석'+(c.abs?' · 결석 '+c.abs:'')+'</span>';
+  return '<button type="button" data-ckc="'+esc(c.id)+'"><time>'+(c.starts?hm12(c.starts):'매일반')+'</time><b>'+esc(cname(c.name))+(b.staff&&c.teacher?'<small>'+esc(c.teacher)+' 선생님</small>':'')+'</b>'+st+'</button>' };
+ var on=(b.classes||[]).filter(function(c){return c.on_day}), rest=(b.classes||[]).filter(function(c){return !c.on_day});
+ var loose=b.loose?'<button type="button" data-ckc=""><time>반 없음</time><b>이날 수업이 없는 학생<small>보강 등으로 온 학생입니다</small></b><span class="pst">'+b.loose+'명</span></button>':'';
+ h+=on.length||loose?'<div class="pcls">'+on.map(row).join('')+loose+'</div>':'<div class="card"><p class="sub">이날 수업이 있는 반이 없습니다.</p></div>';
+ if(rest.length) h+=k.all?'<div class="psec">다른 반</div><div class="pcls">'+rest.map(function(c){ return row(c).replace(/<time>.*?<\/time>/,'<time>'+(c.weekday==null?'요일 없음':DAYS[c.weekday]+'요일')+'</time>') }).join('')+'</div>':'<button type="button" class="ckmore" data-ckq="all">다른 반 '+rest.length+'개 보기 ›</button>';
+ if(b.staff&&!C.pv&&k.dev!==null&&k.dev!==undefined){ h+='<div class="psec">출석 아이패드</div><div class="card">';
+  if(k.dev.length) h+='<div class="list">'+k.dev.map(function(d){ return '<div><span>'+esc(d.name)+'<br><span class="sub">'+(d.last?'마지막 확인 '+ago(d.last):'')+'</span></span><button type="button" class="sm" data-ckoff="'+esc(d.id)+'">'+(k.offq===d.id?'정말 해제':'연결 해제')+'</button></div>' }).join('')+'</div>';
+  if(k.code) h+='<p class="ckcode" aria-label="연결 번호">'+esc(k.code.slice(0,3))+' '+esc(k.code.slice(3))+'</p><p class="sub" style="text-align:center">아이패드에서 <b>juniorsolomon.com/checkin.html</b>을 열고 이 번호를 누르세요. 10분 동안 한 번만 쓸 수 있습니다.</p>';
+  else h+='<button type="button" class="btn ghost" data-ckq="code"'+(k.dev.length?' style="margin-top:14px"':'')+'>연결 번호 받기</button>';
+  h+='</div>' }
+ return h }
+function ckRoster(){ var k=ckS(), r=k.r, td=kst().day, day=k.day||td;
+ if(!r||r.id!==k.cls||r.day!==day) return '<h2>출석체크</h2><div class="card"><p class="sub">'+esc(k.err||'불러오는 중…')+'</p></div>';
+ var L=r.students||[], e=k.e[ckKey(k)]||{}, n=Object.keys(e).length, un=L.filter(function(x){return !ckEff(k,x)}).length;
+ var h='<h2>'+esc(r.name?cname(r.name):'이날 수업이 없는 학생')+'</h2>'+ckDay(day,r.first,td);
+ if(k.msg) h+='<div class="ckmsg'+(k.msg.warn?' w':'')+'" role="status">'+k.msg.t+'</div>';
+ if(!L.length) return h+'<div class="card"><p class="sub">학생이 없습니다.</p></div>';
+ if(un&&k.cls) h+='<button type="button" class="ckall" data-ckq="rest">남은 '+un+'명 모두 출석</button>';
+ h+='<div class="ckl">'+L.map(function(x){ var v=ckEff(k,x), who=x.src==='makeedu'?'메이크에듀 등원':x.src==='kiosk'?'':x.by?esc(x.by)+' 체크':'';
+  var sub=[x.grade?esc(x.grade):'',x['in']&&x.in_src==='kiosk'?hm12(x['in'])+' 아이패드 등원':who].filter(Boolean).join(' · ');
+  return '<div class="ckr"><div><b>'+esc(x.name)+'</b><small>'+sub+(x.no?'<i>'+esc(x.no)+'</i>':'')+'</small></div><div class="ckb" role="group" aria-label="'+esc(x.name)+' 출석">'+['출석','지각','결석'].map(function(s){ return '<button type="button" class="'+stCls(s)+(v===s?' on':'')+'" aria-pressed="'+(v===s)+'" data-ckst="'+esc(x.id)+'|'+s+'">'+s+'</button>' }).join('')+'</div></div>' }).join('')+'</div>';
+ h+='<p class="sub" style="margin:12px 2px 0">수업 시간에 출석이나 지각을 저장하면 학부모님께 등원 알림이 하루 한 번 갑니다. 결석은 알림이 가지 않습니다. 이름 아래 네 자리는 아이패드에 누르는 원생번호입니다.</p>';
+ if(n) h+='<div class="cksave"><button type="button" class="btn" data-ckq="save"'+(k.busy?' disabled':'')+'>'+(k.busy?'저장하는 중…':n+'명 저장')+'</button></div>';
+ return h }
+function ckSet(id,s){ var k=ckS(), x=((k.r||{}).students||[]).filter(function(a){return a.id===id})[0]; if(!x||k.busy) return; var K=ckKey(k), e=k.e[K]||(k.e[K]={}), cur=ckEff(k,x), v=cur===s?'':s;
+ if(v===''&&x.src==='makeedu'){ if(cur!==x.st) v=x.st; else { toast('메이크에듀 기록은 지울 수 없습니다. 결석으로 바꿔 주세요'); return } }
+ if(v===(x.st||'')) delete e[id]; else e[id]=v; if(!Object.keys(e).length) delete k.e[K]; k.msg=null; ckDraw() }
+function ckDraw(){ var y=window.scrollY; render(); window.scrollTo(0,y) }
+function ckSave(){ var k=ckS(), K=ckKey(k), e=k.e[K]; if(!e||k.busy) return; if(C.pv){ toast('미리보기에서는 저장하지 않습니다'); return }
+ k.busy=1; ckDraw(); var cls=k.cls;
+ rpc('att_save',{p_class:cls,p_day:k.day||kst().day,p_rows:Object.keys(e).map(function(i){ return {id:i,st:e[i]} })}).then(function(d){ k.busy=0; delete k.e[K];
+   if((d.warn||[]).length) k.msg={warn:1,t:'<b>'+d.warn.map(esc).join(', ')+'</b> 학생은 등원 알림이 이미 갔습니다. 학생이 학원에 있는지 확인하고 학부모님께 알려 주세요.'};
+   else if(d.pushed||d.noapp) k.msg={t:'저장했습니다.'+(d.pushed?' 학부모 알림 '+d.pushed+'명.':'')+(d.noapp?' '+d.noapp+'명은 앱 알림이 꺼져 있어 가지 않았습니다.':'')};
+   else k.msg={t:'저장했습니다.'};
+   if(k.cls===cls){ k.r=d.roster; if(S.tab==='chk'){ render(); window.scrollTo(0,0) } } k.b=null }).catch(function(er){ k.busy=0; if(S.tab==='chk') ckDraw(); toast(ckErr(er)) }) }
+function ckMove(n){ var k=ckS(); if(k.busy) return; k.day=addDays(k.day||kst().day,n); if(k.day>=kst().day) k.day=null; k.msg=null; k.err=''; render(); ckLoad() }
+function ckClick(d){
+ if(d.ckc!==undefined){ ckOpen(d.ckc); return }
+ if(d.ckst){ var i=d.ckst.lastIndexOf('|'); ckSet(d.ckst.slice(0,i),d.ckst.slice(i+1)); return }
+ var k=ckS(), q=d.ckq;
+ if(d.ckoff){ if(k.offq!==d.ckoff){ k.offq=d.ckoff; ckDraw(); return } k.offq=null; rpc('att_device_off',{p_id:d.ckoff}).then(function(){ toast('연결을 해제했습니다'); ckLoad() }).catch(function(er){ toast(ckErr(er)) }); return }
+ if(q==='prev') ckMove(-1); else if(q==='next') ckMove(1); else if(q==='all'){ k.all=1; ckDraw() } else if(q==='save') ckSave();
+ else if(q==='rest'){ var K=ckKey(k), e=k.e[K]||(k.e[K]={}); (k.r.students||[]).forEach(function(x){ if(!ckEff(k,x)) e[x.id]='출석' }); k.msg=null; ckDraw() }
+ else if(q==='code') rpc('att_device_new').then(function(x){ k.code=x.code; ckDraw(); setTimeout(function(){ if(k.code===x.code){ k.code=null; if(S.tab==='chk'&&k.cls==null) ckDraw() } },6e5); ckWatch(k,x.code) }).catch(function(er){ toast(ckErr(er)) }) }
+/* 번호를 띄워 둔 동안 아이패드가 연결되면 목록이 바로 바뀐다 */
+function ckWatch(k,code){ var n=(k.dev||[]).length, t=setInterval(function(){ if(k.code!==code||S.ck!==k||S.tab!=='chk'){ clearInterval(t); return } rpc('att_device_list').then(function(d){ if((d||[]).length>n&&k.code===code){ clearInterval(t); k.dev=d; k.code=null; if(k.cls==null) ckDraw(); toast('아이패드가 연결되었습니다') } }).catch(function(){}) },4000) }
+var VIEWS={chk:vChk,csheet:function(){return '<h2>상담 시간표</h2><div class="card"><p class="sub" style="margin-bottom:12px">학생 이름과 학년을 넣으면 학부모님께 드릴 시간표 PDF가 만들어집니다. 방학특강은 별도 한 장으로 함께 나갑니다.</p><a class="btn" href="/tools/consult-sheet.html">상담 시간표 열기</a></div>'+tip('학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.')},note:vNote,talk:vTalk,special:vSpecial,today:vToday,notice:vNotice,time:vTime,req:vReq,att:vAtt,mine:vMine,sreq:vSreq,over:vOver,set:vSet,mk:vMk,wait:vWait,stat:vStat,ops:vOps,stu:vStu,asg:vAsg,fb:vFb,fbw:vFbw,feed:vFeed,
  tboard:function(){return '<h2>내 반 출결</h2><div class="legacy"><div id="tboard"></div></div>'+tip('학생 정보는 캡처하거나 학원 밖으로 옮기지 않습니다.')},
  approve:function(){return '<h2>가입 승인</h2><div id="bulkSlot"></div><div class="legacy"><div id="admin"></div></div>'},
  board:function(){return '<h2>반별 정원</h2><div class="legacy"><div id="board"></div></div>'},
@@ -1893,6 +1959,7 @@ function after(){
    return }
  if(t==='notice'){ evMarkSeen(); var un=(S.notices||[]).filter(function(n){return !n.read}).map(function(n){return n.id}); if(un.length) rpc('mark_notices_read',{p_ids:un}).then(function(){ (S.notices||[]).forEach(function(n){n.read=true}) }).catch(function(){});
   if(C.role==='admin'||C.role==='manager'||C.role==='desk'){ if(S.ackSkip) S.ackSkip=false; else rpc('notice_ack_status').then(function(d){ S.acks=d||[]; if(S.tab==='notice'){ S.ackSkip=true; render() } }).catch(function(){ S.acks=[] }) } }
+ if(t==='chk'&&!S.ckFresh){ S.ckFresh=1; ckLoad() }
  if(t==='sreq'&&C.role!=='teacher') L.consults();
  if(t==='tboard') L.teacherBoard(C.pv&&C.pv.kind==='teacher'?C.pv.name:undefined);
  if(t==='approve'){ L.admin(C.role==='admin'); bulkLoad() }
@@ -1923,7 +1990,7 @@ function after(){
 }
 function bindLogout(){ C.L.bindLogout() }
 function loadMb(){ if(C.pv) { S.mb={staff:C.role!=='teacher',slots:[],tickets:[],students:[],classes:[]}; return Promise.resolve() } return rpc('makeup_board').then(function(d){ S.mb=d }).catch(function(){ S.mb=S.mb||null }) }
-function go(t){ if(t==='home') t=null; if(t!=='fb') S.fbPick=null; S.tkFresh=0; if(t==='talk') tkHome(); tkShut(); S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
+function go(t){ if(t==='home') t=null; if(t==='chk'){ S.ckFresh=0; S.ck=Object.assign(ckS(),{cls:null,day:null,b:null,r:null,msg:null,err:'',code:null,offq:null}) } if(t!=='fb') S.fbPick=null; S.tkFresh=0; if(t==='talk') tkHome(); tkShut(); S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
  if(C.role==='teacher'&&!C.pv){ if(t==='tboard') ckMark('classes'); if(t==='mk') ckMark('makeup') }
  history.pushState({jsTab:t},'',''); render(); window.scrollTo(0,0) }
 
@@ -1953,7 +2020,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-ack],[data-fbpv],[data-fbmpv],[data-fbmgo],[data-fbmmo],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-smp],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbgo],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-ckc],[data-ckst],[data-ckq],[data-ckoff],[data-ack],[data-fbpv],[data-fbmpv],[data-fbmgo],[data-fbmmo],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-smp],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbgo],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -1963,6 +2030,7 @@ function onClick(e){
    } else { setTimeout(go2,350) }
    return }
  var d=el.dataset;
+ if(d.ckc!==undefined||d.ckst||d.ckq||d.ckoff){ ckClick(d); return }
  if(d.alt){ C.alt=(d.alt==='parent'); C.pv=null; C.role=C.alt?'parent':C.real; S.tab=null; S.kid=0; S.kids=[]; S.myreq=[]; S.sreq=[]; S.jr=undefined; load().then(function(){ S.sig=sigOf(); render(); window.scrollTo(0,0) }); return }
  if(d.tkthread){ tkEnter(+d.tkthread); return }
  if(d.tkopen){ el.disabled=true; rpc('chat_open',{p_other:d.tkopen==='admin'?null:d.tkopen==='deskpd'?'00000000-0000-0000-0000-000000000000':d.tkopen}).then(function(id){ tkShut(); tkEnter(id) }).catch(function(er){ el.disabled=false; toast(tkErr(er)) }); return }
@@ -2097,7 +2165,7 @@ window.JSApp={mount:function(ctx){
  root.addEventListener('input',function(e){ if(e.target.id==='tkBody'&&S.tk) S.tk.draft=e.target.value });
  root.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ssq')){ e.preventDefault(); var f=e.target.closest('.ss').nextElementSibling.querySelector('[data-stu],[data-go]'); if(f) f.click() } });
  history.replaceState({jsRoot:1,jsTab:null},'',''); history.pushState({jsTab:null},'','');
- window.onpopstate=function(e){ if(!document.getElementById('app')) return; if(e.state&&e.state.jsRoot){ tkShut(); history.pushState({jsTab:null},'',''); S.asgOpen=null; S.tab=null; render(); window.scrollTo(0,0); return } S.asgOpen=null; tkShut(); S.tab=(e.state&&e.state.jsTab)||null; if(S.tab==='talk'&&!(e.state&&e.state.deep)){ tkHome(); S.tkFresh=0 } render() };
+ window.onpopstate=function(e){ if(!document.getElementById('app')) return; if(e.state&&e.state.jsRoot){ tkShut(); history.pushState({jsTab:null},'',''); S.asgOpen=null; S.tab=null; render(); window.scrollTo(0,0); return } S.asgOpen=null; tkShut(); S.tab=(e.state&&e.state.jsTab)||null; if(S.tab==='talk'&&!(e.state&&e.state.deep)){ tkHome(); S.tkFresh=0 } if(S.tab==='chk'&&S.ck){ S.ck.cls=null; S.ck.msg=null; S.ck.b=null; S.ckFresh=0 } render() };
  clearInterval(window.__jsPoll); window.__jsPoll=setInterval(poll,120000);
  if(!window.__jsVis){ window.__jsVis=1; document.addEventListener('visibilitychange',function(){ if(!document.hidden){ poll(); showTap() } }) }
  var keep=''; try{ keep=sessionStorage.getItem('js_tab')||''; sessionStorage.removeItem('js_tab') }catch(x){}

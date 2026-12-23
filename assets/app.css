@@ -586,3 +586,19 @@ body.sub #app .tkhd h2{margin:0;padding:0;border:0;font-size:26px;white-space:no
  #app #tkOv{align-items:center}#app .tksh{border-radius:12px;max-width:430px}
 }
 @media (prefers-reduced-motion:reduce){#app .tksw span,#app .tksw span::after{transition:none}}
+
+/* 출석체크 2026-12-23 */
+#app .ckd{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 14px}#app .ckd b{font:600 18px "Noto Serif KR",serif}#app .ckd small{font:500 13px "Noto Sans KR",sans-serif;color:var(--mute);margin-left:8px}
+#app .ckd button{all:unset;box-sizing:border-box;width:48px;height:48px;display:grid;place-items:center;cursor:pointer}#app .ckd button svg{width:22px;height:22px;stroke:var(--purple);fill:none;stroke-width:1.8}#app .ckd .nx svg{transform:scaleX(-1)}#app .ckd button:disabled{opacity:.25;cursor:default}
+#app .ckmore{all:unset;box-sizing:border-box;display:block;width:100%;padding:14px 4px;text-align:right;font-size:14.5px;font-weight:500;color:var(--purple);cursor:pointer}
+#app .ckl{background:#fff;border:1px solid #E6D6B0;border-radius:6px}
+#app .ckr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 16px;border-top:1px solid #EFE7DC}#app .ckr:first-child{border-top:0}
+#app .ckr>div:first-child{min-width:0}#app .ckr b{display:block;font-size:17px;font-weight:600}#app .ckr small{display:block;font-size:13px;line-height:1.45;color:#75697A}#app .ckr small i{font-style:normal;margin-left:7px;color:#A297A6;font-variant-numeric:tabular-nums}
+#app .ckb{display:flex;flex:none;gap:5px}#app .ckb button{all:unset;box-sizing:border-box;width:50px;height:46px;border:1px solid #DDD3DF;border-radius:6px;text-align:center;font-size:15px;color:#6B5F70;cursor:pointer;background:#fff}
+#app .ckb .on{font-weight:700;color:#fff}#app .ckb .ok.on{background:#2F6B4A;border-color:#2F6B4A}#app .ckb .late.on{background:#8A6410;border-color:#8A6410}#app .ckb .abs.on{background:#A8432A;border-color:#A8432A}
+#app .ckb button:focus-visible,#app .ckd button:focus-visible,#app .ckmore:focus-visible,#app .ckall:focus-visible{outline:2px solid #B8975A;outline-offset:2px}
+#app .ckall{all:unset;box-sizing:border-box;display:block;width:100%;padding:13px;margin:0 0 10px;text-align:center;border:1px solid var(--purple);border-radius:6px;color:var(--purple);font-weight:600;cursor:pointer}
+#app .cksave{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:3;margin-top:14px}
+#app .ckmsg{border:1px solid #BCD9C8;background:#F0F8F3;color:#24553A;border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:15px}#app .ckmsg.w{border-color:#E5B9AB;background:#FCF1ED;color:#8C3520}
+#app .ckcode{text-align:center;font:600 44px/1.3 "Noto Serif KR",serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--plum);margin:6px 0 4px}
+@media (max-width:359px){#app .ckb button{width:44px}}
