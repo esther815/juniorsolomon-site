@@ -30,8 +30,9 @@ self.addEventListener('push', function (e) {
     // 학부모: 앱에서 소리를 꺼 둔 분은 소리 없이 알림만(푸시)
     if (snd === 'off') { opt.silent = true; delete opt.vibrate; }
     // 모두: 한국 시간 밤 10시~아침 8시는 소리·진동 없이 알림만
-    var h = new Date(Date.now() + 9 * 3600e3).getUTCHours();
-    if (h >= 22 || h < 8) { opt.silent = true; delete opt.vibrate; }
+    // 학부모가 「울리는 시간」을 정했으면(d.hrs, 예 '14~20') 그 밖의 시간도 같음. 등·하원(d.now)은 시간과 상관없이 바로 울림
+    var h = new Date(Date.now() + 9 * 3600e3).getUTCHours(), hr = /^(\d\d)~(\d\d)$/.exec(d.hrs || '');
+    if (d.now !== true && (h >= 22 || h < 8 || (hr && (h < +hr[1] || h >= +hr[2])))) { opt.silent = true; delete opt.vibrate; }
     return Promise.all([
     self.registration.showNotification(title, opt),
     // 앱 아이콘 위 숫자: 앱을 열 때까지 온 알림 개수
@@ -44,7 +45,7 @@ self.addEventListener('push', function (e) {
       });
     }).catch(function () {}),
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-      cs.forEach(function (c) { c.postMessage({ jsPush: true, title: d.title || '새 소식', body: d.body || '' }); });
+      cs.forEach(function (c) { c.postMessage({ jsPush: true, title: d.title || '새 소식', body: d.body || '', now: d.now === true }); });
     })
   ]);
   }));

@@ -273,6 +273,9 @@ body.app-on main.wrap{display:none}
 #app .sndbar{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:14px}
 #app .sndbar.on{background:var(--lav-l);border-color:var(--lav)}
 #app .sndbar h3{font-size:16px}
+#app .nhr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--lav)}
+#app .nhr b{font-size:15px;font-weight:600}#app .nhr span{display:flex;align-items:center;gap:6px}#app .nhr i{font-style:normal;color:var(--mute)}
+#app .nhr select{width:auto;font-size:16px;padding:7px 8px;border:1px solid var(--lav);border-radius:10px;background:#fff}
 #app .sw{position:relative;width:76px;height:38px;min-height:38px;padding:0;border-radius:19px;border:0;background:#C9C1CE;flex:none;cursor:pointer;transition:background .2s}
 #app .sw b{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s}
 #app .sw span{position:absolute;top:0;right:11px;line-height:38px;font-size:13px;font-weight:600;color:#fff}

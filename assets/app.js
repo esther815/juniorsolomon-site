@@ -1173,30 +1173,36 @@ function poll(){ if(document.hidden||!document.getElementById('app')) return; va
  load().then(function(){ var nw=sigOf(), m=diff(old,nw); S.sig=nw;
   if(!m.length) return; starAlert(m[0], m.length>1?'새 소식 '+m.length+'건':'');
   var typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if(!typing&&!S.asgOpen) render() }).catch(function(){}) }
+/* 학부모: 알림이 울리는 시간(한국 시간). 서버 profiles.notify_hours에 저장되어 그분의 모든 휴대폰에 함께 적용되고, 비어 있으면 08~22. 시간 밖 알림은 소리 없이 표시만(sw.js), 등·하원(now)은 늘 울림 */
+function nHrs(){ var m=/^(\d\d)~(\d\d)$/.exec((C&&C.role==='parent'&&C.p&&C.p.notify_hours)||''); return m?[+m[1],+m[2]]:[8,22] }
+function nHrsRow(){ var h=nHrs(), op=function(a,b,v){ var o=''; for(var i=a;i<=b;i++) o+='<option value="'+i+'"'+(i===v?' selected':'')+'>'+(i<10?'0':'')+i+':00</option>'; return o };
+ return '<div class="nhr"><b>울리는 시간</b><span><select id="nhF" aria-label="울리기 시작하는 시간">'+op(8,21,h[0])+'</select><i>–</i><select id="nhT" aria-label="울림이 끝나는 시간">'+op(9,22,h[1])+'</select></span></div><p class="sub">그 밖의 시간에는 소리 없이 표시만 됩니다.</p>' }
+function nHrsSave(id){ var a=$('#nhF'), b=$('#nhT'); if(!a||!b) return; if(C.pv){ toast('미리보기에서는 저장하지 않습니다'); render(); return } var f=+a.value, t=+b.value; if(f>=t){ if(id==='nhF') t=22; else f=8 } a.disabled=b.disabled=true;
+ rpc('set_notify_hours',{p_from:f,p_to:t}).then(function(v){ C.p.notify_hours=v||null; toast('저장했습니다'); render() }).catch(function(){ toast('저장하지 못했습니다. 다시 골라 주세요'); render() }) }
 function sndCard(){ var p=sndPref(), on=!!p.on;
  return '<div class="sndbar'+(on?' on':'')+'"><div class="row"><div><h3 style="margin:0">'+(on?'🔔':'🔕')+' 알림음</h3><p class="sub">'+(on?'켜 두면 새 소식에 소리가 납니다':'새 소식이 와도 소리가 나지 않습니다')+'</p></div>'+
   '<button class="sw'+(on?' on':'')+'" data-snd-on="1" role="switch" aria-checked="'+on+'" aria-label="알림음"><span>'+(on?'켜짐':'꺼짐')+'</span><b></b></button></div>'+
-  (on?'<div class="seg" style="margin:14px 0 0;flex-wrap:wrap;overflow:visible">'+Object.keys(SND).map(function(k){return '<button class="sm'+(p.s===k?' on':'')+'" data-snd="'+k+'">♪ '+SND[k]+'</button>'}).join('')+'</div>'+
+  (on?'<div class="seg" style="margin:14px 0 0;flex-wrap:wrap;overflow:visible">'+Object.keys(SND).map(function(k){return '<button class="sm'+(p.s===k?' on':'')+'" data-snd="'+k+'">♪ '+SND[k]+'</button>'}).join('')+'</div>'+(C.role==='parent'?nHrsRow():'')+
   (/android/i.test(navigator.userAgent)?'<p class="sub" style="margin-top:14px">앱을 닫아 둘 때도 솔로몬 소리로 받으려면 <a class="link" href="/assets/solomon-signature.mp3" download="주니어솔로몬_알림음.mp3">소리 파일 받기</a> → 휴대폰 설정 → 알림 → 크롬 → juniorsolomon.com → 소리에서 이 파일을 고르세요.</p>':''):'')+'</div>' }
 
 /* ── 큰 별 알림 (앱이 열려 있을 때) ── */
 var STAR='<svg viewBox="-120 -120 240 240" width="150" height="150"><defs><radialGradient id="sg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".55" stop-color="#E8C980"/><stop offset="1" stop-color="#B8975A"/></radialGradient></defs><path d="M0,-118 C11,-28 28,-11 118,0 C28,11 11,28 0,118 C-11,28 -28,11 -118,0 C-28,-11 -11,-28 0,-118 Z" fill="url(#sg)"/></svg>';
 var CBOOK='<svg viewBox="0 0 96 80" width="150" height="125" aria-hidden="true"><image href="/assets/crown_gold.svg" x="25" y="10" width="46" height="27.3"/><path d="M48 46 C40 40 24 40 10 44 V72 C24 68 40 68 48 74 Z" fill="#fff" stroke="#5F3D66" stroke-width="3" stroke-linejoin="round"/><path d="M48 46 C56 40 72 40 86 44 V72 C72 68 56 68 48 74 Z" fill="#F6F0FA" stroke="#5F3D66" stroke-width="3" stroke-linejoin="round"/><path d="M17 52 C26 50 36 51 42 54 M17 59 C26 57 36 58 42 61 M54 54 C60 51 70 50 79 52 M54 61 C60 58 70 57 79 59" stroke="#B9A9C6" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-function starAlert(title, body, go){
+function starAlert(title, body, go, now){
  var old=document.getElementById('jsStar'); if(old) old.remove();
  var el=document.createElement('div'); el.id='jsStar'; el.className='star-bg';
  el.innerHTML='<div class="star-box"><div class="star-big">'+CBOOK+'</div><span class="sp s1"></span><span class="sp s2"></span><span class="sp s3"></span>'+
   '<b>'+esc(title)+'</b>'+(body?'<p>'+esc(body)+'</p>':'')+'<button type="button" class="btn">'+(go?'바로 보기':'확인')+'</button></div>';
  el.addEventListener('click',function(e){ if(e.target===el||e.target.tagName==='BUTTON'){ el.remove(); if(go&&e.target.tagName==='BUTTON'){ var h=String(go).split('#')[1]||''; h=h.replace(/[^a-z]/g,''); if(h&&VIEWS[h]&&C&&!C.pv){ S.tab=h; history.pushState({jsTab:h},'',''); render(); window.scrollTo(0,0) } } } });
  (document.getElementById('app')||document.body).appendChild(el);
- var m=nMode(), p=sndPref(), hk=new Date(Date.now()+9*3600e3).getUTCHours(), night=(hk>=22||hk<8); if(!go&&!night&&m!=='무음'&&m!=='진동'&&p.on) playSnd(p.s);
+ var m=nMode(), p=sndPref(), hk=new Date(Date.now()+9*3600e3).getUTCHours(), nh=nHrs(), night=!now&&(hk>=22||hk<8||hk<nh[0]||hk>=nh[1]); if(!go&&!night&&m!=='무음'&&m!=='진동'&&p.on) playSnd(p.s);
  try{ if(!go&&!night&&m!=='무음') navigator.vibrate&&navigator.vibrate(m==='진동'?[300,120,300,120,600]:[80,60,80,60,220]) }catch(e){}
 }
 function openTarget(u){ try{ var x=new URL(u||'',location.origin), h=(x.hash||'').slice(1).replace(/[^a-z]/g,''), tk=parseInt(x.searchParams.get('tk'),10); if(!h||!VIEWS[h]||!C||C.pv) return false; var st=document.getElementById('jsStar'); if(st) st.remove(); tkShut(); if(h==='talk'){ tkHome(); S.tkFresh=0 } S.tab=h; history.pushState({jsTab:h},'',''); render(); window.scrollTo(0,0); if(h==='talk'&&tk>0) tkEnter(tk); var sr=parseInt(x.searchParams.get('sr'),10); if(h==='talk'&&sr>0) srEnter(sr); return true }catch(e){ return false } }
 function showTap(){ try{ caches.open('js-pref').then(function(c){ return c.match('/__tap').then(function(r){ if(!r) return; return r.json().then(function(t){ c.delete('/__tap'); if(!t||Date.now()-t.t>10*60*1000||!window.JSApp||!C) return; if(!openTarget(t.url)) starAlert(t.title||'새 소식',t.body||'',t.url||'/member.html') }) }) }).catch(function(){}) }catch(e){} }
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(e){
  if(e.data&&e.data.jsTap){ showTap(); return }
- if(e.data&&e.data.jsPush&&!document.hidden){ starAlert(e.data.title,e.data.body); if(window.JSApp&&C) load().then(function(){ S.sig=sigOf(); render() }) }
+ if(e.data&&e.data.jsPush&&!document.hidden){ starAlert(e.data.title,e.data.body,'',e.data.now===true); if(window.JSApp&&C) load().then(function(){ S.sig=sigOf(); render() }) }
 });
 
 
@@ -2086,7 +2092,7 @@ window.JSApp={mount:function(ctx){
   '<div class="brand">주니어솔로몬<small id="aRole"></small></div></header><main class="v" id="aView"><p class="sub" style="padding:40px 0;text-align:center">불러오는 중…</p></main><div class="toast" id="aToast"></div></div>';
  document.body.appendChild(root); document.body.classList.add('app-on');
  root.addEventListener('click',onClick); root.addEventListener('submit',onSubmit);
- root.addEventListener('change',function(e){ if(e.target.id!=='stuSl') return; if(C.pv){ toast('미리보기에서는 저장하지 않습니다'); return } var v=e.target.value; rpc('student_level_set',{p_id:S.stuId,p_sl:v?+v:null}).then(function(){ if(S.stuC) S.stuC.sl=v?+v:null; toast(v?'SL'+v+'로 저장했습니다':'SL을 비웠습니다') }).catch(function(er){ toast(er&&er.message?er.message.replace(/^.*?: /,''):'저장하지 못했습니다') }) });
+ root.addEventListener('change',function(e){ if(e.target.id==='nhF'||e.target.id==='nhT'){ nHrsSave(e.target.id); return } if(e.target.id!=='stuSl') return; if(C.pv){ toast('미리보기에서는 저장하지 않습니다'); return } var v=e.target.value; rpc('student_level_set',{p_id:S.stuId,p_sl:v?+v:null}).then(function(){ if(S.stuC) S.stuC.sl=v?+v:null; toast(v?'SL'+v+'로 저장했습니다':'SL을 비웠습니다') }).catch(function(er){ toast(er&&er.message?er.message.replace(/^.*?: /,''):'저장하지 못했습니다') }) });
  root.addEventListener('input',function(e){ if(e.target.classList&&e.target.classList.contains('ssq')) ssRun(e.target) });
  root.addEventListener('input',function(e){ if(e.target.id==='tkBody'&&S.tk) S.tk.draft=e.target.value });
  root.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ssq')){ e.preventDefault(); var f=e.target.closest('.ss').nextElementSibling.querySelector('[data-stu],[data-go]'); if(f) f.click() } });
