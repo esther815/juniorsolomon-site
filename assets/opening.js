@@ -2,11 +2,12 @@
    닫힌 책(보라 표지·금박) → 표지가 열리며 펼침면 → 책 속에서 별과 궤도가 떠오름 → 문구. 화면을 누르면 바로 넘어갑니다. */
 (function(){
   try{
+    var NY = Date.now() < Date.UTC(2027,0,31,15,0,0); // 새해 문구: 한국 시각 2027-02-01 0시에 저절로 끝남
     var K = .7; // 재생 속도: 1이 원래 속도, 작을수록 빠름
     var app = /[?&]app=1/.test(location.search) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
     // 하루(한국 시각)에 한 번만 자동으로 보여 줍니다. 다시 보려면 앱의 「오프닝 보기」 단추를 누릅니다.
     var day = new Date(Date.now() + 9*3600*1000).toISOString().slice(0,10), run = false;
-    if (app) { try { if (localStorage.getItem('js_opening_off') !== '1' && localStorage.getItem('js_opening_day') !== day) { localStorage.setItem('js_opening_day', day); run = true; } sessionStorage.setItem('xm_splash','1'); } catch(e){ run = !sessionStorage.getItem('js_opening'); } }
+    if (app) { try { if (localStorage.getItem('js_opening_off') !== '1' && localStorage.getItem('js_opening_day') !== day) { localStorage.setItem('js_opening_day', day); run = true; } sessionStorage.setItem('xm_splash','1'); sessionStorage.setItem('ny_splash','1'); } catch(e){ run = !sessionStorage.getItem('js_opening'); } }
     function play(){
     if (document.getElementById('js-open')) return;
     var T = 'var(--T)';
@@ -69,9 +70,9 @@
     d.innerHTML = '<div class="glow"></div><div class="stage"><div class="shadow"></div><div class="rig">'
       + '<div class="f base"></div><div class="f spine"></div><div class="f edge"></div><div class="f etop"></div><div class="f ebot"></div><div class="f page"><div class="pt">묻는 힘이<br>생각을<br>짓는다</div></div>'
       + '<div class="cosmos">' + cosmos + '</div>'
-      + '<div class="cover"><div class="fr"><i></i>' + star + '<span>JUNIOR SOLOMON</span></div><div class="bk"><div class="pl">' + star.replace('#E8CB7C','#C9A24C') + '주니어솔로몬</div></div></div>'
+      + '<div class="cover"><div class="fr"><i></i>' + star + '<span>' + (NY ? 'HAPPY NEW YEAR' : 'JUNIOR SOLOMON') + '</span></div><div class="bk"><div class="pl">' + star.replace('#E8CB7C','#C9A24C') + '주니어솔로몬</div></div></div>'
       + '</div></div>'
-      + '<div class="txt"><h1>내가 만난 소우주를<br>보여주는 일</h1><div class="rule"></div><div class="nm">주니어솔로몬</div><div class="sn">SINCE 2017 · ICHON</div></div>';
+      + '<div class="txt"><h1>' + (NY ? '새해에도 질문이 자라<br>지혜가 됩니다' : '내가 만난 소우주를<br>보여주는 일') + '</h1><div class="rule"></div><div class="nm">주니어솔로몬</div><div class="sn">' + (NY ? 'HAPPY NEW YEAR 2027' : 'SINCE 2017 · ICHON') + '</div></div>';
     var timers = [], gone = false;
     var end = function(){ if(gone) return; gone = true; timers.forEach(clearTimeout); d.style.opacity = '0'; setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 850); };
     d.addEventListener('click', end);
