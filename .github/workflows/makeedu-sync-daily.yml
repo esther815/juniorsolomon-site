@@ -6,8 +6,8 @@ name: makeedu-sync-daily
 # 여기서는 게이트웨이 통과용 공개 anon 키만 있으면 됩니다(keepalive.yml과 같은 키, 새 비밀 아님).
 
 on:
-  schedule:
-    - cron: "10 21 * * *"   # 매일 06:10 KST
+  # 2026-12-29: 자동 동기화는 Supabase 크론(makeedu_sync_hourly, 매일 05:00 KST) 한 곳에서만 합니다.
+  # 이 워크플로는 손으로 실행(Run workflow)할 때만 돌아갑니다. 깃허브 스케줄은 몇 시간씩 늦어져 껐습니다.
   workflow_dispatch: {}
 
 jobs:
