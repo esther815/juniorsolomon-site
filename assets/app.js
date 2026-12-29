@@ -1687,19 +1687,22 @@ document.addEventListener('contextmenu',function(e){ if(S&&S.asgOpen&&e.target.c
 window.addEventListener('beforeprint',function(){ capWarn('인쇄') });
 
 /* ── 화면 그리기 ── */
+function fdKey(){ return 'js_feedseen_'+(C&&C.role||'x') }
+function fdSeen(){ var v=''; try{ v=localStorage.getItem(fdKey())||'' }catch(e){} return v }
+function fdMark(){ var L=S&&S.feed; if(!L||!L.length) return; var m=L.reduce(function(a,x){ return x.created_at>a?x.created_at:a },''); try{ localStorage.setItem(fdKey(),m) }catch(e){} S.feedCut=m; S.feedFresh=0 }
 function vFeed(){
- var h='<h2>알림 이력</h2><p class="sub" style="margin:-6px 0 14px">최근 30일 · 눌러서 바로 들어갑니다</p>';
+ var h='<h2>알림 이력</h2><p class="sub" style="margin:-6px 0 14px">최근 30일 · 한 번 본 알림은 다음부터 보이지 않습니다</p>';
  var L=S.feed;
  if(!L) return h+'<div class="card"><p class="sub">불러오는 중…</p></div>';
- if(!L.length) return h+'<div class="card"><p class="sub">최근 30일 안에 온 알림이 없습니다.</p></div>';
- var ICO={notice:'📢',sreq:'💬',approve:'✅',asg:'📝'};
- return h+L.map(function(x){
-  var act=(x.kind==='asg'&&x.goarg)?' data-asgr="'+esc(x.goarg)+'"':' data-go="'+esc(x.go)+'"';
+ var cut=S.feedCut||'', nw=L.filter(function(x){ return !cut||x.created_at>cut }), old=L.length-nw.length, ICO={notice:'📢',sreq:'💬',approve:'✅',asg:'📝'};
+ function one(x){ var act=(x.kind==='asg'&&x.goarg)?' data-asgr="'+esc(x.goarg)+'"':' data-go="'+esc(x.go)+'"';
   return '<button type="button" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"'+act+'>'+
    '<div class="row"><b>'+(ICO[x.kind]||'•')+' '+esc(x.title)+'</b><span class="sub" style="flex:none">'+ago(x.created_at)+'</span></div>'+
-   (x.detail?'<div class="sub" style="margin-top:4px">'+esc(x.detail)+'</div>':'')+
-  '</button>';
- }).join('');
+   (x.detail?'<div class="sub" style="margin-top:4px">'+esc(x.detail)+'</div>':'')+'</button>' }
+ var out=nw.length?nw.map(one).join(''):'<div class="card"><p class="sub" style="text-align:center">'+(L.length?'새 알림이 없습니다':'최근 30일 안에 온 알림이 없습니다')+'</p></div>';
+ if(old&&!S.feedAll) out+='<p style="text-align:center;margin:14px 0"><a href="#" data-feedall="1" class="sub" style="text-decoration:underline">이미 본 알림 '+old+'개 보기</a></p>';
+ if(old&&S.feedAll) out+='<p class="sub" style="margin:16px 0 8px">이미 본 알림</p>'+L.filter(function(x){ return cut&&x.created_at<=cut }).map(one).join('');
+ return h+out;
 }
 /* ===== 소통(2026-12-22 개편, v131): 대화 목록 하나(개인톡·단톡) + 요일별 답장 시간 =====
    학부모↔강사(pt) · 학부모↔안내데스크(pd) · 직원↔원장(ta) · 직원방/팀톡(staff_rooms). 글만, 500자.
@@ -2029,7 +2032,7 @@ function after(){
  if(t==='wait'&&!S.wlFresh){ S.wlFresh=1; rpc('waitlist_board').then(function(d){ S.wl=d; if(S.tab==='wait') render() }).catch(function(){ toast('대기 명단을 불러오지 못했습니다') }) }
  if(t==='talk'&&!C.pv){ tkScroll(); if(!S.tkFresh){ S.tkFresh=1; tkLoad() } if(!window.__tkPoll) window.__tkPoll=setInterval(tkPoll,10000) }
  else if(window.__tkPoll){ clearInterval(window.__tkPoll); window.__tkPoll=null }
- if(t==='feed'&&!S.feedFresh){ S.feedFresh=1; rpc('recent_activity').then(function(d){ S.feed=d||[]; if(S.tab==='feed') render() }).catch(function(){ S.feed=[]; if(S.tab==='feed') render() }) }
+ if(t==='feed'&&!S.feedFresh){ S.feedFresh=1; rpc('recent_activity').then(function(d){ S.feed=d||[]; S.feedCut=fdSeen(); S.feedAll=0; if(S.tab==='feed') render() }).catch(function(){ S.feed=[]; if(S.tab==='feed') render() }) }
  if(t==='set'){ L.inviteBtn('tinv','tinvm','new_teacher_invite','t','강사'); L.inviteBtn('dinv','dinvm','new_desk_invite','d','관리자'); L.inviteBtn('minv','minvm','new_manager_invite','m','지점장'); L.kakaoSetup(); L.betaList(); L.usage();
    $('#pv').onclick=function(){ L.openForm(null,true) } }
  if(t==='mine'){ L.bindInstall(); bindLogout();
@@ -2040,7 +2043,7 @@ function after(){
 }
 function bindLogout(){ C.L.bindLogout() }
 function loadMb(){ if(C.pv) { S.mb={staff:C.role!=='teacher',slots:[],tickets:[],students:[],classes:[]}; return Promise.resolve() } return rpc('makeup_board').then(function(d){ S.mb=d }).catch(function(){ S.mb=S.mb||null }).then(function(){ return rpc('makeup_fb_log',{p_days:35}).then(function(L){ S.mbfb=L||[] }).catch(function(){ S.mbfb=S.mbfb||[] }) }) }
-function go(t){ if(t==='home') t=null; if(t==='chk'){ S.ckFresh=0; S.ck=Object.assign(ckS(),{cls:null,day:null,b:null,r:null,msg:null,err:'',code:null,offq:null}) } if(t!=='fb') S.fbPick=null; S.tkFresh=0; if(t==='talk') tkHome(); tkShut(); S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
+function go(t){ if(t==='home') t=null; if(S.tab==='feed'&&t!=='feed') fdMark(); if(t==='chk'){ S.ckFresh=0; S.ck=Object.assign(ckS(),{cls:null,day:null,b:null,r:null,msg:null,err:'',code:null,offq:null}) } if(t!=='fb') S.fbPick=null; S.tkFresh=0; if(t==='talk') tkHome(); tkShut(); S.asgOpen=null; S.asgNew=0; S.mbFresh=0; S.wlFresh=0; S.stFresh=0; S.fbFresh=0; S.fbwFresh=0; S.feedFresh=0; S.tab=t;
  if(C.role==='teacher'&&!C.pv){ if(t==='tboard') ckMark('classes'); if(t==='mk') ckMark('makeup') }
  history.pushState({jsTab:t},'',''); render(); window.scrollTo(0,0) }
 
@@ -2070,7 +2073,7 @@ function load(){
 
 function onClick(e){
  ac();
- var el=e.target.closest('[data-ckc],[data-ckst],[data-ckq],[data-ckoff],[data-ack],[data-fbpv],[data-fbmpv],[data-fbmgo],[data-fbmmo],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-smp],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mkfb],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbgo],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
+ var el=e.target.closest('[data-feedall],[data-ckc],[data-ckst],[data-ckq],[data-ckoff],[data-ack],[data-fbpv],[data-fbmpv],[data-fbmgo],[data-fbmmo],[data-tkopen],[data-tkthread],[data-tksend],[data-alt],[data-nk],[data-nsend],[data-nread],[data-go],[data-eball],[data-hk],[data-ev],[data-nimg],[data-kid],[data-br],[data-mon],[data-rk],[data-rf],[data-rs],[data-delnotice],[data-snd],[data-snd-on],[data-pv],[data-smp],[data-pvlive],[data-fbedit],[data-pvexit],[data-mkb],[data-mkc],[data-mkm],[data-mkfb],[data-mks],[data-mkt],[data-mki],[data-wls],[data-fbwk],[data-fbgo],[data-fbskip],[data-asgo],[data-asgr],[data-asgnew],[data-cunb],[data-seatsort],[data-stu],[data-wq],[data-wlmv],[data-abso],[data-pausedo],[data-grp],[data-egrp],[data-snote],#aBack,#aRefresh'); if(!el) return;
  if(el.id==='aBack'){ history.back(); return }
  if(el.id==='aRefresh'){ el.classList.add('spin'); try{ sessionStorage.setItem('js_tab',S.tab||'') }catch(x){}
    var go2=function(){ if(go2.done) return; go2.done=true; location.replace('/member.html?r='+Date.now()) };
@@ -2137,6 +2140,7 @@ function onClick(e){
  if(d.rs){ var a=d.rs.split('|'); el.disabled=true;
    rpc('set_request_status',{p_id:+a[0],p_status:a[1]}).then(function(){ return rpc('staff_requests') }).then(function(x){ S.sreq=x||[]; render(); toast(a[1]==='완료'?'처리 완료로 표시했습니다':'확인으로 표시했습니다') })
    .catch(function(){ el.disabled=false; toast('처리하지 못했습니다. 다시 눌러 주세요.') }); return }
+ if(d.feedall){ e.preventDefault(); S.feedAll=1; render(); return }
  if(d.mkfb){ var q=d.mkfb.split('|'); mkFbOpen(q[0],q[1],q[2],q[3]); return }
  if(d.mkb||d.mkc||d.mkm||d.mks||d.mkt||d.mki||d.wls){ if(C.pv){ toast('미리보기에서는 바꾸지 않습니다'); return } act(el,d); return }
  if(d.ack){ if(el.disabled) return; el.disabled=true; el.textContent='기록하는 중…';
@@ -2227,3 +2231,5 @@ window.JSApp={mount:function(ctx){
 };
 window.fbCheck=fbCheck; window.fbFix=fbFix; window.fbCountUpd=fbCountUpd; window.fbReIntro=fbReIntro; window.fbmPick=fbmPick; window.fbmBook=fbmBook; window.fbmComment=fbmComment; window.fbmCheck=fbmCheck; window.fbmFix=fbmFix; window.fbmAddStu=fbmAddStu; window.fbmDel=fbmDel; window.fbmParentHtml=fbmParentHtml; window.gradeRank=gradeRank; window.classRank=classRank; window.classCmp=classCmp;
 })();
+
+document.addEventListener('visibilitychange',function(){ if(document.hidden&&S&&S.tab==='feed') fdMark() });
